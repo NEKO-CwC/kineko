@@ -1,0 +1,291 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>伞沿台灯 · 慢灯</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html {
+  background: #e4dbcc;
+  color: #2a241d;
+  font: 16px/1.5 -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+}
+body {
+  min-height: 100vh;
+  padding: 0 40px;
+  display: grid;
+  grid-template-columns: 1200px;
+  grid-template-rows: 80px 1fr;
+  justify-content: center;
+}
+ul { list-style: none; }
+button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+button:focus-visible { outline: 2px solid #2a241d; outline-offset: 3px; }
+
+.wall { position: fixed; inset: 0; z-index: -1; background: linear-gradient(#f3eee5, #e4dbcc); }
+.lit .wall { background: radial-gradient(circle at 50% 45%, #fff0cc, #dcc6a2 78%); }
+
+.top { display: flex; align-items: center; gap: 12px; }
+.brand { margin-right: auto; font-size: 22px; font-weight: 600; letter-spacing: .16em; }
+.pill { min-width: 120px; height: 44px; padding: 0 20px; border-radius: 22px; background: #fffaf1; }
+
+.shop {
+  display: grid;
+  grid-template-columns: 340px 440px 292px;
+  grid-template-rows: 68px 148px 66px 66px 68px 148px;
+  gap: 16px 64px;
+  align-content: center;
+}
+.lamp { grid-column: 2; grid-row: 1 / 6; align-self: center; width: 440px; height: 440px; }
+.lamp svg { display: block; width: 100%; height: 100%; }
+.clay { --glaze: #c4694a; --foot: #a85539; }
+.moss { --glaze: #7b8b60; --foot: #62714a; }
+.night { --glaze: #466084; --foot: #344c6c; }
+.l-room { fill: rgb(255 255 255 / .55); }
+.l-table { fill: rgb(42 36 29 / .16); }
+.l-shade { fill: var(--glaze); }
+.l-foot { fill: var(--foot); }
+.l-shine { fill: none; stroke: rgb(255 255 255 / .45); stroke-width: 8; stroke-linecap: round; }
+.l-glow { display: none; fill: #ffdc8a; fill-opacity: .75; }
+.lit .l-glow { display: inline; }
+
+.info { grid-column: 1; grid-row: 1 / 6; align-self: center; }
+.kicker { font-size: 15px; color: #5d5143; }
+.info h1 { margin: 8px 0; font-size: 46px; line-height: 60px; }
+.price { margin-bottom: 20px; font-size: 24px; }
+.info .say { font-size: 17px; line-height: 30px; }
+.info li { margin-top: 12px; padding-top: 12px; border-top: 1px solid rgb(42 36 29 / .18); font-size: 15px; }
+
+.finish { grid-column: 3; grid-row: 2; padding: 20px 22px; border-radius: 24px; background: #fffaf1; }
+.finish p { margin-bottom: 14px; }
+.swatches { display: flex; gap: 18px; }
+.swatches button { width: 48px; height: 48px; border: 4px solid #fffaf1; border-radius: 50%; background: var(--glaze); box-shadow: 0 0 0 1px rgb(42 36 29 / .25); }
+.swatches [aria-pressed="true"] { box-shadow: 0 0 0 3px #2a241d; }
+.light, .add { grid-column: 3; border-radius: 24px; font-size: 17px; }
+.light { grid-row: 3; background: #fffaf1; }
+.add { grid-row: 4; background: #2a241d; color: #fffaf1; }
+
+.extras { grid-column: 1 / -1; grid-row: 6; display: grid; grid-template-columns: repeat(4, 282px); gap: 24px; }
+.extra { border-radius: 24px; background: rgb(255 250 241 / .8); }
+.extra-in { display: grid; grid-template-columns: 72px 1fr; grid-template-rows: auto auto 1fr; column-gap: 16px; height: 100%; padding: 18px; }
+.extra svg { grid-row: 1 / 4; align-self: center; width: 72px; height: 72px; fill: #a85539; }
+.extra b { font-size: 16px; }
+.extra span { font-size: 15px; color: #5d5143; }
+.extra button { align-self: end; justify-self: start; width: 88px; height: 36px; border-radius: 18px; background: #2a241d; color: #fffaf1; font-size: 14px; }
+
+.spec { grid-column: 3 / 5; grid-row: 1; padding: 28px 32px; border-radius: 28px; background: #fffaf1; }
+.spec h2 { margin-bottom: 12px; font-size: 26px; line-height: 36px; }
+.spec dl div { display: grid; grid-template-columns: 120px 1fr; padding: 13px 0; border-top: 1px solid rgb(42 36 29 / .14); line-height: 26px; }
+.spec dt { color: #5d5143; }
+
+.shop.detail { grid-template-columns: 560px 8px 292px 292px; grid-template-rows: 396px 66px 66px auto; gap: 16px; }
+.detail .lamp { grid-column: 1; grid-row: 1 / 4; width: 560px; height: 560px; }
+.detail .finish { grid-column: 3; grid-row: 2 / 4; }
+.detail .light { grid-column: 4; grid-row: 2; }
+.detail .add { grid-column: 4; grid-row: 3; }
+.detail .extras { grid-row: 4; }
+
+.bag { position: fixed; left: 40px; right: 40px; bottom: 24px; z-index: 10; height: 292px; padding: 24px 28px; border-radius: 28px; background: #2a241d; color: #fffaf1; box-shadow: 0 -10px 60px rgb(42 36 29 / .35); overflow: auto; }
+.bag-top { display: flex; align-items: center; gap: 24px; margin-bottom: 16px; }
+.bag h2 { margin-right: auto; font-size: 24px; }
+.bag .sum { font-size: 18px; }
+.bag .pill { color: #2a241d; }
+.bag button:focus-visible { outline-color: #fffaf1; }
+.lines { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px 16px; }
+.lines li { display: grid; grid-template-columns: 1fr auto; row-gap: 4px; padding: 8px 14px; border-radius: 16px; background: rgb(255 250 241 / .1); }
+.qty { grid-column: 1 / 3; display: flex; align-items: center; gap: 12px; }
+.qty button { width: 32px; height: 32px; border-radius: 50%; background: rgb(255 250 241 / .18); }
+.qty i { min-width: 20px; font-style: normal; text-align: center; font-variant-numeric: tabular-nums; }
+</style>
+</head>
+<body>
+
+<div data-role="backdrop" class="wall"></div>
+
+<header class="top">
+  <p data-role="secondary" class="brand">慢灯</p>
+  <button data-role="control" data-group="top" class="pill" id="look">看细节</button>
+  <button data-role="control" data-group="top" class="pill" id="open-bag">购物袋 0</button>
+</header>
+
+<main class="shop" id="shop">
+  <section data-role="primary" class="info" id="info">
+    <p class="kicker">放在桌上的灯</p>
+    <h1>伞沿台灯</h1>
+    <p class="price">¥468</p>
+    <p class="say">灯罩和底座用同一种陶土拉坯。光从伞沿往下落，只照亮手边这一小片，抬头不晃眼。</p>
+    <ul>
+      <li>三档亮度，最暗的一档适合睡前</li>
+      <li>两天内寄出，路上碎了补一盏</li>
+    </ul>
+  </section>
+
+  <div data-role="anchor" class="lamp clay" id="lamp">
+    <svg viewBox="0 0 440 440" role="img" aria-label="伞沿台灯">
+      <rect class="l-room" width="440" height="440" rx="32"/>
+      <ellipse class="l-table" cx="220" cy="374" rx="172" ry="20"/>
+      <path class="l-glow" d="M96 214 H344 L398 376 H42Z"/>
+      <path class="l-foot" d="M196 210 H244 C246 270 262 318 286 350 C294 362 286 374 272 374 H168 C154 374 146 362 154 350 C178 318 194 270 196 210Z"/>
+      <path class="l-shade" d="M220 78 C312 78 372 138 372 202 C372 214 364 220 352 220 H88 C76 220 68 214 68 202 C68 138 128 78 220 78Z"/>
+      <path class="l-shine" d="M126 152 C144 126 172 110 204 106"/>
+    </svg>
+  </div>
+
+  <section data-role="primary" class="spec" id="spec" hidden>
+    <h2>尺寸和做工</h2>
+    <dl>
+      <div><dt>大小</dt><dd>高 32 厘米，伞径 26 厘米</dd></div>
+      <div><dt>重量</dt><dd>1.8 公斤，放在桌边碰不倒</dd></div>
+      <div><dt>材料</dt><dd>粗陶，亚光釉，每一盏的釉色略有不同</dd></div>
+      <div><dt>光</dt><dd>2700K 暖光，三档，灯泡可以自己换</dd></div>
+      <div><dt>电源线</dt><dd>棉编织线，长 1.8 米，中间有开关</dd></div>
+    </dl>
+  </section>
+
+  <div data-role="control" data-group="buy" class="finish">
+    <p>釉色：<b id="glaze">陶土</b></p>
+    <div class="swatches" id="swatches">
+      <button class="clay" data-name="陶土" aria-label="陶土" aria-pressed="true"></button>
+      <button class="moss" data-name="苔绿" aria-label="苔绿" aria-pressed="false"></button>
+      <button class="night" data-name="夜蓝" aria-label="夜蓝" aria-pressed="false"></button>
+    </div>
+  </div>
+  <button data-role="control" data-group="buy" class="light" id="light">开灯看看</button>
+  <button data-role="control" data-group="buy" class="add" id="add">放进购物袋 · ¥468</button>
+
+  <div class="extras">
+    <article data-role="secondary" data-group="extras" class="extra" data-name="暖光灯泡" data-price="39">
+      <div class="extra-in">
+        <svg viewBox="0 0 72 72"><path d="M36 8a21 21 0 0 0-12 38c3 2 4 5 4 8h16c0-3 1-6 4-8A21 21 0 0 0 36 8z M28 57h16v3H28z M31 62h10v3H31z"/></svg>
+        <b>暖光灯泡</b><span>¥39</span><button>加上</button>
+      </div>
+    </article>
+    <article data-role="secondary" data-group="extras" class="extra" data-name="编织延长线" data-price="58">
+      <div class="extra-in">
+        <svg viewBox="0 0 72 72"><path d="M36 10a26 26 0 1 0 0 52 26 26 0 0 0 0-52zm0 8a18 18 0 1 1 0 36 18 18 0 0 1 0-36zm0 8a10 10 0 1 0 0 20 10 10 0 0 0 0-20z"/></svg>
+        <b>编织延长线</b><span>¥58</span><button>加上</button>
+      </div>
+    </article>
+    <article data-role="secondary" data-group="extras" class="extra" data-name="胡桃木托盘" data-price="126">
+      <div class="extra-in">
+        <svg viewBox="0 0 72 72"><path d="M8 32h56c0 12-9 18-20 18H28C17 50 8 44 8 32z M24 53h24v4H24z"/></svg>
+        <b>胡桃木托盘</b><span>¥126</span><button>加上</button>
+      </div>
+    </article>
+    <article data-role="secondary" data-group="extras" class="extra" data-name="灯罩软刷" data-price="22">
+      <div class="extra-in">
+        <svg viewBox="0 0 72 72"><path d="M32 8h8v26h-8z M24 36h24v8H24z M24 46h5v16h-5z M31 46h4v18h-4z M37 46h4v18h-4z M43 46h5v16h-5z"/></svg>
+        <b>灯罩软刷</b><span>¥22</span><button>加上</button>
+      </div>
+    </article>
+  </div>
+</main>
+
+<section data-role="primary" data-over hidden class="bag" id="bag" aria-label="购物袋">
+  <div class="bag-top">
+    <h2>购物袋</h2>
+    <p class="sum">合计 <b id="sum">¥0</b></p>
+    <button class="pill" id="close-bag">继续逛</button>
+  </div>
+  <p id="empty">还是空的，先挑一盏灯。</p>
+  <ul class="lines" id="lines"></ul>
+</section>
+
+<script type="module">
+import { stage } from '../23-stage/stage.js'
+
+const $ = id => document.getElementById(id)
+const shop = $('shop')
+const lamp = $('lamp')
+const bag = $('bag')
+const swatches = [...$('swatches').children]
+const extras = [...document.querySelectorAll('.extra')]
+const lines = new Map()
+let glaze = '陶土'
+
+function put(name, price, step) {
+  let line = lines.get(name)
+  if (!line) {
+    const li = document.createElement('li')
+    li.innerHTML = '<b></b><span></span><div class="qty"><button aria-label="少一件">−</button><i></i><button aria-label="多一件">+</button></div>'
+    li.querySelector('b').textContent = name
+    const [less, more] = li.querySelectorAll('button')
+    less.onclick = e => stage.change(() => put(name, price, -1), { by: e })
+    more.onclick = e => stage.change(() => put(name, price, 1), { by: e })
+    line = { li, price, count: 0 }
+    lines.set(name, line)
+    $('lines').append(li)
+  }
+  line.count += step
+  line.li.querySelector('i').textContent = line.count
+  line.li.querySelector('span').textContent = '¥' + line.count * price
+  if (line.count === 0) {
+    lines.delete(name)
+    line.li.remove()
+    $('close-bag').focus({ preventScroll: true })
+  }
+
+  let count = 0
+  let sum = 0
+  for (const l of lines.values()) {
+    count += l.count
+    sum += l.count * l.price
+  }
+  $('sum').textContent = '¥' + sum
+  $('open-bag').textContent = '购物袋 ' + count
+  $('empty').hidden = count > 0
+}
+
+function openBag() {
+  bag.hidden = false
+  $('close-bag').focus({ preventScroll: true })
+}
+
+function shutBag() {
+  bag.hidden = true
+  $('open-bag').focus({ preventScroll: true })
+}
+
+$('look').onclick = e => stage.change(() => {
+  const detail = shop.classList.toggle('detail')
+  $('info').hidden = detail
+  $('spec').hidden = !detail
+  for (const x of extras) x.hidden = detail
+  $('look').textContent = detail ? '收起细节' : '看细节'
+}, { by: e })
+
+for (const s of swatches) {
+  s.onclick = e => stage.change(() => {
+    glaze = s.dataset.name
+    lamp.classList.remove('clay', 'moss', 'night')
+    lamp.classList.add(s.className)
+    $('glaze').textContent = glaze
+    for (const other of swatches) other.setAttribute('aria-pressed', other === s)
+  }, { by: e })
+}
+
+$('light').onclick = e => stage.change(() => {
+  const lit = document.body.classList.toggle('lit')
+  $('light').textContent = lit ? '关灯' : '开灯看看'
+}, { by: e })
+
+$('add').onclick = e => stage.change(() => {
+  put('伞沿台灯 · ' + glaze, 468, 1)
+  openBag()
+}, { by: e })
+
+for (const x of extras) {
+  const button = x.querySelector('button')
+  button.onclick = e => stage.change(() => {
+    put(x.dataset.name, Number(x.dataset.price), 1)
+    button.textContent = '再加一件'
+  }, { by: e })
+}
+
+$('open-bag').onclick = e => stage.change(openBag, { by: e })
+$('close-bag').onclick = e => stage.change(shutBag, { by: e })
+bag.onkeydown = e => { if (e.key === 'Escape') stage.change(shutBag, { by: e }) }
+</script>
+</body>
+</html>

@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>夜航 · 余音</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html {
+  background: #0a111c;
+  color: #eef3fa;
+  font: 16px/1.5 -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+}
+body {
+  --sky: #1b3552; --deep: #0a111c; --sea: #2a6485; --wave: #1a4560; --moon: #f3d9a0; --tower: #e9e2d4;
+  min-height: 100vh;
+  padding: 0 40px;
+  display: grid;
+  grid-template-columns: 1200px;
+  grid-template-rows: 72px 1fr 104px;
+  justify-content: center;
+}
+body[data-tone="1"] { --sky: #462a4c; --deep: #150d1a; --sea: #8c4a68; --wave: #5f3452; --moon: #ffc9a6; --tower: #f2dfe0; }
+body[data-tone="2"] { --sky: #17443f; --deep: #081514; --sea: #2f7d6e; --wave: #1f5a53; --moon: #dcf0b6; --tower: #e3ece0; }
+ol { list-style: none; }
+button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+button:focus-visible { outline: 2px solid var(--moon); outline-offset: 2px; }
+
+.sky { position: fixed; inset: 0; z-index: -1; background: radial-gradient(circle at 70% 15%, var(--sky), var(--deep) 72%); }
+
+.top { display: flex; align-items: center; gap: 12px; }
+.brand { margin-right: auto; font-size: 20px; font-weight: 600; letter-spacing: .1em; }
+.pill { min-width: 128px; height: 40px; padding: 0 18px; border-radius: 20px; background: rgb(255 255 255 / .12); text-align: center; }
+
+.room {
+  display: grid;
+  grid-template-columns: 182px 182px 1fr 480px;
+  grid-template-rows: 380px 96px;
+  gap: 24px 16px;
+  align-content: center;
+}
+.cover { grid-column: 1 / 3; grid-row: 1; border-radius: 28px; overflow: hidden; box-shadow: 0 24px 60px rgb(0 0 0 / .4); }
+.cover svg { display: block; width: 100%; height: 100%; }
+.c-sky { fill: var(--sky); }
+.c-sea { fill: var(--sea); }
+.c-wave { fill: var(--wave); }
+.c-moon { fill: var(--moon); }
+.c-tower { fill: var(--tower); }
+.c-beam { fill: var(--moon); fill-opacity: .28; }
+.c-name { fill: var(--tower); font-size: 40px; font-weight: 600; letter-spacing: .12em; }
+
+.tracks { grid-column: 3 / 5; grid-row: 1 / 3; margin-left: 40px; padding: 24px 16px; border-radius: 28px; background: rgb(255 255 255 / .07); }
+.tracks h1 { padding: 0 16px; font-size: 30px; line-height: 40px; }
+.tracks .meta { padding: 0 16px; margin-bottom: 14px; }
+.meta { color: rgb(255 255 255 / .72); font-size: 15px; }
+.row { display: grid; grid-template-columns: 36px 1fr auto; align-items: center; width: 100%; height: 60px; padding: 0 16px; border-radius: 14px; text-align: left; font-size: 17px; }
+.row .no, .row .len { font-size: 15px; opacity: .75; font-variant-numeric: tabular-nums; }
+.row.on { background: rgb(255 255 255 / .12); color: var(--moon); font-weight: 600; }
+
+.note { grid-row: 2; padding: 16px 18px; border-radius: 20px; background: rgb(255 255 255 / .09); font-size: 14px; }
+.note b { display: block; font-size: 24px; line-height: 36px; }
+.n1 { grid-column: 1; }
+.n2 { grid-column: 2; }
+
+.lyrics { grid-column: 1 / 4; grid-row: 1; align-self: center; margin-right: 40px; }
+.lyrics .meta { margin-bottom: 20px; font-size: 17px; }
+.verse { font-size: 34px; line-height: 64px; color: rgb(255 255 255 / .64); }
+.verse.now { color: var(--moon); font-weight: 600; }
+
+.room.listen { grid-template-rows: 480px 96px; }
+.listen .cover { grid-column: 4; }
+
+.bar { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 32px; height: 80px; padding: 0 28px; border-radius: 24px; background: rgb(255 255 255 / .12); }
+.bar b { display: block; font-size: 17px; }
+.bar span { font-size: 14px; color: rgb(255 255 255 / .76); font-variant-numeric: tabular-nums; }
+.keys { display: flex; align-items: center; gap: 16px; }
+.keys button { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; }
+.keys .big { width: 56px; height: 56px; background: var(--moon); color: #131a24; }
+.keys svg { width: 24px; height: 24px; fill: currentColor; }
+.past { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 12px; }
+.rail { display: block; height: 4px; border-radius: 2px; background: linear-gradient(to right, var(--moon) 34%, rgb(255 255 255 / .25) 34%); }
+
+.queue { position: fixed; top: 24px; right: 24px; bottom: 24px; z-index: 10; width: 400px; padding: 24px 16px; border-radius: 28px; background: #f5f0e7; color: #1b2330; box-shadow: 0 30px 80px rgb(0 0 0 / .45); overflow: auto; }
+.queue-top { display: flex; align-items: center; justify-content: space-between; padding: 0 8px 16px 16px; }
+.queue h2 { font-size: 22px; }
+.queue .pill { min-width: 80px; background: #1b2330; color: #f5f0e7; }
+.queue button:focus-visible { outline-color: #1b2330; }
+.queue .end { padding: 8px 16px; color: #4a5464; }
+</style>
+</head>
+<body data-tone="0">
+
+<div data-role="backdrop" class="sky"></div>
+
+<header class="top">
+  <p data-role="secondary" class="brand">余音</p>
+  <button data-role="control" data-group="top" class="pill" id="mode">看歌词</button>
+  <button data-role="control" data-group="top" class="pill" id="open-queue">接下来 5 首</button>
+</header>
+
+<main class="room" id="room">
+  <div data-role="anchor" class="cover" id="cover">
+    <svg viewBox="0 0 400 400" role="img" aria-label="专辑《夜航》的封面：海上的灯塔和月亮">
+      <rect class="c-sky" width="400" height="400"/>
+      <circle class="c-moon" cx="292" cy="118" r="46"/>
+      <path class="c-beam" d="M118 196 L0 168 V262 L118 212Z"/>
+      <rect class="c-moon" x="118" y="190" width="28" height="28" rx="4"/>
+      <path class="c-tower" d="M112 218 H152 L162 340 H102Z"/>
+      <path class="c-sea" d="M108 264 H156 L158 286 H106Z"/>
+      <path class="c-sea" d="M0 312 Q50 292 100 312 T200 312 T300 312 T400 312 V400 H0Z"/>
+      <path class="c-wave" d="M0 350 Q50 330 100 350 T200 350 T300 350 T400 350 V400 H0Z"/>
+      <text class="c-name" x="30" y="68">夜航</text>
+    </svg>
+  </div>
+
+  <section data-role="primary" class="tracks" id="tracks">
+    <h1>夜航</h1>
+    <p class="meta">灯塔以北 · 2026 · 6 首，24 分钟</p>
+    <ol id="rows"></ol>
+  </section>
+
+  <p data-role="secondary" data-group="notes" class="note n1"><b>12 首</b>今天听过的</p>
+  <p data-role="secondary" data-group="notes" class="note n2"><b>3 位</b>朋友也在听</p>
+</main>
+
+<footer data-role="control" class="bar">
+  <div><b id="title">离岸</b><span>灯塔以北 · 夜航</span></div>
+  <div class="keys">
+    <button id="prev" aria-label="上一首"><svg viewBox="0 0 24 24"><path d="M6 5h2v14H6z M20 5v14L9 12z"/></svg></button>
+    <button id="play" class="big" aria-label="暂停"><svg viewBox="0 0 24 24"><path id="icon" d="M7 5h4v14H7z M13 5h4v14h-4z"/></svg></button>
+    <button id="next" aria-label="下一首"><svg viewBox="0 0 24 24"><path d="M16 5h2v14h-2z M4 5v14l11-7z"/></svg></button>
+  </div>
+  <div class="past"><span>1:16</span><i class="rail"></i><span id="len">3:42</span></div>
+</footer>
+
+<section data-role="primary" data-over hidden class="queue" id="queue" aria-label="接下来播放">
+  <div class="queue-top">
+    <h2>接下来</h2>
+    <button class="pill" id="close-queue">关掉</button>
+  </div>
+  <ol id="upnext"></ol>
+  <p class="end" id="end" hidden>这张专辑放到最后一首了。</p>
+</section>
+
+<script type="module">
+import { stage } from '../23-stage/stage.js'
+
+const songs = [
+  { name: '离岸', len: '3:42', words: ['缆绳松开的时候谁也没说话', '码头的灯退成一排逗号', '我把名字写在起雾的窗上', '等风把它念完'] },
+  { name: '第七号浮标', len: '4:05', words: ['你说数到七就能看见岸', '我数了一夜，只数到浪', '红色的光一下，又一下', '像有人在远处点头'] },
+  { name: '雾里的信号', len: '3:18', words: ['三短，一长，再三短', '雾把回答揉得很软', '听不清的那一句', '我当你说了晚安'] },
+  { name: '船舱来信', len: '5:01', words: ['信纸有一点潮，字也是', '我写今天的鱼，和昨天的雨', '没写的部分折在里面', '你打开就会掉出来'] },
+  { name: '无风带', len: '2:56', words: ['船停着，时间也停着', '只有锅里的水还在响', '我们把话都省下来', '留给有风的晚上'] },
+  { name: '靠港之前', len: '4:33', words: ['天快亮了，先别叫醒谁', '让灯塔再值完这一班', '岸上的窗一扇一扇亮起', '有一扇，是等我们的'] },
+]
+const PAUSE = 'M7 5h4v14H7z M13 5h4v14h-4z'
+const PLAY = 'M7 4v16l13-8z'
+
+const $ = id => document.getElementById(id)
+const room = $('room')
+const queue = $('queue')
+
+let now = 0
+let listening = false
+let playing = true
+let lyrics = lyricsOf(0)
+lyrics.hidden = true
+room.append(lyrics)
+
+songs.forEach((song, i) => {
+  $('rows').append(rowOf(i, e => stage.change(() => play(i), { by: e })))
+  $('upnext').append(rowOf(i, e => stage.change(() => { play(i); shutQueue() }, { by: e })))
+})
+draw()
+
+function rowOf(i, onclick) {
+  const li = document.createElement('li')
+  li.innerHTML = `<button class="row"><span class="no">${i + 1}</span><span>${songs[i].name}</span><span class="len">${songs[i].len}</span></button>`
+  li.firstChild.onclick = onclick
+  return li
+}
+
+// 每首歌的歌词是不同的东西，所以各用各的节点和 id
+function lyricsOf(i) {
+  const el = document.createElement('section')
+  el.id = 'lyrics-' + i
+  el.className = 'lyrics'
+  el.dataset.role = 'primary'
+  el.innerHTML = `<p class="meta">${songs[i].name}</p>`
+    + songs[i].words.map((w, n) => `<p class="verse${n === 1 ? ' now' : ''}">${w}</p>`).join('')
+  return el
+}
+
+function draw() {
+  document.body.dataset.tone = now % 3
+  $('title').textContent = songs[now].name
+  $('len').textContent = songs[now].len
+  ;[...$('rows').children].forEach((li, i) => li.firstChild.classList.toggle('on', i === now))
+  ;[...$('upnext').children].forEach((li, i) => { li.hidden = i <= now })
+  const rest = songs.length - 1 - now
+  $('open-queue').textContent = `接下来 ${rest} 首`
+  $('end').hidden = rest > 0
+  $('icon').setAttribute('d', playing ? PAUSE : PLAY)
+  $('play').setAttribute('aria-label', playing ? '暂停' : '播放')
+}
+
+function play(i) {
+  now = (i + songs.length) % songs.length
+  playing = true
+  const next = lyricsOf(now)
+  next.hidden = !listening
+  lyrics.replaceWith(next)
+  lyrics = next
+  draw()
+}
+
+function shutQueue() {
+  queue.hidden = true
+  $('open-queue').focus({ preventScroll: true })
+}
+
+$('mode').onclick = e => stage.change(() => {
+  listening = !listening
+  room.classList.toggle('listen', listening)
+  $('tracks').hidden = listening
+  lyrics.hidden = !listening
+  $('mode').textContent = listening ? '回到专辑' : '看歌词'
+}, { by: e })
+
+$('prev').onclick = e => stage.change(() => play(now - 1), { by: e })
+$('next').onclick = e => stage.change(() => play(now + 1), { by: e })
+$('play').onclick = e => stage.change(() => { playing = !playing; draw() }, { by: e })
+
+$('open-queue').onclick = e => stage.change(() => {
+  queue.hidden = false
+  $('close-queue').focus({ preventScroll: true })
+}, { by: e })
+$('close-queue').onclick = e => stage.change(shutQueue, { by: e })
+queue.onkeydown = e => { if (e.key === 'Escape') stage.change(shutQueue, { by: e }) }
+</script>
+</body>
+</html>

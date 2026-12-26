@@ -1,0 +1,2290 @@
+[
+ {
+  "machine": "MacBook Air M4",
+  "round": 2,
+  "author": "GPT-6.3 Astra",
+  "part": "page",
+  "page": "energy.html",
+  "date": "2026-12-24T23:20:04.052Z",
+  "handwritten": {
+   "time": 0,
+   "curve": 0,
+   "animation": 0,
+   "coordinate": 0
+  },
+  "handwritten_total": 0,
+  "handwritten_list": [],
+  "layout_positions": 3,
+  "layout_positions_list": [
+   {
+    "file": "energy.html",
+    "line": 11,
+    "text": "inset:0"
+   },
+   {
+    "file": "energy.html",
+    "line": 29,
+    "text": "inset:calc(100% + 10px) 0 auto"
+   },
+   {
+    "file": "energy.html",
+    "line": 31,
+    "text": "inset:auto 0 0"
+   }
+  ],
+  "roles": {
+   "anchor": 1,
+   "primary": 2,
+   "secondary": 4,
+   "control": 13,
+   "backdrop": 1
+  },
+  "over": 1,
+  "groups": 1,
+  "clickable_with_effect": 9,
+  "changes_measured": 9,
+  "clicks_started_in_loop": 0,
+  "departures_measured": 39,
+  "order_pairs": 28,
+  "order_violations": 0,
+  "not_at_once": 0,
+  "over_cap": 0,
+  "latest_ms": 160.18,
+  "plan_gap_max_ms": 0.72,
+  "interrupts": 20,
+  "interrupts_in_motion": 18,
+  "jump_max_px": 0.001,
+  "vanished_while_visible": 0,
+  "moved_into_appearing_container": 0,
+  "worst_jumps": [
+   {
+    "t": 18307.5,
+    "worst": 0.001364508073493198,
+    "who": "~15"
+   },
+   {
+    "t": 18575.30000001192,
+    "worst": 1.2710574864626038e-13,
+    "who": "~14"
+   },
+   {
+    "t": 18990.599999964237,
+    "worst": 1.2710574864626038e-13,
+    "who": "~14"
+   },
+   {
+    "t": 13519.199999988079,
+    "worst": 1.1368683772161603e-13,
+    "who": "#detail"
+   }
+  ],
+  "drawn_vs_engine_max_px": 0.1,
+  "drawn_vs_engine_who": "#detail comp 113",
+  "drawn_samples": 22170,
+  "errors": []
+ },
+ {
+  "machine": "MacBook Air M4",
+  "round": 2,
+  "author": "GPT-6.3 Astra",
+  "part": "page",
+  "page": "itinerary.html",
+  "date": "2026-12-24T23:20:24.723Z",
+  "handwritten": {
+   "time": 0,
+   "curve": 0,
+   "animation": 0,
+   "coordinate": 0
+  },
+  "handwritten_total": 0,
+  "handwritten_list": [],
+  "layout_positions": 3,
+  "layout_positions_list": [
+   {
+    "file": "itinerary.html",
+    "line": 10,
+    "text": "inset:0"
+   },
+   {
+    "file": "itinerary.html",
+    "line": 12,
+    "text": "inset:0"
+   },
+   {
+    "file": "itinerary.html",
+    "line": 31,
+    "text": "inset:0"
+   }
+  ],
+  "roles": {
+   "anchor": 1,
+   "primary": 3,
+   "secondary": 3,
+   "control": 12,
+   "backdrop": 1
+  },
+  "over": 1,
+  "groups": 1,
+  "clickable_with_effect": 10,
+  "changes_measured": 10,
+  "clicks_started_in_loop": 0,
+  "departures_measured": 23,
+  "order_pairs": 7,
+  "order_violations": 0,
+  "not_at_once": 0,
+  "over_cap": 0,
+  "latest_ms": 98.46,
+  "plan_gap_max_ms": 0.58,
+  "interrupts": 20,
+  "interrupts_in_motion": 18,
+  "jump_max_px": 14.322,
+  "vanished_while_visible": 0,
+  "moved_into_appearing_container": 1,
+  "worst_jumps": [
+   {
+    "t": 22253,
+    "who": "~7",
+    "into": true,
+    "d": 268.9259574264705
+   },
+   {
+    "t": 21523.100000023842,
+    "worst": 14.322191343102679,
+    "who": "~4"
+   },
+   {
+    "t": 22590.30000001192,
+    "worst": 12.847210162826917,
+    "who": "~6"
+   },
+   {
+    "t": 22016.30000001192,
+    "worst": 0.007798729212822764,
+    "who": "~7"
+   }
+  ],
+  "drawn_vs_engine_max_px": 0.17,
+  "drawn_vs_engine_who": "~4 comp 133",
+  "drawn_samples": 23700,
+  "errors": []
+ },
+ {
+  "machine": "MacBook Air M4",
+  "round": 2,
+  "author": "GPT-6.3 Astra",
+  "part": "page",
+  "page": "lamp.html",
+  "date": "2026-12-24T23:20:49.260Z",
+  "handwritten": {
+   "time": 0,
+   "curve": 0,
+   "animation": 0,
+   "coordinate": 0
+  },
+  "handwritten_total": 0,
+  "handwritten_list": [],
+  "layout_positions": 2,
+  "layout_positions_list": [
+   {
+    "file": "lamp.html",
+    "line": 10,
+    "text": "inset:0"
+   },
+   {
+    "file": "lamp.html",
+    "line": 31,
+    "text": "inset:0 0 0 auto"
+   }
+  ],
+  "roles": {
+   "anchor": 1,
+   "primary": 2,
+   "secondary": 2,
+   "control": 8,
+   "backdrop": 1
+  },
+  "over": 1,
+  "groups": 1,
+  "clickable_with_effect": 9,
+  "changes_measured": 9,
+  "clicks_started_in_loop": 0,
+  "departures_measured": 19,
+  "order_pairs": 5,
+  "order_violations": 0,
+  "not_at_once": 0,
+  "over_cap": 0,
+  "latest_ms": 130.14,
+  "plan_gap_max_ms": 0.47,
+  "interrupts": 20,
+  "interrupts_in_motion": 13,
+  "jump_max_px": 0,
+  "vanished_while_visible": 0,
+  "moved_into_appearing_container": 0,
+  "worst_jumps": [
+   {
+    "t": 13446.599999964237,
+    "worst": 2.2737367544323206e-13,
+    "who": "~5"
+   },
+   {
+    "t": 14152.399999976158,
+    "worst": 2.2737367544323206e-13,
+    "who": "#big"
+   },
+   {
+    "t": 14423.5,
+    "worst": 2.2737367544323206e-13,
+    "who": "#big"
+   },
+   {
+    "t": 19206,
+    "worst": 2.2737367544323206e-13,
+    "who": "~5"
+   }
+  ],
+  "drawn_vs_engine_max_px": 0.19,
+  "drawn_vs_engine_who": "#lamp comp 197",
+  "drawn_samples": 14679,
+  "errors": []
+ },
+ {
+  "machine": "MacBook Air M4",
+  "round": 2,
+  "author": "Gemini 4 Neon",
+  "part": "page",
+  "page": "exhibition-guide.html",
+  "date": "2026-12-24T23:21:11.968Z",
+  "handwritten": {
+   "time": 0,
+   "curve": 0,
+   "animation": 0,
+   "coordinate": 0
+  },
+  "handwritten_total": 0,
+  "handwritten_list": [],
+  "layout_positions": 3,
+  "layout_positions_list": [
+   {
+    "file": "exhibition-guide.html",
+    "line": 42,
+    "text": "inset: 0"
+   },
+   {
+    "file": "exhibition-guide.html",
+    "line": 223,
+    "text": "left: max(24px, calc(50% - 460px))"
+   },
+   {
+    "file": "exhibition-guide.html",
+    "line": 225,
+    "text": "bottom: 24px"
+   }
+  ],
+  "roles": {
+   "anchor": 1,
+   "primary": 2,
+   "secondary": 2,
+   "control": 6,
+   "backdrop": 1
+  },
+  "over": 1,
+  "groups": 3,
+  "clickable_with_effect": 11,
+  "changes_measured": 11,
+  "clicks_started_in_loop": 0,
+  "departures_measured": 24,
+  "order_pairs": 5,
+  "order_violations": 0,
+  "not_at_once": 0,
+  "over_cap": 0,
+  "latest_ms": 132.24,
+  "plan_gap_max_ms": 0.05,
+  "interrupts": 20,
+  "interrupts_in_motion": 10,
+  "jump_max_px": 0,
+  "vanished_while_visible": 0,
+  "moved_into_appearing_container": 0,
+  "worst_jumps": [
+   {
+    "t": 17675.80000001192,
+    "worst": 2.5421149729252077e-13,
+    "who": "#info-visit"
+   },
+   {
+    "t": 18623.30000001192,
+    "worst": 2.2914314707516465e-13,
+    "who": "~3"
+   },
+   {
+    "t": 18814.600000023842,
+    "worst": 2.2914314707516465e-13,
+    "who": "~3"
+   },
+   {
+    "t": 19033.69999998808,
+    "worst": 2.2914314707516465e-13,
+    "who": "~3"
+   }
+  ],
+  "drawn_vs_engine_max_px": 0.14,
+  "drawn_vs_engine_who": "#info-visit comp 90",
+  "drawn_samples": 13829,
+  "errors": []
+ },
+ {
+  "machine": "MacBook Air M4",
+  "round": 2,
+  "author": "Gemini 4 Neon",
+  "part": "page",
+  "page": "smart-home.html",
+  "date": "2026-12-24T23:21:35.290Z",
+  "handwritten": {
+   "time": 0,
+   "curve": 0,
+   "animation": 0,
+   "coordinate": 0
+  },
+  "handwritten_total": 0,
+  "handwritten_list": [],
+  "layout_positions": 3,
+  "layout_positions_list": [
+   {
+    "file": "smart-home.html",
+    "line": 41,
+    "text": "inset: 0"
+   },
+   {
+    "file": "smart-home.html",
+    "line": 248,
+    "text": "top: 146px"
+   },
+   {
+    "file": "smart-home.html",
+    "line": 249,
+    "text": "left: max(24px, calc(50% - 250px))"
+   }
+  ],
+  "roles": {
+   "anchor": 1,
+   "primary": 3,
+   "secondary": 2,
+   "control": 9,
+   "backdrop": 1
+  },
+  "over": 1,
+  "groups": 4,
+  "clickable_with_effect": 30,
+  "changes_measured": 30,
+  "clicks_started_in_loop": 0,
+  "departures_measured": 12,
+  "order_pairs": 4,
+  "order_violations": 0,
+  "not_at_once": 0,
+  "over_cap": 0,
+  "latest_ms": 117.9,
+  "plan_gap_max_ms": 0.07,
+  "interrupts": 20,
+  "interrupts_in_motion": 10,
+  "jump_max_px": 0,
+  "vanished_while_visible": 0,
+  "moved_into_appearing_container": 0,
+  "worst_jumps": [
+   {
+    "t": 45254.19999998808,
+    "worst": 1.2710574864626038e-13,
+    "who": "#auto-modal"
+   },
+   {
+    "t": 45816.19999998808,
+    "worst": 1.2710574864626038e-13,
+    "who": "#devices-card"
+   },
+   {
+    "t": 46417.89999997616,
+    "worst": 1.2710574864626038e-13,
+    "who": "#devices-card"
+   },
+   {
+    "t": 45852.59999996424,
+    "worst": 1.1368683772161603e-13,
+    "who": "#metric-power"
+   }
+  ],
+  "drawn_vs_engine_max_px": 0.14,
+  "drawn_vs_engine_who": "#metric-power comp 208",
+  "drawn_samples": 43156,
+  "errors": []
+ },
+ {
+  "machine": "MacBook Air M4",
+  "round": 2,
+  "author": "Gemini 4 Neon",
+  "part": "page",
+  "page": "vinyl-player.html",
+  "date": "2026-12-24T23:22:23.921Z",
+  "handwritten": {
+   "time": 0,
+   "curve": 0,
+   "animation": 0,
+   "coordinate": 0
+  },
+  "handwritten_total": 0,
+  "handwritten_list": [],
+  "layout_positions": 4,
+  "layout_positions_list": [
+   {
+    "file": "vinyl-player.html",
+    "line": 33,
+    "text": "inset: 0"
+   },
+   {
+    "file": "vinyl-player.html",
+    "line": 234,
+    "text": "top: 24px"
+   },
+   {
+    "file": "vinyl-player.html",
+    "line": 235,
+    "text": "right: 24px"
+   },
+   {
+    "file": "vinyl-player.html",
+    "line": 236,
+    "text": "bottom: 24px"
+   }
+  ],
+  "roles": {
+   "anchor": 1,
+   "primary": 2,
+   "secondary": 2,
+   "control": 6,
+   "backdrop": 1
+  },
+  "over": 1,
+  "groups": 3,
+  "clickable_with_effect": 13,
+  "changes_measured": 13,
+  "clicks_started_in_loop": 0,
+  "departures_measured": 18,
+  "order_pairs": 5,
+  "order_violations": 0,
+  "not_at_once": 0,
+  "over_cap": 0,
+  "latest_ms": 131.76,
+  "plan_gap_max_ms": 0.15,
+  "interrupts": 20,
+  "interrupts_in_motion": 11,
+  "jump_max_px": 0,
+  "vanished_while_visible": 0,
+  "moved_into_appearing_container": 0,
+  "worst_jumps": [
+   {
+    "t": 19263.19999998808,
+    "worst": 2.2737367544323206e-13,
+    "who": "#eq-btn"
+   },
+   {
+    "t": 19906.69999998808,
+    "worst": 2.2737367544323206e-13,
+    "who": "#eq-btn"
+   },
+   {
+    "t": 20218.900000035763,
+    "worst": 2.2737367544323206e-13,
+    "who": "#eq-btn"
+   },
+   {
+    "t": 20404.19999998808,
+    "worst": 2.2737367544323206e-13,
+    "who": "#eq-btn"
+   }
+  ],
+  "drawn_vs_engine_max_px": 0.12,
+  "drawn_vs_engine_who": "#track-card comp 99",
+  "drawn_samples": 15738,
+  "errors": []
+ },
+ {
+  "machine": "MacBook Air M4",
+  "round": 2,
+  "author": "briefed agent",
+  "part": "page",
+  "page": "board.html",
+  "date": "2026-12-24T23:22:50.187Z",
+  "handwritten": {
+   "time": 0,
+   "curve": 0,
+   "animation": 0,
+   "coordinate": 0
+  },
+  "handwritten_total": 0,
+  "handwritten_list": [],
+  "layout_positions": 2,
+  "layout_positions_list": [
+   {
+    "file": "board.html",
+    "line": 27,
+    "text": "inset: 0"
+   },
+   {
+    "file": "board.html",
+    "line": 94,
+    "text": "inset: 0"
+   }
+  ],
+  "roles": {
+   "anchor": 1,
+   "primary": 3,
+   "secondary": 13,
+   "control": 2,
+   "backdrop": 1
+  },
+  "over": 1,
+  "groups": 2,
+  "clickable_with_effect": 16,
+  "changes_measured": 16,
+  "clicks_started_in_loop": 0,
+  "departures_measured": 33,
+  "order_pairs": 19,
+  "order_violations": 0,
+  "not_at_once": 0,
+  "over_cap": 0,
+  "latest_ms": 160.01,
+  "plan_gap_max_ms": 0.17,
+  "interrupts": 20,
+  "interrupts_in_motion": 16,
+  "jump_max_px": 0,
+  "vanished_while_visible": 0,
+  "moved_into_appearing_container": 0,
+  "worst_jumps": [
+   {
+    "t": 23226.30000001192,
+    "worst": 2.3437142008433856e-13,
+    "who": "#t3"
+   },
+   {
+    "t": 24534.80000001192,
+    "worst": 2.2914314707516465e-13,
+    "who": "~7"
+   },
+   {
+    "t": 24749.099999964237,
+    "worst": 2.2914314707516465e-13,
+    "who": "~7"
+   },
+   {
+    "t": 25663.399999976158,
+    "worst": 2.2914314707516465e-13,
+    "who": "~7"
+   }
+  ],
+  "drawn_vs_engine_max_px": 0.13,
+  "drawn_vs_engine_who": "~7 comp 43",
+  "drawn_samples": 24773,
+  "errors": []
+ },
+ {
+  "machine": "MacBook Air M4",
+  "round": 2,
+  "author": "briefed agent",
+  "part": "page",
+  "page": "player.html",
+  "date": "2026-12-24T23:23:20.144Z",
+  "handwritten": {
+   "time": 0,
+   "curve": 0,
+   "animation": 0,
+   "coordinate": 0
+  },
+  "handwritten_total": 0,
+  "handwritten_list": [],
+  "layout_positions": 4,
+  "layout_positions_list": [
+   {
+    "file": "player.html",
+    "line": 29,
+    "text": "inset: 0"
+   },
+   {
+    "file": "player.html",
+    "line": 83,
+    "text": "top: 24px"
+   },
+   {
+    "file": "player.html",
+    "line": 83,
+    "text": "right: 24px"
+   },
+   {
+    "file": "player.html",
+    "line": 83,
+    "text": "bottom: 24px"
+   }
+  ],
+  "roles": {
+   "anchor": 1,
+   "primary": 3,
+   "secondary": 3,
+   "control": 3,
+   "backdrop": 1
+  },
+  "over": 1,
+  "groups": 2,
+  "clickable_with_effect": 18,
+  "changes_measured": 18,
+  "clicks_started_in_loop": 0,
+  "departures_measured": 16,
+  "order_pairs": 4,
+  "order_violations": 0,
+  "not_at_once": 0,
+  "over_cap": 0,
+  "latest_ms": 156.4,
+  "plan_gap_max_ms": 0.19,
+  "interrupts": 20,
+  "interrupts_in_motion": 15,
+  "jump_max_px": 0,
+  "vanished_while_visible": 0,
+  "moved_into_appearing_container": 0,
+  "worst_jumps": [
+   {
+    "t": 27539.599999964237,
+    "worst": 2.3437142008433856e-13,
+    "who": "#queue"
+   },
+   {
+    "t": 28066.19999998808,
+    "worst": 2.3437142008433856e-13,
+    "who": "#queue"
+   },
+   {
+    "t": 28558.5,
+    "worst": 2.3437142008433856e-13,
+    "who": "#queue"
+   },
+   {
+    "t": 28778.399999976158,
+    "worst": 2.3437142008433856e-13,
+    "who": "#queue"
+   }
+  ],
+  "drawn_vs_engine_max_px": 0.15,
+  "drawn_vs_engine_who": "#cover comp 214",
+  "drawn_samples": 18082,
+  "errors": []
+ },
+ {
+  "machine": "MacBook Air M4",
+  "round": 2,
+  "author": "briefed agent",
+  "part": "page",
+  "page": "shop.html",
+  "date": "2026-12-24T23:23:52.016Z",
+  "handwritten": {
+   "time": 0,
+   "curve": 0,
+   "animation": 0,
+   "coordinate": 0
+  },
+  "handwritten_total": 0,
+  "handwritten_list": [],
+  "layout_positions": 4,
+  "layout_positions_list": [
+   {
+    "file": "shop.html",
+    "line": 26,
+    "text": "inset: 0"
+   },
+   {
+    "file": "shop.html",
+    "line": 89,
+    "text": "left: 40px"
+   },
+   {
+    "file": "shop.html",
+    "line": 89,
+    "text": "right: 40px"
+   },
+   {
+    "file": "shop.html",
+    "line": 89,
+    "text": "bottom: 24px"
+   }
+  ],
+  "roles": {
+   "anchor": 1,
+   "primary": 3,
+   "secondary": 5,
+   "control": 5,
+   "backdrop": 1
+  },
+  "over": 1,
+  "groups": 3,
+  "clickable_with_effect": 15,
+  "changes_measured": 15,
+  "clicks_started_in_loop": 0,
+  "departures_measured": 38,
+  "order_pairs": 7,
+  "order_violations": 0,
+  "not_at_once": 0,
+  "over_cap": 0,
+  "latest_ms": 139.92,
+  "plan_gap_max_ms": 0.07,
+  "interrupts": 20,
+  "interrupts_in_motion": 7,
+  "jump_max_px": 0,
+  "vanished_while_visible": 0,
+  "moved_into_appearing_container": 0,
+  "worst_jumps": [
+   {
+    "t": 26690.100000023842,
+    "worst": 1.6077746776921858e-13,
+    "who": "#bag"
+   },
+   {
+    "t": 26885.5,
+    "worst": 1.6077746776921858e-13,
+    "who": "#bag"
+   },
+   {
+    "t": 23511,
+    "worst": 1.2710574864626038e-13,
+    "who": "~3"
+   },
+   {
+    "t": 24840.600000023842,
+    "worst": 1.2710574864626038e-13,
+    "who": "#spec"
+   }
+  ],
+  "drawn_vs_engine_max_px": 0.2,
+  "drawn_vs_engine_who": "#lamp comp 32",
+  "drawn_samples": 17899,
+  "errors": []
+ },
+ {
+  "machine": "Mac mini M2",
+  "round": 1,
+  "author": "GPT-6.3 Astra",
+  "part": "page",
+  "page": "energy.html",
+  "date": "2026-12-24T23:15:30.301Z",
+  "handwritten": {
+   "time": 0,
+   "curve": 0,
+   "animation": 0,
+   "coordinate": 0
+  },
+  "handwritten_total": 0,
+  "handwritten_list": [],
+  "layout_positions": 3,
+  "layout_positions_list": [
+   {
+    "file": "energy.html",
+    "line": 11,
+    "text": "inset:0"
+   },
+   {
+    "file": "energy.html",
+    "line": 29,
+    "text": "inset:calc(100% + 10px) 0 auto"
+   },
+   {
+    "file": "energy.html",
+    "line": 31,
+    "text": "inset:auto 0 0"
+   }
+  ],
+  "roles": {
+   "anchor": 1,
+   "primary": 2,
+   "secondary": 4,
+   "control": 13,
+   "backdrop": 1
+  },
+  "over": 1,
+  "groups": 1,
+  "clickable_with_effect": 9,
+  "changes_measured": 9,
+  "clicks_started_in_loop": 0,
+  "departures_measured": 39,
+  "order_pairs": 28,
+  "order_violations": 0,
+  "not_at_once": 0,
+  "over_cap": 0,
+  "latest_ms": 160.18,
+  "plan_gap_max_ms": 2.74,
+  "interrupts": 20,
+  "interrupts_in_motion": 18,
+  "jump_max_px": 0.001,
+  "vanished_while_visible": 0,
+  "moved_into_appearing_container": 0,
+  "worst_jumps": [
+   {
+    "t": 18498.5,
+    "worst": 0.0008937365957990551,
+    "who": "~15"
+   },
+   {
+    "t": 18056.399999976158,
+    "worst": 1.2710574864626038e-13,
+    "who": "~14"
+   },
+   {
+    "t": 18776.899999976158,
+    "worst": 1.2710574864626038e-13,
+    "who": "~14"
+   },
+   {
+    "t": 13577,
+    "worst": 1.1368683772161603e-13,
+    "who": "#detail"
+   }
+  ],
+  "drawn_vs_engine_max_px": 0.1,
+  "drawn_vs_engine_who": "#close comp 112",
+  "drawn_samples": 5743,
+  "errors": []
+ },
+ {
+  "machine": "Mac mini M2",
+  "round": 1,
+  "author": "GPT-6.3 Astra",
+  "part": "page",
+  "page": "itinerary.html",
+  "date": "2026-12-24T23:15:51.224Z",
+  "handwritten": {
+   "time": 0,
+   "curve": 0,
+   "animation": 0,
+   "coordinate": 0
+  },
+  "handwritten_total": 0,
+  "handwritten_list": [],
+  "layout_positions": 3,
+  "layout_positions_list": [
+   {
+    "file": "itinerary.html",
+    "line": 10,
+    "text": "inset:0"
+   },
+   {
+    "file": "itinerary.html",
+    "line": 12,
+    "text": "inset:0"
+   },
+   {
+    "file": "itinerary.html",
+    "line": 31,
+    "text": "inset:0"
+   }
+  ],
+  "roles": {
+   "anchor": 1,
+   "primary": 3,
+   "secondary": 3,
+   "control": 12,
+   "backdrop": 1
+  },
+  "over": 1,
+  "groups": 1,
+  "clickable_with_effect": 10,
+  "changes_measured": 10,
+  "clicks_started_in_loop": 0,
+  "departures_measured": 23,
+  "order_pairs": 7,
+  "order_violations": 0,
+  "not_at_once": 0,
+  "over_cap": 0,
+  "latest_ms": 98.45,
+  "plan_gap_max_ms": 0.9,
+  "interrupts": 20,
+  "interrupts_in_motion": 18,
+  "jump_max_px": 62.864,
+  "vanished_while_visible": 0,
+  "moved_into_appearing_container": 2,
+  "worst_jumps": [
+   {
+    "t": 21172.5,
+    "who": "~4",
+    "into": true,
+    "d": 389.9563565737863
+   },
+   {
+    "t": 22540,
+    "who": "~7",
+    "into": true,
+    "d": 268.9597274748524
+   },
+   {
+    "t": 22879.5,
+    "worst": 62.864408601641074,
+    "who": "~6"
+   },
+   {
+    "t": 21172.5,
+    "worst": 3.677870964224894e-06,
+    "who": "~6"
+   }
+  ],
+  "drawn_vs_engine_max_px": 0.09,
+  "drawn_vs_engine_who": "~7 comp 522",
+  "drawn_samples": 4475,
+  "errors": []
+ },
+ {
+  "machine": "Mac mini M2",
+  "round": 1,
+  "author": "GPT-6.3 Astra",
+  "part": "page",
+  "page": "lamp.html",
+  "date": "2026-12-24T23:16:16.115Z",
+  "handwritten": {
+   "time": 0,
+   "curve": 0,
+   "animation": 0,
+   "coordinate": 0
+  },
+  "handwritten_total": 0,
+  "handwritten_list": [],
+  "layout_positions": 2,
+  "layout_positions_list": [
+   {
+    "file": "lamp.html",
+    "line": 10,
+    "text": "inset:0"
+   },
+   {
+    "file": "lamp.html",
+    "line": 31,
+    "text": "inset:0 0 0 auto"
+   }
+  ],
+  "roles": {
+   "anchor": 1,
+   "primary": 2,
+   "secondary": 2,
+   "control": 8,
+   "backdrop": 1
+  },
+  "over": 1,
+  "groups": 1,
+  "clickable_with_effect": 9,
+  "changes_measured": 9,
+  "clicks_started_in_loop": 0,
+  "departures_measured": 19,
+  "order_pairs": 5,
+  "order_violations": 0,
+  "not_at_once": 0,
+  "over_cap": 0,
+  "latest_ms": 130.13,
+  "plan_gap_max_ms": 0.48,
+  "interrupts": 20,
+  "interrupts_in_motion": 12,
+  "jump_max_px": 0,
+  "vanished_while_visible": 0,
+  "moved_into_appearing_container": 0,
+  "worst_jumps": [
+   {
+    "t": 13459.399999976158,
+    "worst": 2.2737367544323206e-13,
+    "who": "~5"
+   },
+   {
+    "t": 13950.199999988079,
+    "worst": 2.2737367544323206e-13,
+    "who": "~5"
+   },
+   {
+    "t": 14173.800000011921,
+    "worst": 2.2737367544323206e-13,
+    "who": "~5"
+   },
+   {
+    "t": 14449.600000023842,
+    "worst": 2.2737367544323206e-13,
+    "who": "#big"
+   }
+  ],
+  "drawn_vs_engine_max_px": 0.12,
+  "drawn_vs_engine_who": "#lamp comp 36",
+  "drawn_samples": 4014,
+  "errors": []
+ },
+ {
+  "machine": "Mac mini M2",
+  "round": 1,
+  "author": "Gemini 4 Neon",
+  "part": "page",
+  "page": "exhibition-guide.html",
+  "date": "2026-12-24T23:16:42.350Z",
+  "handwritten": {
+   "time": 0,
+   "curve": 0,
+   "animation": 0,
+   "coordinate": 0
+  },
+  "handwritten_total": 0,
+  "handwritten_list": [],
+  "layout_positions": 3,
+  "layout_positions_list": [
+   {
+    "file": "exhibition-guide.html",
+    "line": 42,
+    "text": "inset: 0"
+   },
+   {
+    "file": "exhibition-guide.html",
+    "line": 223,
+    "text": "left: max(24px, calc(50% - 460px))"
+   },
+   {
+    "file": "exhibition-guide.html",
+    "line": 225,
+    "text": "bottom: 24px"
+   }
+  ],
+  "roles": {
+   "anchor": 1,
+   "primary": 2,
+   "secondary": 2,
+   "control": 6,
+   "backdrop": 1
+  },
+  "over": 1,
+  "groups": 3,
+  "clickable_with_effect": 11,
+  "changes_measured": 11,
+  "clicks_started_in_loop": 0,
+  "departures_measured": 24,
+  "order_pairs": 5,
+  "order_violations": 0,
+  "not_at_once": 0,
+  "over_cap": 0,
+  "latest_ms": 132.27,
+  "plan_gap_max_ms": 0.06,
+  "interrupts": 20,
+  "interrupts_in_motion": 10,
+  "jump_max_px": 0,
+  "vanished_while_visible": 0,
+  "moved_into_appearing_container": 0,
+  "worst_jumps": [
+   {
+    "t": 17550.600000023842,
+    "worst": 2.5421149729252077e-13,
+    "who": "#info-visit"
+   },
+   {
+    "t": 18236.80000001192,
+    "worst": 2.2914314707516465e-13,
+    "who": "~3"
+   },
+   {
+    "t": 19161.80000001192,
+    "worst": 2.2914314707516465e-13,
+    "who": "~3"
+   },
+   {
+    "t": 19621.30000001192,
+    "worst": 2.2914314707516465e-13,
+    "who": "~3"
+   }
+  ],
+  "drawn_vs_engine_max_px": 0.12,
+  "drawn_vs_engine_who": "~1 comp 699",
+  "drawn_samples": 2938,
+  "errors": []
+ },
+ {
+  "machine": "Mac mini M2",
+  "round": 1,
+  "author": "Gemini 4 Neon",
+  "part": "page",
+  "page": "smart-home.html",
+  "date": "2026-12-24T23:17:05.834Z",
+  "handwritten": {
+   "time": 0,
+   "curve": 0,
+   "animation": 0,
+   "coordinate": 0
+  },
+  "handwritten_total": 0,
+  "handwritten_list": [],
+  "layout_positions": 3,
+  "layout_positions_list": [
+   {
+    "file": "smart-home.html",
+    "line": 41,
+    "text": "inset: 0"
+   },
+   {
+    "file": "smart-home.html",
+    "line": 248,
+    "text": "top: 146px"
+   },
+   {
+    "file": "smart-home.html",
+    "line": 249,
+    "text": "left: max(24px, calc(50% - 250px))"
+   }
+  ],
+  "roles": {
+   "anchor": 1,
+   "primary": 3,
+   "secondary": 2,
+   "control": 9,
+   "backdrop": 1
+  },
+  "over": 1,
+  "groups": 4,
+  "clickable_with_effect": 30,
+  "changes_measured": 30,
+  "clicks_started_in_loop": 0,
+  "departures_measured": 12,
+  "order_pairs": 4,
+  "order_violations": 0,
+  "not_at_once": 0,
+  "over_cap": 0,
+  "latest_ms": 117.96,
+  "plan_gap_max_ms": 0.13,
+  "interrupts": 20,
+  "interrupts_in_motion": 10,
+  "jump_max_px": 0,
+  "vanished_while_visible": 0,
+  "moved_into_appearing_container": 0,
+  "worst_jumps": [
+   {
+    "t": 46358.799999952316,
+    "worst": 2.2737367544323206e-13,
+    "who": "#metric-power"
+   },
+   {
+    "t": 45212.299999952316,
+    "worst": 1.2710574864626038e-13,
+    "who": "#auto-modal"
+   },
+   {
+    "t": 45984.59999996424,
+    "worst": 1.1368683772161603e-13,
+    "who": "#climate-card"
+   },
+   {
+    "t": 46513,
+    "worst": 1.1368683772161603e-13,
+    "who": "#devices-card"
+   }
+  ],
+  "drawn_vs_engine_max_px": 0.12,
+  "drawn_vs_engine_who": "#metric-power comp 200",
+  "drawn_samples": 8589,
+  "errors": []
+ },
+ {
+  "machine": "Mac mini M2",
+  "round": 1,
+  "author": "Gemini 4 Neon",
+  "part": "page",
+  "page": "vinyl-player.html",
+  "date": "2026-12-24T23:17:54.581Z",
+  "handwritten": {
+   "time": 0,
+   "curve": 0,
+   "animation": 0,
+   "coordinate": 0
+  },
+  "handwritten_total": 0,
+  "handwritten_list": [],
+  "layout_positions": 4,
+  "layout_positions_list": [
+   {
+    "file": "vinyl-player.html",
+    "line": 33,
+    "text": "inset: 0"
+   },
+   {
+    "file": "vinyl-player.html",
+    "line": 234,
+    "text": "top: 24px"
+   },
+   {
+    "file": "vinyl-player.html",
+    "line": 235,
+    "text": "right: 24px"
+   },
+   {
+    "file": "vinyl-player.html",
+    "line": 236,
+    "text": "bottom: 24px"
+   }
+  ],
+  "roles": {
+   "anchor": 1,
+   "primary": 2,
+   "secondary": 2,
+   "control": 6,
+   "backdrop": 1
+  },
+  "over": 1,
+  "groups": 3,
+  "clickable_with_effect": 13,
+  "changes_measured": 13,
+  "clicks_started_in_loop": 0,
+  "departures_measured": 18,
+  "order_pairs": 5,
+  "order_violations": 0,
+  "not_at_once": 0,
+  "over_cap": 0,
+  "latest_ms": 131.85,
+  "plan_gap_max_ms": 0.29,
+  "interrupts": 20,
+  "interrupts_in_motion": 11,
+  "jump_max_px": 0,
+  "vanished_while_visible": 0,
+  "moved_into_appearing_container": 0,
+  "worst_jumps": [
+   {
+    "t": 18760.099999964237,
+    "worst": 2.2737367544323206e-13,
+    "who": "#eq-btn"
+   },
+   {
+    "t": 19276.599999964237,
+    "worst": 2.2737367544323206e-13,
+    "who": "#eq-btn"
+   },
+   {
+    "t": 19927.399999976158,
+    "worst": 2.2737367544323206e-13,
+    "who": "#eq-btn"
+   },
+   {
+    "t": 20244.69999998808,
+    "worst": 2.2737367544323206e-13,
+    "who": "#eq-btn"
+   }
+  ],
+  "drawn_vs_engine_max_px": 0.11,
+  "drawn_vs_engine_who": "#track-card comp 14",
+  "drawn_samples": 3098,
+  "errors": []
+ },
+ {
+  "machine": "Mac mini M2",
+  "round": 1,
+  "author": "briefed agent",
+  "part": "page",
+  "page": "board.html",
+  "date": "2026-12-24T23:18:24.054Z",
+  "handwritten": {
+   "time": 0,
+   "curve": 0,
+   "animation": 0,
+   "coordinate": 0
+  },
+  "handwritten_total": 0,
+  "handwritten_list": [],
+  "layout_positions": 2,
+  "layout_positions_list": [
+   {
+    "file": "board.html",
+    "line": 27,
+    "text": "inset: 0"
+   },
+   {
+    "file": "board.html",
+    "line": 94,
+    "text": "inset: 0"
+   }
+  ],
+  "roles": {
+   "anchor": 1,
+   "primary": 3,
+   "secondary": 13,
+   "control": 2,
+   "backdrop": 1
+  },
+  "over": 1,
+  "groups": 2,
+  "clickable_with_effect": 16,
+  "changes_measured": 16,
+  "clicks_started_in_loop": 0,
+  "departures_measured": 33,
+  "order_pairs": 19,
+  "order_violations": 0,
+  "not_at_once": 0,
+  "over_cap": 0,
+  "latest_ms": 160.06,
+  "plan_gap_max_ms": 0.26,
+  "interrupts": 20,
+  "interrupts_in_motion": 19,
+  "jump_max_px": 0,
+  "vanished_while_visible": 0,
+  "moved_into_appearing_container": 0,
+  "worst_jumps": [
+   {
+    "t": 27702.399999976158,
+    "worst": 3.422427021971627e-13,
+    "who": "#t1"
+   },
+   {
+    "t": 28403.399999976158,
+    "worst": 3.410605131648481e-13,
+    "who": "#t1"
+   },
+   {
+    "t": 27123.30000001192,
+    "worst": 2.5421149729252077e-13,
+    "who": "#t4"
+   },
+   {
+    "t": 23258.099999964237,
+    "worst": 2.3437142008433856e-13,
+    "who": "#t6"
+   }
+  ],
+  "drawn_vs_engine_max_px": 0.11,
+  "drawn_vs_engine_who": "#t5 comp 169",
+  "drawn_samples": 5595,
+  "errors": []
+ },
+ {
+  "machine": "Mac mini M2",
+  "round": 1,
+  "author": "briefed agent",
+  "part": "page",
+  "page": "player.html",
+  "date": "2026-12-24T23:18:54.150Z",
+  "handwritten": {
+   "time": 0,
+   "curve": 0,
+   "animation": 0,
+   "coordinate": 0
+  },
+  "handwritten_total": 0,
+  "handwritten_list": [],
+  "layout_positions": 4,
+  "layout_positions_list": [
+   {
+    "file": "player.html",
+    "line": 29,
+    "text": "inset: 0"
+   },
+   {
+    "file": "player.html",
+    "line": 83,
+    "text": "top: 24px"
+   },
+   {
+    "file": "player.html",
+    "line": 83,
+    "text": "right: 24px"
+   },
+   {
+    "file": "player.html",
+    "line": 83,
+    "text": "bottom: 24px"
+   }
+  ],
+  "roles": {
+   "anchor": 1,
+   "primary": 3,
+   "secondary": 3,
+   "control": 3,
+   "backdrop": 1
+  },
+  "over": 1,
+  "groups": 2,
+  "clickable_with_effect": 18,
+  "changes_measured": 18,
+  "clicks_started_in_loop": 0,
+  "departures_measured": 16,
+  "order_pairs": 4,
+  "order_violations": 0,
+  "not_at_once": 0,
+  "over_cap": 0,
+  "latest_ms": 156.47,
+  "plan_gap_max_ms": 0.26,
+  "interrupts": 20,
+  "interrupts_in_motion": 15,
+  "jump_max_px": 0,
+  "vanished_while_visible": 0,
+  "moved_into_appearing_container": 0,
+  "worst_jumps": [
+   {
+    "t": 29130.19999998808,
+    "worst": 3.4576501834057003e-13,
+    "who": "#queue"
+   },
+   {
+    "t": 28327.80000001192,
+    "worst": 3.4519874405777487e-13,
+    "who": "#queue"
+   },
+   {
+    "t": 29670.400000035763,
+    "worst": 2.3437142008433856e-13,
+    "who": "#queue"
+   },
+   {
+    "t": 25639.69999998808,
+    "worst": 2.2737367544323206e-13,
+    "who": "#mode"
+   }
+  ],
+  "drawn_vs_engine_max_px": 0.1,
+  "drawn_vs_engine_who": "#cover comp 40",
+  "drawn_samples": 4150,
+  "errors": []
+ },
+ {
+  "machine": "Mac mini M2",
+  "round": 1,
+  "author": "briefed agent",
+  "part": "page",
+  "page": "shop.html",
+  "date": "2026-12-24T23:19:26.101Z",
+  "handwritten": {
+   "time": 0,
+   "curve": 0,
+   "animation": 0,
+   "coordinate": 0
+  },
+  "handwritten_total": 0,
+  "handwritten_list": [],
+  "layout_positions": 4,
+  "layout_positions_list": [
+   {
+    "file": "shop.html",
+    "line": 26,
+    "text": "inset: 0"
+   },
+   {
+    "file": "shop.html",
+    "line": 89,
+    "text": "left: 40px"
+   },
+   {
+    "file": "shop.html",
+    "line": 89,
+    "text": "right: 40px"
+   },
+   {
+    "file": "shop.html",
+    "line": 89,
+    "text": "bottom: 24px"
+   }
+  ],
+  "roles": {
+   "anchor": 1,
+   "primary": 3,
+   "secondary": 5,
+   "control": 5,
+   "backdrop": 1
+  },
+  "over": 1,
+  "groups": 3,
+  "clickable_with_effect": 15,
+  "changes_measured": 15,
+  "clicks_started_in_loop": 0,
+  "departures_measured": 38,
+  "order_pairs": 7,
+  "order_violations": 0,
+  "not_at_once": 0,
+  "over_cap": 0,
+  "latest_ms": 139.94,
+  "plan_gap_max_ms": 0.29,
+  "interrupts": 20,
+  "interrupts_in_motion": 7,
+  "jump_max_px": 0,
+  "vanished_while_visible": 0,
+  "moved_into_appearing_container": 0,
+  "worst_jumps": [
+   {
+    "t": 25660.30000001192,
+    "worst": 1.6077746776921858e-13,
+    "who": "~3"
+   },
+   {
+    "t": 27950.69999998808,
+    "worst": 1.6077746776921858e-13,
+    "who": "#bag"
+   },
+   {
+    "t": 28108.30000001192,
+    "worst": 1.6077746776921858e-13,
+    "who": "#bag"
+   },
+   {
+    "t": 24208.69999998808,
+    "worst": 1.2710574864626038e-13,
+    "who": "~3"
+   }
+  ],
+  "drawn_vs_engine_max_px": 0.14,
+  "drawn_vs_engine_who": "#lamp comp 13",
+  "drawn_samples": 3117,
+  "errors": []
+ },
+ {
+  "machine": "Mac mini M2",
+  "round": 2,
+  "author": "GPT-6.3 Astra",
+  "part": "page",
+  "page": "energy.html",
+  "date": "2026-12-24T23:19:59.976Z",
+  "handwritten": {
+   "time": 0,
+   "curve": 0,
+   "animation": 0,
+   "coordinate": 0
+  },
+  "handwritten_total": 0,
+  "handwritten_list": [],
+  "layout_positions": 3,
+  "layout_positions_list": [
+   {
+    "file": "energy.html",
+    "line": 11,
+    "text": "inset:0"
+   },
+   {
+    "file": "energy.html",
+    "line": 29,
+    "text": "inset:calc(100% + 10px) 0 auto"
+   },
+   {
+    "file": "energy.html",
+    "line": 31,
+    "text": "inset:auto 0 0"
+   }
+  ],
+  "roles": {
+   "anchor": 1,
+   "primary": 2,
+   "secondary": 4,
+   "control": 13,
+   "backdrop": 1
+  },
+  "over": 1,
+  "groups": 1,
+  "clickable_with_effect": 9,
+  "changes_measured": 9,
+  "clicks_started_in_loop": 0,
+  "departures_measured": 39,
+  "order_pairs": 28,
+  "order_violations": 0,
+  "not_at_once": 0,
+  "over_cap": 0,
+  "latest_ms": 160.83,
+  "plan_gap_max_ms": 0.83,
+  "interrupts": 20,
+  "interrupts_in_motion": 18,
+  "jump_max_px": 0.002,
+  "vanished_while_visible": 0,
+  "moved_into_appearing_container": 0,
+  "worst_jumps": [
+   {
+    "t": 18404,
+    "worst": 0.002310765543825255,
+    "who": "~15"
+   },
+   {
+    "t": 14109.5,
+    "worst": 1.6077746776921858e-13,
+    "who": "#detail"
+   },
+   {
+    "t": 18680.19999998808,
+    "worst": 1.2710574864626038e-13,
+    "who": "~14"
+   },
+   {
+    "t": 14028.699999988079,
+    "worst": 1.1368683772161603e-13,
+    "who": "#detail"
+   }
+  ],
+  "drawn_vs_engine_max_px": 0.1,
+  "drawn_vs_engine_who": "~16 comp 573",
+  "drawn_samples": 5703,
+  "errors": []
+ },
+ {
+  "machine": "Mac mini M2",
+  "round": 2,
+  "author": "GPT-6.3 Astra",
+  "part": "page",
+  "page": "itinerary.html",
+  "date": "2026-12-24T23:20:20.784Z",
+  "handwritten": {
+   "time": 0,
+   "curve": 0,
+   "animation": 0,
+   "coordinate": 0
+  },
+  "handwritten_total": 0,
+  "handwritten_list": [],
+  "layout_positions": 3,
+  "layout_positions_list": [
+   {
+    "file": "itinerary.html",
+    "line": 10,
+    "text": "inset:0"
+   },
+   {
+    "file": "itinerary.html",
+    "line": 12,
+    "text": "inset:0"
+   },
+   {
+    "file": "itinerary.html",
+    "line": 31,
+    "text": "inset:0"
+   }
+  ],
+  "roles": {
+   "anchor": 1,
+   "primary": 3,
+   "secondary": 3,
+   "control": 12,
+   "backdrop": 1
+  },
+  "over": 1,
+  "groups": 1,
+  "clickable_with_effect": 10,
+  "changes_measured": 10,
+  "clicks_started_in_loop": 0,
+  "departures_measured": 23,
+  "order_pairs": 7,
+  "order_violations": 0,
+  "not_at_once": 0,
+  "over_cap": 0,
+  "latest_ms": 98.65,
+  "plan_gap_max_ms": 1.05,
+  "interrupts": 20,
+  "interrupts_in_motion": 18,
+  "jump_max_px": 227.055,
+  "vanished_while_visible": 0,
+  "moved_into_appearing_container": 2,
+  "worst_jumps": [
+   {
+    "t": 21212.200000047684,
+    "who": "~4",
+    "into": true,
+    "d": 98.67301119598555
+   },
+   {
+    "t": 22391.400000035763,
+    "who": "~7",
+    "into": true,
+    "d": 314.38335787322876
+   },
+   {
+    "t": 21655.100000023842,
+    "worst": 227.05508782137156,
+    "who": "~4"
+   },
+   {
+    "t": 22733.200000047684,
+    "worst": 49.18595835713134,
+    "who": "~6"
+   }
+  ],
+  "drawn_vs_engine_max_px": 0.09,
+  "drawn_vs_engine_who": "#spare comp 177",
+  "drawn_samples": 6177,
+  "errors": []
+ },
+ {
+  "machine": "Mac mini M2",
+  "round": 2,
+  "author": "GPT-6.3 Astra",
+  "part": "page",
+  "page": "lamp.html",
+  "date": "2026-12-24T23:20:45.481Z",
+  "handwritten": {
+   "time": 0,
+   "curve": 0,
+   "animation": 0,
+   "coordinate": 0
+  },
+  "handwritten_total": 0,
+  "handwritten_list": [],
+  "layout_positions": 2,
+  "layout_positions_list": [
+   {
+    "file": "lamp.html",
+    "line": 10,
+    "text": "inset:0"
+   },
+   {
+    "file": "lamp.html",
+    "line": 31,
+    "text": "inset:0 0 0 auto"
+   }
+  ],
+  "roles": {
+   "anchor": 1,
+   "primary": 2,
+   "secondary": 2,
+   "control": 8,
+   "backdrop": 1
+  },
+  "over": 1,
+  "groups": 1,
+  "clickable_with_effect": 9,
+  "changes_measured": 9,
+  "clicks_started_in_loop": 0,
+  "departures_measured": 19,
+  "order_pairs": 5,
+  "order_violations": 0,
+  "not_at_once": 0,
+  "over_cap": 0,
+  "latest_ms": 130.14,
+  "plan_gap_max_ms": 0.48,
+  "interrupts": 20,
+  "interrupts_in_motion": 12,
+  "jump_max_px": 0,
+  "vanished_while_visible": 0,
+  "moved_into_appearing_container": 0,
+  "worst_jumps": [
+   {
+    "t": 13480.200000047684,
+    "worst": 2.2737367544323206e-13,
+    "who": "~5"
+   },
+   {
+    "t": 13983.400000035763,
+    "worst": 2.2737367544323206e-13,
+    "who": "~5"
+   },
+   {
+    "t": 14205.900000035763,
+    "worst": 2.2737367544323206e-13,
+    "who": "#big"
+   },
+   {
+    "t": 14481.300000011921,
+    "worst": 2.2737367544323206e-13,
+    "who": "~5"
+   }
+  ],
+  "drawn_vs_engine_max_px": 0.12,
+  "drawn_vs_engine_who": "#lamp comp 396",
+  "drawn_samples": 3550,
+  "errors": []
+ },
+ {
+  "machine": "Mac mini M2",
+  "round": 2,
+  "author": "Gemini 4 Neon",
+  "part": "page",
+  "page": "exhibition-guide.html",
+  "date": "2026-12-24T23:21:11.843Z",
+  "handwritten": {
+   "time": 0,
+   "curve": 0,
+   "animation": 0,
+   "coordinate": 0
+  },
+  "handwritten_total": 0,
+  "handwritten_list": [],
+  "layout_positions": 3,
+  "layout_positions_list": [
+   {
+    "file": "exhibition-guide.html",
+    "line": 42,
+    "text": "inset: 0"
+   },
+   {
+    "file": "exhibition-guide.html",
+    "line": 223,
+    "text": "left: max(24px, calc(50% - 460px))"
+   },
+   {
+    "file": "exhibition-guide.html",
+    "line": 225,
+    "text": "bottom: 24px"
+   }
+  ],
+  "roles": {
+   "anchor": 1,
+   "primary": 2,
+   "secondary": 2,
+   "control": 6,
+   "backdrop": 1
+  },
+  "over": 1,
+  "groups": 3,
+  "clickable_with_effect": 11,
+  "changes_measured": 11,
+  "clicks_started_in_loop": 0,
+  "departures_measured": 24,
+  "order_pairs": 5,
+  "order_violations": 0,
+  "not_at_once": 0,
+  "over_cap": 0,
+  "latest_ms": 132.25,
+  "plan_gap_max_ms": 0.18,
+  "interrupts": 20,
+  "interrupts_in_motion": 9,
+  "jump_max_px": 0,
+  "vanished_while_visible": 0,
+  "moved_into_appearing_container": 0,
+  "worst_jumps": [
+   {
+    "t": 18284.100000023842,
+    "worst": 2.2914314707516465e-13,
+    "who": "~3"
+   },
+   {
+    "t": 18978.80000001192,
+    "worst": 2.2914314707516465e-13,
+    "who": "~3"
+   },
+   {
+    "t": 19559.900000035763,
+    "worst": 2.2914314707516465e-13,
+    "who": "~3"
+   },
+   {
+    "t": 20545.100000023842,
+    "worst": 2.2914314707516465e-13,
+    "who": "~3"
+   }
+  ],
+  "drawn_vs_engine_max_px": 0.12,
+  "drawn_vs_engine_who": "~1 comp 176",
+  "drawn_samples": 2891,
+  "errors": []
+ },
+ {
+  "machine": "Mac mini M2",
+  "round": 2,
+  "author": "Gemini 4 Neon",
+  "part": "page",
+  "page": "smart-home.html",
+  "date": "2026-12-24T23:21:35.669Z",
+  "handwritten": {
+   "time": 0,
+   "curve": 0,
+   "animation": 0,
+   "coordinate": 0
+  },
+  "handwritten_total": 0,
+  "handwritten_list": [],
+  "layout_positions": 3,
+  "layout_positions_list": [
+   {
+    "file": "smart-home.html",
+    "line": 41,
+    "text": "inset: 0"
+   },
+   {
+    "file": "smart-home.html",
+    "line": 248,
+    "text": "top: 146px"
+   },
+   {
+    "file": "smart-home.html",
+    "line": 249,
+    "text": "left: max(24px, calc(50% - 250px))"
+   }
+  ],
+  "roles": {
+   "anchor": 1,
+   "primary": 3,
+   "secondary": 2,
+   "control": 9,
+   "backdrop": 1
+  },
+  "over": 1,
+  "groups": 4,
+  "clickable_with_effect": 30,
+  "changes_measured": 30,
+  "clicks_started_in_loop": 0,
+  "departures_measured": 12,
+  "order_pairs": 4,
+  "order_violations": 0,
+  "not_at_once": 0,
+  "over_cap": 0,
+  "latest_ms": 117.89,
+  "plan_gap_max_ms": 0.07,
+  "interrupts": 20,
+  "interrupts_in_motion": 10,
+  "jump_max_px": 0,
+  "vanished_while_visible": 0,
+  "moved_into_appearing_container": 0,
+  "worst_jumps": [
+   {
+    "t": 46758.30000001192,
+    "worst": 1.7053025658242404e-13,
+    "who": "#metric-power"
+   },
+   {
+    "t": 46343.19999998808,
+    "worst": 1.4210854715202004e-13,
+    "who": "#devices-card"
+   },
+   {
+    "t": 45409.89999997616,
+    "worst": 1.1368683772161603e-13,
+    "who": "#auto-modal"
+   },
+   {
+    "t": 45878.89999997616,
+    "worst": 1.1368683772161603e-13,
+    "who": "#climate-card"
+   }
+  ],
+  "drawn_vs_engine_max_px": 0.14,
+  "drawn_vs_engine_who": "#metric-power comp 215",
+  "drawn_samples": 8607,
+  "errors": []
+ },
+ {
+  "machine": "Mac mini M2",
+  "round": 2,
+  "author": "Gemini 4 Neon",
+  "part": "page",
+  "page": "vinyl-player.html",
+  "date": "2026-12-24T23:22:24.422Z",
+  "handwritten": {
+   "time": 0,
+   "curve": 0,
+   "animation": 0,
+   "coordinate": 0
+  },
+  "handwritten_total": 0,
+  "handwritten_list": [],
+  "layout_positions": 4,
+  "layout_positions_list": [
+   {
+    "file": "vinyl-player.html",
+    "line": 33,
+    "text": "inset: 0"
+   },
+   {
+    "file": "vinyl-player.html",
+    "line": 234,
+    "text": "top: 24px"
+   },
+   {
+    "file": "vinyl-player.html",
+    "line": 235,
+    "text": "right: 24px"
+   },
+   {
+    "file": "vinyl-player.html",
+    "line": 236,
+    "text": "bottom: 24px"
+   }
+  ],
+  "roles": {
+   "anchor": 1,
+   "primary": 2,
+   "secondary": 2,
+   "control": 6,
+   "backdrop": 1
+  },
+  "over": 1,
+  "groups": 3,
+  "clickable_with_effect": 13,
+  "changes_measured": 13,
+  "clicks_started_in_loop": 0,
+  "departures_measured": 18,
+  "order_pairs": 5,
+  "order_violations": 0,
+  "not_at_once": 0,
+  "over_cap": 0,
+  "latest_ms": 131.72,
+  "plan_gap_max_ms": 0.25,
+  "interrupts": 20,
+  "interrupts_in_motion": 11,
+  "jump_max_px": 0,
+  "vanished_while_visible": 0,
+  "moved_into_appearing_container": 0,
+  "worst_jumps": [
+   {
+    "t": 18766.399999976158,
+    "worst": 2.2737367544323206e-13,
+    "who": "#eq-btn"
+   },
+   {
+    "t": 19280.69999998808,
+    "worst": 2.2737367544323206e-13,
+    "who": "#eq-btn"
+   },
+   {
+    "t": 19699.600000023842,
+    "worst": 2.2737367544323206e-13,
+    "who": "#eq-btn"
+   },
+   {
+    "t": 20040.69999998808,
+    "worst": 2.2737367544323206e-13,
+    "who": "#eq-btn"
+   }
+  ],
+  "drawn_vs_engine_max_px": 0.11,
+  "drawn_vs_engine_who": "#track-card comp 9",
+  "drawn_samples": 3285,
+  "errors": []
+ },
+ {
+  "machine": "Mac mini M2",
+  "round": 2,
+  "author": "briefed agent",
+  "part": "page",
+  "page": "board.html",
+  "date": "2026-12-24T23:22:53.913Z",
+  "handwritten": {
+   "time": 0,
+   "curve": 0,
+   "animation": 0,
+   "coordinate": 0
+  },
+  "handwritten_total": 0,
+  "handwritten_list": [],
+  "layout_positions": 2,
+  "layout_positions_list": [
+   {
+    "file": "board.html",
+    "line": 27,
+    "text": "inset: 0"
+   },
+   {
+    "file": "board.html",
+    "line": 94,
+    "text": "inset: 0"
+   }
+  ],
+  "roles": {
+   "anchor": 1,
+   "primary": 3,
+   "secondary": 13,
+   "control": 2,
+   "backdrop": 1
+  },
+  "over": 1,
+  "groups": 2,
+  "clickable_with_effect": 16,
+  "changes_measured": 16,
+  "clicks_started_in_loop": 0,
+  "departures_measured": 33,
+  "order_pairs": 19,
+  "order_violations": 0,
+  "not_at_once": 0,
+  "over_cap": 0,
+  "latest_ms": 160,
+  "plan_gap_max_ms": 0.32,
+  "interrupts": 20,
+  "interrupts_in_motion": 18,
+  "jump_max_px": 0,
+  "vanished_while_visible": 0,
+  "moved_into_appearing_container": 0,
+  "worst_jumps": [
+   {
+    "t": 25742,
+    "worst": 3.595093471822542e-13,
+    "who": "#t4"
+   },
+   {
+    "t": 23260,
+    "worst": 2.2737367544323206e-13,
+    "who": "#t6"
+   },
+   {
+    "t": 24139.30000001192,
+    "worst": 2.2737367544323206e-13,
+    "who": "#t3"
+   },
+   {
+    "t": 25312.5,
+    "worst": 2.2737367544323206e-13,
+    "who": "#t5"
+   }
+  ],
+  "drawn_vs_engine_max_px": 0.11,
+  "drawn_vs_engine_who": "~7 comp 43",
+  "drawn_samples": 4043,
+  "errors": []
+ },
+ {
+  "machine": "Mac mini M2",
+  "round": 2,
+  "author": "briefed agent",
+  "part": "page",
+  "page": "player.html",
+  "date": "2026-12-24T23:23:23.965Z",
+  "handwritten": {
+   "time": 0,
+   "curve": 0,
+   "animation": 0,
+   "coordinate": 0
+  },
+  "handwritten_total": 0,
+  "handwritten_list": [],
+  "layout_positions": 4,
+  "layout_positions_list": [
+   {
+    "file": "player.html",
+    "line": 29,
+    "text": "inset: 0"
+   },
+   {
+    "file": "player.html",
+    "line": 83,
+    "text": "top: 24px"
+   },
+   {
+    "file": "player.html",
+    "line": 83,
+    "text": "right: 24px"
+   },
+   {
+    "file": "player.html",
+    "line": 83,
+    "text": "bottom: 24px"
+   }
+  ],
+  "roles": {
+   "anchor": 1,
+   "primary": 3,
+   "secondary": 3,
+   "control": 3,
+   "backdrop": 1
+  },
+  "over": 1,
+  "groups": 2,
+  "clickable_with_effect": 18,
+  "changes_measured": 18,
+  "clicks_started_in_loop": 0,
+  "departures_measured": 16,
+  "order_pairs": 4,
+  "order_violations": 0,
+  "not_at_once": 0,
+  "over_cap": 0,
+  "latest_ms": 156.68,
+  "plan_gap_max_ms": 0.47,
+  "interrupts": 20,
+  "interrupts_in_motion": 15,
+  "jump_max_px": 0,
+  "vanished_while_visible": 0,
+  "moved_into_appearing_container": 0,
+  "worst_jumps": [
+   {
+    "t": 28864,
+    "worst": 2.3437142008433856e-13,
+    "who": "#queue"
+   },
+   {
+    "t": 28329.80000001192,
+    "worst": 2.2914314707516465e-13,
+    "who": "#queue"
+   },
+   {
+    "t": 28638.200000047684,
+    "worst": 2.2762333855498224e-13,
+    "who": "#queue"
+   },
+   {
+    "t": 25346.700000047684,
+    "worst": 2.2737367544323206e-13,
+    "who": "#mode"
+   }
+  ],
+  "drawn_vs_engine_max_px": 0.09,
+  "drawn_vs_engine_who": "#open-queue comp 286",
+  "drawn_samples": 4309,
+  "errors": []
+ },
+ {
+  "machine": "Mac mini M2",
+  "round": 2,
+  "author": "briefed agent",
+  "part": "page",
+  "page": "shop.html",
+  "date": "2026-12-24T23:23:55.935Z",
+  "handwritten": {
+   "time": 0,
+   "curve": 0,
+   "animation": 0,
+   "coordinate": 0
+  },
+  "handwritten_total": 0,
+  "handwritten_list": [],
+  "layout_positions": 4,
+  "layout_positions_list": [
+   {
+    "file": "shop.html",
+    "line": 26,
+    "text": "inset: 0"
+   },
+   {
+    "file": "shop.html",
+    "line": 89,
+    "text": "left: 40px"
+   },
+   {
+    "file": "shop.html",
+    "line": 89,
+    "text": "right: 40px"
+   },
+   {
+    "file": "shop.html",
+    "line": 89,
+    "text": "bottom: 24px"
+   }
+  ],
+  "roles": {
+   "anchor": 1,
+   "primary": 3,
+   "secondary": 5,
+   "control": 5,
+   "backdrop": 1
+  },
+  "over": 1,
+  "groups": 3,
+  "clickable_with_effect": 15,
+  "changes_measured": 15,
+  "clicks_started_in_loop": 0,
+  "departures_measured": 38,
+  "order_pairs": 7,
+  "order_violations": 0,
+  "not_at_once": 0,
+  "over_cap": 0,
+  "latest_ms": 139.93,
+  "plan_gap_max_ms": 0.23,
+  "interrupts": 20,
+  "interrupts_in_motion": 7,
+  "jump_max_px": 0,
+  "vanished_while_visible": 0,
+  "moved_into_appearing_container": 0,
+  "worst_jumps": [
+   {
+    "t": 26801,
+    "worst": 1.6077746776921858e-13,
+    "who": "#bag"
+   },
+   {
+    "t": 28104.399999976158,
+    "worst": 1.6077746776921858e-13,
+    "who": "#bag"
+   },
+   {
+    "t": 23568.599999964237,
+    "worst": 1.2710574864626038e-13,
+    "who": "#spec"
+   },
+   {
+    "t": 23797.899999976158,
+    "worst": 1.2710574864626038e-13,
+    "who": "~3"
+   }
+  ],
+  "drawn_vs_engine_max_px": 0.13,
+  "drawn_vs_engine_who": "#lamp comp 45",
+  "drawn_samples": 4728,
+  "errors": []
+ }
+]

@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>电力周报 · Volt</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.5 system-ui,sans-serif;color:#eff5fa;--ink:#b4f788}
+body.solar{--ink:#ffca77}
+#night{position:fixed;inset:0;z-index:-1;background:radial-gradient(ellipse at top right,#223542,#10161e 70%)}
+#app{display:grid;grid-template-columns:224px 1fr;min-height:100vh}
+aside{padding:42px 24px;background:#0c121b;border-right:1px solid #27303a}
+aside strong{font-size:30px;letter-spacing:.08em;color:var(--ink)}
+aside p{margin:48px 0 22px;color:#adbcca}
+button{cursor:pointer;font:inherit;color:inherit;border:none;border-radius:10px;padding:11px 16px;background:#ffffff0e}
+aside button{display:block;width:100%;text-align:left;margin-bottom:10px}
+[aria-pressed=true]{color:#121d22;background:var(--ink)}
+main{padding:40px 5vw}
+header,#stats,.tools{display:flex;align-items:center;gap:10px}
+h1,.tools b{margin:0 auto 0 0}
+#stats{margin:40px 0;gap:5vw}
+#stats div{color:#afbfcc}
+#stats b{display:block;color:white;font-size:32px;line-height:1.3}
+#stats #total{font-size:52px;color:var(--ink);min-width:3ch}
+article{background:#19232e;border:1px solid #31404f;border-radius:22px;padding:24px 30px 66px}
+#plot{display:flex;justify-content:space-around;align-items:end;height:280px;margin-top:24px;background:linear-gradient(#34414c 1px,transparent 1px) 0 0/100% 20%;border-bottom:1px solid #52626f}
+#plot button{position:relative;width:9%;height:calc(var(--n)*4%);border-radius:10px 10px 0 0;padding:12px 0 0;display:flex;justify-content:center;font-weight:bold;color:#12202b;background:linear-gradient(transparent,#15223466),var(--ink)}
+#plot button:after{content:attr(data-day);position:absolute;inset:calc(100% + 10px) 0 auto;color:#c3d1df;font-weight:400}
+footer{margin-top:18px;color:#afbfcc}
+#detail{position:fixed;z-index:5;inset:auto 0 0;background:#202e3b;padding:30px 7vw;box-shadow:0 0 0 100vmax #03071299}
+#close{float:right}
+h2{margin:0;color:var(--ink)}
+@media(max-width:850px){
+  #app{display:block}
+  aside{padding:16px}
+  aside p{display:none}
+  aside button{display:inline-block;width:auto;margin:4px}
+  header{flex-wrap:wrap}
+  main{padding:24px 4vw}
+  article{padding:16px 10px 56px}
+}
+</style>
+</head>
+<body>
+<div data-role="backdrop" id="night"></div>
+<div id="app">
+  <aside>
+    <strong>ϟ VOLT</strong>
+    <p data-role="secondary">溪岸住宅　/　01</p>
+    <button data-role="control" data-key="kind" value="0">↘　家庭用电</button>
+    <button data-role="control" data-key="kind" value="1">☼　屋顶发电</button>
+  </aside>
+  <main>
+    <header>
+      <h1>电力周报</h1>
+      2026 年 6 月
+      <button data-role="control" data-key="week" value="0">8 — 14 日</button>
+      <button data-role="control" data-key="week" value="1">15 — 21 日</button>
+    </header>
+    <div id="stats">
+      <div data-role="primary"><span id="metric"></span> · kWh<b id="total"></b></div>
+      <div data-role="secondary" data-group="stats">日均 · kWh<b id="avg"></b></div>
+      <div data-role="secondary" data-group="stats">单日最高 · kWh<b id="peak"></b></div>
+    </div>
+    <article>
+      <div class="tools">
+        <b>每日读数　/　kWh</b>
+        <button data-role="control" id="sort">从高到低排列</button>
+      </div>
+      <div id="plot" data-role="anchor">
+        <button data-role="control" data-day="周一"></button>
+        <button data-role="control" data-day="周二"></button>
+        <button data-role="control" data-day="周三"></button>
+        <button data-role="control" data-day="周四"></button>
+        <button data-role="control" data-day="周五"></button>
+        <button data-role="control" data-day="周六"></button>
+        <button data-role="control" data-day="周日"></button>
+      </div>
+    </article>
+    <footer data-role="secondary">点选柱形，查看当天的用电和发电记录。</footer>
+  </main>
+</div>
+
+<section data-role="primary" data-over hidden id="detail" role="dialog" aria-modal="true" aria-labelledby="date">
+  <button data-role="control" id="close">关闭明细</button>
+  <h2 id="date"></h2>
+  <p id="reading"></p>
+</section>
+
+<script type="module">
+import { stage } from '../23-stage/stage.js'
+const $ = id => document.getElementById(id)
+const weeks = [
+  [[13,18,11,20,16,22,12], [17,12,19,9,15,8,13]],
+  [[15,10,19,14,23,17,12], [11,20,14,18,9,16,21]]
+]
+const bars = [...$('plot').children]
+const state = { week: 1, kind: 0 }
+let sorted = false, selected
+
+function draw() {
+  const row = weeks[state.week][state.kind]
+  const sum = row.reduce((a,b) => a+b)
+  document.body.classList.toggle('solar', state.kind === 1)
+
+  for (const b of document.querySelectorAll('[data-key]'))
+    b.setAttribute('aria-pressed', state[b.dataset.key] === +b.value)
+
+  $('metric').textContent = state.kind ? '总发电量' : '总用电量'
+  $('total').textContent = sum
+  $('avg').textContent = (sum/7).toFixed(1)
+  $('peak').textContent = Math.max(...row)
+  $('sort').textContent = sorted ? '恢复日期顺序' : '从高到低排列'
+
+  bars.forEach((b,i) => {
+    b.textContent = row[i]
+    b.style.setProperty('--n', row[i])
+    b.setAttribute('aria-label', b.dataset.day + ' ' + row[i] + ' 千瓦时，查看明细')
+  })
+
+  const order = sorted ? [...bars].sort((a,b) => b.textContent-a.textContent) : bars
+  $('plot').append(...order)
+}
+
+function detail(b) {
+  if (b) {
+    selected = b
+    const i = bars.indexOf(b)
+    const [use, sun] = weeks[state.week]
+    $('date').textContent = '6 月 ' + (8 + 7*state.week + i) + ' 日　' + b.dataset.day
+    $('reading').textContent = '家庭用电 ' + use[i] + ' kWh　 /　屋顶发电 ' + sun[i] + ' kWh'
+  }
+  $('detail').hidden = !b
+  $('app').inert = !!b
+  const target = b ? $('close') : selected
+  target.focus()
+}
+
+document.onclick = e => {
+  const b = e.target.closest('button')
+  if (!b) return
+
+  stage.change(() => {
+    if (bars.includes(b)) return detail(b)
+    if (b.id === 'close') return detail()
+    if (b.id === 'sort') sorted = !sorted
+    else state[b.dataset.key] = +b.value
+    draw()
+  }, { by: e })
+}
+
+document.onkeydown = e => {
+  if (e.key === 'Escape' && !$('detail').hidden)
+    stage.change(() => detail(), { by: e })
+}
+
+draw()
+</script>
+</body>
+</html>

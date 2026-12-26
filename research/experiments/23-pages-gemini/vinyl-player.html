@@ -1,0 +1,566 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SPIN · 黑胶试听台</title>
+<style>
+  :root {
+    --ink: #f4f0e8;
+    --muted: #a6aab8;
+    --card: rgba(20, 23, 31, 0.78);
+    --card-strong: rgba(24, 27, 37, 0.96);
+    --line: rgba(255, 255, 255, 0.11);
+    --accent: #e8a85c;
+    --accent-soft: rgba(232, 168, 92, 0.16);
+  }
+  body.mood-1 { --accent: #5ec7c2; --accent-soft: rgba(94, 199, 194, 0.16); }
+  body.mood-2 { --accent: #a6cc6b; --accent-soft: rgba(166, 204, 107, 0.16); }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", sans-serif;
+    color: var(--ink);
+    background: #0d1018;
+    min-height: 100vh;
+    line-height: 1.5;
+  }
+  button { font: inherit; color: inherit; cursor: pointer; background: none; border: none; }
+  button > * { pointer-events: none; }
+
+  .backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    background:
+      radial-gradient(circle at 22% 24%, rgba(232, 168, 92, 0.24), transparent 48%),
+      radial-gradient(circle at 82% 76%, rgba(72, 92, 168, 0.26), transparent 52%),
+      linear-gradient(155deg, #101421 0%, #0a0d14 100%);
+  }
+  .backdrop.mood-1 {
+    background:
+      radial-gradient(circle at 24% 26%, rgba(94, 199, 194, 0.24), transparent 48%),
+      radial-gradient(circle at 80% 74%, rgba(36, 98, 128, 0.28), transparent 54%),
+      linear-gradient(155deg, #0b181f 0%, #091015 100%);
+  }
+  .backdrop.mood-2 {
+    background:
+      radial-gradient(circle at 24% 24%, rgba(166, 204, 107, 0.22), transparent 48%),
+      radial-gradient(circle at 82% 76%, rgba(78, 104, 62, 0.28), transparent 52%),
+      linear-gradient(155deg, #111913 0%, #0a0f0c 100%);
+  }
+
+  .app {
+    position: relative;
+    z-index: 1;
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 26px 32px;
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+  }
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+  .brand { display: flex; align-items: baseline; gap: 10px; }
+  .brand strong { letter-spacing: 0.16em; font-size: 18px; color: var(--accent); }
+  .brand span { font-size: 13px; color: var(--muted); }
+  .btn-row { display: flex; align-items: center; gap: 10px; }
+
+  .pill {
+    padding: 9px 16px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: var(--card);
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .pill:hover { border-color: rgba(255, 255, 255, 0.28); color: var(--ink); }
+  .pill.active {
+    background: var(--accent-soft);
+    border-color: var(--accent);
+    color: var(--ink);
+    font-weight: 600;
+  }
+
+  .stage-grid {
+    display: grid;
+    grid-template-columns: 440px 1fr;
+    gap: 26px;
+    align-items: stretch;
+  }
+  .app.focus .stage-grid {
+    grid-template-columns: 1fr;
+    justify-items: center;
+    gap: 20px;
+  }
+
+  .deck {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 22px;
+    padding: 26px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 18px;
+  }
+  .app.focus .deck {
+    width: 580px;
+    padding: 20px 28px;
+    gap: 12px;
+  }
+  .vinyl-svg { width: 100%; height: 248px; display: block; }
+  .app.focus .vinyl-svg { height: 212px; }
+  .art { display: none; }
+  .art.active { display: inline; }
+  .disc-label { fill: var(--accent); }
+
+  .deck-meta {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .deck-meta h1 { font-size: 26px; font-weight: 600; letter-spacing: 0.02em; }
+  .deck-meta p { font-size: 13px; color: var(--muted); margin-top: 2px; }
+  .now-tag {
+    padding: 6px 12px;
+    border-radius: 999px;
+    background: var(--accent-soft);
+    border: 1px solid var(--accent);
+    font-size: 12px;
+    white-space: nowrap;
+  }
+
+  .track-card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 22px;
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 16px;
+  }
+  .app.focus .track-card {
+    width: 100%;
+    max-width: 980px;
+    padding: 18px 22px;
+    gap: 12px;
+  }
+  .card-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .card-head h2 { font-size: 16px; font-weight: 600; }
+  .badge {
+    font-size: 12px;
+    color: var(--accent);
+    background: var(--accent-soft);
+    padding: 4px 10px;
+    border-radius: 999px;
+  }
+
+  .tracks { display: grid; grid-template-columns: 1fr; gap: 10px; }
+  .app.focus .tracks { grid-template-columns: repeat(4, 1fr); }
+  .track-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 14px 16px;
+    border-radius: 14px;
+    border: 1px solid var(--line);
+    background: rgba(255, 255, 255, 0.03);
+    text-align: left;
+  }
+  .track-row:hover { border-color: rgba(255, 255, 255, 0.25); }
+  .track-row.active {
+    background: var(--accent-soft);
+    border-color: var(--accent);
+  }
+  .tr-left { display: flex; align-items: center; gap: 12px; min-width: 0; }
+  .tr-idx { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .track-row.active .tr-idx { color: var(--accent); font-weight: 700; }
+  .tr-name { font-size: 14px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .tr-dur { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .quote { font-size: 13px; color: var(--muted); }
+
+  .bottom-bar {
+    display: grid;
+    grid-template-columns: 200px 1fr 1fr;
+    gap: 16px;
+    align-items: stretch;
+  }
+  .play-btn {
+    border-radius: 16px;
+    background: var(--accent);
+    color: #12141a;
+    font-weight: 700;
+    font-size: 15px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 16px;
+  }
+  .play-btn.paused {
+    background: var(--card);
+    color: var(--ink);
+    border: 1px solid var(--accent);
+  }
+  .stat-card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 14px 18px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 3px;
+  }
+  .stat-card span { font-size: 12px; color: var(--muted); }
+  .stat-card strong { font-size: 14px; font-weight: 500; }
+
+  .eq-drawer {
+    position: fixed;
+    top: 24px;
+    right: 24px;
+    bottom: 24px;
+    width: 360px;
+    z-index: 20;
+    background: var(--card-strong);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 22px;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+    padding: 24px;
+  }
+  .drawer-inner {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 20px;
+  }
+  .drawer-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .drawer-head h3 { font-size: 17px; }
+  .close-btn {
+    padding: 6px 12px;
+    border-radius: 10px;
+    border: 1px solid var(--line);
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .close-btn:hover { color: var(--ink); border-color: rgba(255, 255, 255, 0.3); }
+
+  .eq-presets { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .eq-opt {
+    padding: 10px 8px;
+    border-radius: 12px;
+    border: 1px solid var(--line);
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .eq-opt.active {
+    background: var(--accent-soft);
+    border-color: var(--accent);
+    color: var(--ink);
+    font-weight: 600;
+  }
+
+  .eq-meter {
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 18px 16px 14px;
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 12px;
+    height: 180px;
+    align-items: end;
+  }
+  .band {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+  }
+  .bar-track {
+    width: 14px;
+    flex: 1;
+    background: rgba(255, 255, 255, 0.07);
+    border-radius: 999px;
+    display: flex;
+    align-items: flex-end;
+    overflow: hidden;
+  }
+  .bar-fill { width: 100%; background: var(--accent); border-radius: 999px; }
+  .band span { font-size: 11px; color: var(--muted); }
+
+  .liner-box {
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .liner-box small { font-size: 12px; color: var(--accent); }
+  .liner-box p { font-size: 13px; color: #d6d3cb; line-height: 1.7; }
+</style>
+</head>
+<body class="mood-0">
+  <div data-role="backdrop" class="backdrop mood-0" id="backdrop"></div>
+
+  <div class="app" id="app">
+    <header class="topbar">
+      <div class="brand">
+        <strong>SPIN</strong>
+        <span>黑胶试听台</span>
+      </div>
+      <div class="btn-row">
+        <button data-role="control" data-group="albums" class="pill active" data-album="0">01 午夜电车</button>
+        <button data-role="control" data-group="albums" class="pill" data-album="1">02 海风回声</button>
+        <button data-role="control" data-group="albums" class="pill" data-album="2">03 玻璃温室</button>
+      </div>
+      <div class="btn-row">
+        <button data-role="control" data-group="tools" class="pill" id="mode-btn">专注视图</button>
+        <button data-role="control" data-group="tools" class="pill" id="eq-btn">均衡器与注记</button>
+      </div>
+    </header>
+
+    <main class="stage-grid">
+      <figure data-role="anchor" class="deck" id="deck">
+        <svg class="vinyl-svg" viewBox="0 0 360 250" aria-hidden="true">
+          <defs>
+            <clipPath id="sleeve-clip"><rect x="14" y="15" width="220" height="220" rx="12"/></clipPath>
+          </defs>
+          <circle cx="242" cy="125" r="102" fill="#15171e" stroke="#2d313f" stroke-width="2"/>
+          <circle cx="242" cy="125" r="88" fill="none" stroke="#252936" stroke-width="1.2"/>
+          <circle cx="242" cy="125" r="73" fill="none" stroke="#222633" stroke-width="1.2"/>
+          <circle cx="242" cy="125" r="58" fill="none" stroke="#272b38" stroke-width="1.2"/>
+          <circle cx="242" cy="125" r="32" class="disc-label"/>
+          <circle cx="242" cy="125" r="6" fill="#0d1018"/>
+
+          <g clip-path="url(#sleeve-clip)">
+            <g class="art active" data-art="0">
+              <rect x="14" y="15" width="220" height="220" fill="#1b2238"/>
+              <circle cx="176" cy="68" r="24" fill="#f0c27b"/>
+              <rect x="14" y="152" width="220" height="83" fill="#111624"/>
+              <rect x="40" y="102" width="144" height="58" rx="8" fill="#2c3552"/>
+              <rect x="52" y="114" width="24" height="20" rx="3" fill="#f3b664"/>
+              <rect x="84" y="114" width="24" height="20" rx="3" fill="#f3b664"/>
+              <rect x="116" y="114" width="24" height="20" rx="3" fill="#f3b664"/>
+              <rect x="148" y="114" width="24" height="20" rx="3" fill="#f3b664"/>
+              <line x1="14" y1="168" x2="234" y2="168" stroke="#e8a85c" stroke-width="2" opacity="0.7"/>
+              <line x1="48" y1="168" x2="24" y2="235" stroke="#e8a85c" stroke-width="1.5" opacity="0.45"/>
+              <line x1="184" y1="168" x2="214" y2="235" stroke="#e8a85c" stroke-width="1.5" opacity="0.45"/>
+            </g>
+            <g class="art" data-art="1">
+              <rect x="14" y="15" width="220" height="220" fill="#14323d"/>
+              <circle cx="124" cy="96" r="36" fill="#f29f78"/>
+              <path d="M14 142 Q70 124 124 142 T234 142 L234 235 L14 235 Z" fill="#1e5361"/>
+              <path d="M14 166 Q72 152 132 168 T234 166 L234 235 L14 235 Z" fill="#153c47"/>
+              <path d="M14 194 Q78 182 140 196 T234 192 L234 235 L14 235 Z" fill="#0d262e"/>
+              <rect x="178" y="76" width="14" height="58" fill="#eaf5f5"/>
+              <polygon points="178,84 96,54 96,104" fill="#5ec7c2" opacity="0.22"/>
+            </g>
+            <g class="art" data-art="2">
+              <rect x="14" y="15" width="220" height="220" fill="#1c2920"/>
+              <path d="M46 210 L46 112 A78 78 0 0 1 202 112 L202 210 Z" fill="#283d2e" stroke="#a6cc6b" stroke-width="2"/>
+              <line x1="124" y1="34" x2="124" y2="210" stroke="#a6cc6b" stroke-width="1.5" opacity="0.55"/>
+              <line x1="46" y1="122" x2="202" y2="122" stroke="#a6cc6b" stroke-width="1.5" opacity="0.55"/>
+              <ellipse cx="92" cy="158" rx="22" ry="38" fill="#6f9c54"/>
+              <ellipse cx="152" cy="166" rx="26" ry="30" fill="#a6cc6b" opacity="0.82"/>
+              <circle cx="124" cy="84" r="18" fill="#e8d88a" opacity="0.88"/>
+            </g>
+          </g>
+          <rect x="14" y="15" width="220" height="220" rx="12" fill="none" stroke="rgba(255,255,255,0.18)"/>
+        </svg>
+        <figcaption class="deck-meta">
+          <div>
+            <h1 id="album-title">午夜电车</h1>
+            <p id="album-sub">林川三重奏 · 2024 · A 面</p>
+          </div>
+          <span class="now-tag" id="now-tag">播放中 · 01 站台细雨</span>
+        </figcaption>
+      </figure>
+
+      <section data-role="primary" class="track-card" id="track-card">
+        <div class="card-head">
+          <h2>曲目单</h2>
+          <span class="badge" id="eq-badge">温暖模拟</span>
+        </div>
+        <div class="tracks" id="tracks">
+          <button class="track-row active" id="tr-0" data-track="0">
+            <span class="tr-left"><span class="tr-idx">01</span><span class="tr-name">站台细雨</span></span>
+            <span class="tr-dur">04:18</span>
+          </button>
+          <button class="track-row" id="tr-1" data-track="1">
+            <span class="tr-left"><span class="tr-idx">02</span><span class="tr-name">末班车窗</span></span>
+            <span class="tr-dur">05:06</span>
+          </button>
+          <button class="track-row" id="tr-2" data-track="2">
+            <span class="tr-left"><span class="tr-idx">03</span><span class="tr-name">高架桥微光</span></span>
+            <span class="tr-dur">03:52</span>
+          </button>
+          <button class="track-row" id="tr-3" data-track="3">
+            <span class="tr-left"><span class="tr-idx">04</span><span class="tr-name">归途尾声</span></span>
+            <span class="tr-dur">06:14</span>
+          </button>
+        </div>
+        <p class="quote" id="album-quote">低音提琴与电钢琴在雨夜交错，适合偏暖的中低频听感。</p>
+      </section>
+    </main>
+
+    <footer class="bottom-bar">
+      <button data-role="control" class="play-btn" id="play-btn">暂停播放</button>
+      <div data-role="secondary" data-group="stats" class="stat-card" id="stat-spec">
+        <span>母带压制</span>
+        <strong id="spec-val">180g 重磅黑胶 · 24-bit / 96kHz</strong>
+      </div>
+      <div data-role="secondary" data-group="stats" class="stat-card" id="stat-live">
+        <span>当前收听</span>
+        <strong id="live-val">播放中 · 第 1 / 4 首 · 温暖模拟</strong>
+      </div>
+    </footer>
+  </div>
+
+  <aside data-role="primary" data-over hidden class="eq-drawer" id="eq-drawer">
+    <div class="drawer-inner">
+      <div>
+        <div class="drawer-head">
+          <h3>均衡器与唱片注记</h3>
+          <button class="close-btn" id="close-eq">关闭</button>
+        </div>
+        <div class="eq-presets" style="margin-top:18px">
+          <button class="eq-opt active" data-eq="warm">温暖模拟</button>
+          <button class="eq-opt" data-eq="clear">清澈人声</button>
+          <button class="eq-opt" data-eq="live">现场厅堂</button>
+        </div>
+      </div>
+
+      <div class="eq-meter">
+        <div class="band"><div class="bar-track"><div class="bar-fill" style="height:78%"></div></div><span>60Hz</span></div>
+        <div class="band"><div class="bar-track"><div class="bar-fill" style="height:68%"></div></div><span>250Hz</span></div>
+        <div class="band"><div class="bar-track"><div class="bar-fill" style="height:56%"></div></div><span>1kHz</span></div>
+        <div class="band"><div class="bar-track"><div class="bar-fill" style="height:48%"></div></div><span>4kHz</span></div>
+        <div class="band"><div class="bar-track"><div class="bar-fill" style="height:42%"></div></div><span>12kHz</span></div>
+      </div>
+
+      <div class="liner-box">
+        <small id="liner-label">唱片内页注记 · 午夜电车</small>
+        <p id="liner-text">全辑录于东京下北泽木质录音室，使用单点铝带话筒拾音，保留了铁轨远景与钢琴踏板的轻微呼吸声。</p>
+      </div>
+    </div>
+  </aside>
+
+  <script type="module">
+    import { stage } from '../23-stage/stage.js'
+
+    const ALBUMS = [
+      {
+        title: '午夜电车', sub: '林川三重奏 · 2024 · A 面',
+        spec: '180g 重磅黑胶 · 24-bit / 96kHz',
+        quote: '低音提琴与电钢琴在雨夜交错，适合偏暖的中低频听感。',
+        note: '全辑录于东京下北泽木质录音室，使用单点铝带话筒拾音，保留了铁轨远景与钢琴踏板的轻微呼吸声。',
+        tracks: [['站台细雨', '04:18'], ['末班车窗', '05:06'], ['高架桥微光', '03:52'], ['归途尾声', '06:14']]
+      },
+      {
+        title: '海风回声', sub: '汐音四重奏 · 2023 · B 面',
+        spec: '半速刻盘首版 · 24-bit / 88.2kHz',
+        quote: '原声吉他与竖琴在长混响里铺开海岸线，高频通透细腻。',
+        note: '在镰仓临海旧礼堂一次同期录完，海浪的空气底噪被刻意保留在曲目衔接的空白槽纹里。',
+        tracks: [['灯塔潮汐', '04:40'], ['白帆折光', '03:58'], ['盐味黄昏', '05:22'], ['退潮之后', '04:35']]
+      },
+      {
+        title: '玻璃温室', sub: '苔原合成器计划 · 2025 · A 面',
+        spec: '彩胶限定编号 · 24-bit / 96kHz',
+        quote: '模拟合成器与木管乐交织出清晨露气，层叠而克制。',
+        note: '受植物园拱顶结构启发，四首曲目按日照角度依次展开，末曲加入了真实的温室滴水采样。',
+        tracks: [['雾气穹顶', '04:12'], ['叶脉共振', '04:55'], ['正午折射', '03:46'], ['闭馆余温', '05:38']]
+      }
+    ]
+    const EQS = {
+      warm: { name: '温暖模拟', bars: [78, 68, 56, 48, 42] },
+      clear: { name: '清澈人声', bars: [46, 60, 84, 78, 64] },
+      live: { name: '现场厅堂', bars: [74, 52, 64, 80, 88] }
+    }
+
+    const state = { album: 0, track: 0, playing: true, focus: false, eq: 'warm', drawer: false }
+    const $ = id => document.getElementById(id)
+    const albumBtns = [...document.querySelectorAll('[data-album]')]
+    const trackRows = [...document.querySelectorAll('[data-track]')]
+    const eqOpts = [...document.querySelectorAll('[data-eq]')]
+    const arts = [...document.querySelectorAll('[data-art]')]
+    const bars = [...document.querySelectorAll('.bar-fill')]
+
+    function sync() {
+      const a = ALBUMS[state.album]
+      const eq = EQS[state.eq]
+      const mood = `mood-${state.album}`
+      document.body.className = mood
+      $('backdrop').className = `backdrop ${mood}`
+      $('app').classList.toggle('focus', state.focus)
+      $('mode-btn').textContent = state.focus ? '双栏视图' : '专注视图'
+      $('mode-btn').classList.toggle('active', state.focus)
+      $('eq-btn').classList.toggle('active', state.drawer)
+      $('eq-drawer').hidden = !state.drawer
+
+      albumBtns.forEach((b, i) => b.classList.toggle('active', i === state.album))
+      arts.forEach((g, i) => g.classList.toggle('active', i === state.album))
+      eqOpts.forEach(b => b.classList.toggle('active', b.dataset.eq === state.eq))
+      bars.forEach((b, i) => { b.style.height = `${eq.bars[i]}%` })
+
+      $('album-title').textContent = a.title
+      $('album-sub').textContent = a.sub
+      $('album-quote').textContent = a.quote
+      $('spec-val').textContent = a.spec
+      $('eq-badge').textContent = eq.name
+      $('liner-label').textContent = `唱片内页注记 · ${a.title}`
+      $('liner-text').textContent = a.note
+
+      trackRows.forEach((row, i) => {
+        row.classList.toggle('active', i === state.track)
+        row.querySelector('.tr-name').textContent = a.tracks[i][0]
+        row.querySelector('.tr-dur').textContent = a.tracks[i][1]
+      })
+
+      const cur = a.tracks[state.track][0]
+      const prefix = state.playing ? '播放中' : '已暂停'
+      $('now-tag').textContent = `${prefix} · 0${state.track + 1} ${cur}`
+      $('play-btn').textContent = state.playing ? '暂停播放' : '继续播放'
+      $('play-btn').classList.toggle('paused', !state.playing)
+      $('live-val').textContent = `${prefix} · 第 ${state.track + 1} / 4 首 · ${eq.name}`
+    }
+
+    albumBtns.forEach((b, i) => {
+      b.onclick = e => stage.change(() => { state.album = i; state.track = 0; sync() }, { by: e })
+    })
+    trackRows.forEach((b, i) => {
+      b.onclick = e => stage.change(() => { state.track = i; state.playing = true; sync() }, { by: e })
+    })
+    eqOpts.forEach(b => {
+      b.onclick = e => stage.change(() => { state.eq = b.dataset.eq; sync() }, { by: e })
+    })
+    $('mode-btn').onclick = e => stage.change(() => { state.focus = !state.focus; sync() }, { by: e })
+    $('play-btn').onclick = e => stage.change(() => { state.playing = !state.playing; sync() }, { by: e })
+    $('eq-btn').onclick = e => stage.change(() => { state.drawer = !state.drawer; sync() }, { by: e })
+    $('close-eq').onclick = e => stage.change(() => { state.drawer = false; sync() }, { by: e })
+  </script>
+</body>
+</html>

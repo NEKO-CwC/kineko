@@ -1,0 +1,1535 @@
+[
+ {
+  "part": "page",
+  "page": "exhibition-guide.html",
+  "date": "2026-12-24T22:54:49.787Z",
+  "handwritten": {
+   "time": 0,
+   "curve": 0,
+   "animation": 0,
+   "coordinate": 0
+  },
+  "handwritten_total": 0,
+  "handwritten_list": [],
+  "layout_positions": 3,
+  "layout_positions_list": [
+   {
+    "file": "exhibition-guide.html",
+    "line": 42,
+    "text": "inset: 0"
+   },
+   {
+    "file": "exhibition-guide.html",
+    "line": 223,
+    "text": "left: max(24px, calc(50% - 460px))"
+   },
+   {
+    "file": "exhibition-guide.html",
+    "line": 225,
+    "text": "bottom: 24px"
+   }
+  ],
+  "roles": {
+   "anchor": 1,
+   "primary": 2,
+   "secondary": 2,
+   "control": 6,
+   "backdrop": 1
+  },
+  "over": 1,
+  "groups": 3,
+  "clickable_with_effect": 11,
+  "changes_measured": 11,
+  "clicks_started_in_loop": 0,
+  "departures_measured": 24,
+  "order_pairs": 5,
+  "order_violations": 4,
+  "not_at_once": 0,
+  "over_cap": 0,
+  "latest_ms": 158.59,
+  "plan_gap_max_ms": 66.59,
+  "interrupts": 20,
+  "interrupts_in_motion": 10,
+  "jump_max_px": 0,
+  "vanished_while_visible": 0,
+  "worst_jumps": [
+   {
+    "t": 24296,
+    "worst": 2.2914314707516465e-13,
+    "who": "~3"
+   },
+   {
+    "t": 24793.099999964237,
+    "worst": 2.2914314707516465e-13,
+    "who": "~3"
+   },
+   {
+    "t": 25637.69999998808,
+    "worst": 2.2914314707516465e-13,
+    "who": "~3"
+   },
+   {
+    "t": 26181.899999976158,
+    "worst": 2.2914314707516465e-13,
+    "who": "~3"
+   }
+  ],
+  "drawn_vs_engine_max_px": 0.12,
+  "drawn_vs_engine_who": "~1 comp 35",
+  "drawn_samples": 4334,
+  "errors": []
+ },
+ {
+  "part": "click",
+  "page": "exhibition-guide.html",
+  "clicked": "BUTTON#layout-btn:对照视图:0",
+  "leader": "#art-frame",
+  "items": 12,
+  "measured": 6,
+  "order_pairs": 2,
+  "order_violations": 2,
+  "not_at_once": 0,
+  "over_cap": 0,
+  "latest_ms": 139.05,
+  "plan_gap_max_ms": 60.55,
+  "gave_way": 0,
+  "departures": [
+   {
+    "id": "#essay-card",
+    "planned_ms": 78.5,
+    "measured_ms": 139.05,
+    "spread_ms": 13.61,
+    "frames": 5
+   },
+   {
+    "id": "~1",
+    "group": "exhibits",
+    "planned_ms": 108.5,
+    "measured_ms": 108.5,
+    "spread_ms": 0.1,
+    "frames": 5
+   },
+   {
+    "id": "~2",
+    "group": "exhibits",
+    "planned_ms": 108.5,
+    "measured_ms": 108.5,
+    "spread_ms": 0.1,
+    "frames": 5
+   },
+   {
+    "id": "~3",
+    "group": "exhibits",
+    "planned_ms": 108.5,
+    "measured_ms": 108.5,
+    "spread_ms": 0.1,
+    "frames": 5
+   },
+   {
+    "id": "#info-room",
+    "group": "guide-info",
+    "planned_ms": 110.47051167009701,
+    "measured_ms": 111.73,
+    "spread_ms": 0.61,
+    "frames": 5
+   },
+   {
+    "id": "#info-visit",
+    "group": "guide-info",
+    "planned_ms": 110.47051167009701,
+    "measured_ms": 111.77,
+    "spread_ms": 0.62,
+    "frames": 5
+   }
+  ]
+ },
+ {
+  "part": "click",
+  "page": "exhibition-guide.html",
+  "clicked": "BUTTON#layout-btn:画册视图:0",
+  "leader": "#art-frame",
+  "items": 12,
+  "measured": 6,
+  "order_pairs": 2,
+  "order_violations": 2,
+  "not_at_once": 0,
+  "over_cap": 0,
+  "latest_ms": 158.59,
+  "plan_gap_max_ms": 66.59,
+  "gave_way": 0,
+  "departures": [
+   {
+    "id": "#essay-card",
+    "planned_ms": 91.99999996630552,
+    "measured_ms": 158.59,
+    "spread_ms": 26.64,
+    "frames": 5
+   },
+   {
+    "id": "~1",
+    "group": "exhibits",
+    "planned_ms": 98.2090355053675,
+    "measured_ms": 98.21,
+    "spread_ms": 0.34,
+    "frames": 7
+   },
+   {
+    "id": "~2",
+    "group": "exhibits",
+    "planned_ms": 98.2090355053675,
+    "measured_ms": 98.21,
+    "spread_ms": 0.34,
+    "frames": 7
+   },
+   {
+    "id": "~3",
+    "group": "exhibits",
+    "planned_ms": 98.2090355053675,
+    "measured_ms": 98.21,
+    "spread_ms": 0.34,
+    "frames": 7
+   },
+   {
+    "id": "#info-room",
+    "group": "guide-info",
+    "planned_ms": 92.67838380730063,
+    "measured_ms": 94.08,
+    "spread_ms": 1.33,
+    "frames": 7
+   },
+   {
+    "id": "#info-visit",
+    "group": "guide-info",
+    "planned_ms": 92.67838380730063,
+    "measured_ms": 94.1,
+    "spread_ms": 1.37,
+    "frames": 7
+   }
+  ]
+ },
+ {
+  "part": "click",
+  "page": "exhibition-guide.html",
+  "clicked": "BUTTON#light-btn:展厅暗光:1",
+  "leader": "#light-btn",
+  "items": 12,
+  "measured": 0,
+  "order_pairs": 0,
+  "order_violations": 0,
+  "not_at_once": 0,
+  "over_cap": 0,
+  "latest_ms": null,
+  "plan_gap_max_ms": null,
+  "gave_way": 0,
+  "departures": []
+ },
+ {
+  "part": "click",
+  "page": "exhibition-guide.html",
+  "clicked": "BUTTON#light-btn:自然采光:1",
+  "leader": "#light-btn",
+  "items": 12,
+  "measured": 0,
+  "order_pairs": 0,
+  "order_violations": 0,
+  "not_at_once": 0,
+  "over_cap": 0,
+  "latest_ms": null,
+  "plan_gap_max_ms": null,
+  "gave_way": 0,
+  "departures": []
+ },
+ {
+  "part": "click",
+  "page": "exhibition-guide.html",
+  "clicked": "BUTTON#book-btn:预约与讲解:2",
+  "leader": "#book-btn",
+  "items": 12,
+  "measured": 6,
+  "order_pairs": 0,
+  "order_violations": 0,
+  "not_at_once": 0,
+  "over_cap": 0,
+  "latest_ms": 132.24,
+  "plan_gap_max_ms": 0.07,
+  "gave_way": 5,
+  "departures": [
+   {
+    "id": "~1",
+    "group": "exhibits",
+    "planned_ms": 0,
+    "measured_ms": 0.04,
+    "spread_ms": 0.23,
+    "frames": 7
+   },
+   {
+    "id": "~2",
+    "group": "exhibits",
+    "planned_ms": 0,
+    "measured_ms": 0.04,
+    "spread_ms": 0.23,
+    "frames": 7
+   },
+   {
+    "id": "~3",
+    "group": "exhibits",
+    "planned_ms": 0,
+    "measured_ms": 0.04,
+    "spread_ms": 0.23,
+    "frames": 7
+   },
+   {
+    "id": "#info-room",
+    "group": "guide-info",
+    "planned_ms": 0,
+    "measured_ms": 0.07,
+    "spread_ms": 0.08,
+    "frames": 7
+   },
+   {
+    "id": "#info-visit",
+    "group": "guide-info",
+    "planned_ms": 0,
+    "measured_ms": 0.07,
+    "spread_ms": 0.08,
+    "frames": 7
+   },
+   {
+    "id": "#tour-sheet",
+    "planned_ms": 132.21660467094324,
+    "measured_ms": 132.24,
+    "spread_ms": 0.13,
+    "frames": 7
+   }
+  ]
+ },
+ {
+  "part": "click",
+  "page": "exhibition-guide.html",
+  "clicked": "BUTTON#fav-btn:收藏展品:3",
+  "leader": "#essay-card",
+  "items": 12,
+  "measured": 0,
+  "order_pairs": 0,
+  "order_violations": 0,
+  "not_at_once": 0,
+  "over_cap": 0,
+  "latest_ms": null,
+  "plan_gap_max_ms": null,
+  "gave_way": 5,
+  "departures": []
+ },
+ {
+  "part": "click",
+  "page": "exhibition-guide.html",
+  "clicked": "BUTTON#fav-btn:已加入收藏:3",
+  "leader": "#essay-card",
+  "items": 12,
+  "measured": 0,
+  "order_pairs": 0,
+  "order_violations": 0,
+  "not_at_once": 0,
+  "over_cap": 0,
+  "latest_ms": null,
+  "plan_gap_max_ms": null,
+  "gave_way": 5,
+  "departures": []
+ },
+ {
+  "part": "click",
+  "page": "exhibition-guide.html",
+  "clicked": "BUTTON:01 · 陶土赤陶双耳瓶:4",
+  "leader": "~1",
+  "items": 12,
+  "measured": 0,
+  "order_pairs": 0,
+  "order_violations": 0,
+  "not_at_once": 0,
+  "over_cap": 0,
+  "latest_ms": null,
+  "plan_gap_max_ms": null,
+  "gave_way": 5,
+  "departures": []
+ },
+ {
+  "part": "click",
+  "page": "exhibition-guide.html",
+  "clicked": "BUTTON:02 · 金属折光青铜盘:5",
+  "leader": "~2",
+  "items": 12,
+  "measured": 0,
+  "order_pairs": 0,
+  "order_violations": 0,
+  "not_at_once": 0,
+  "over_cap": 0,
+  "latest_ms": null,
+  "plan_gap_max_ms": null,
+  "gave_way": 5,
+  "departures": []
+ },
+ {
+  "part": "click",
+  "page": "exhibition-guide.html",
+  "clicked": "BUTTON:03 · 织物经纬麻布屏:6",
+  "leader": "~3",
+  "items": 12,
+  "measured": 0,
+  "order_pairs": 0,
+  "order_violations": 0,
+  "not_at_once": 0,
+  "over_cap": 0,
+  "latest_ms": null,
+  "plan_gap_max_ms": null,
+  "gave_way": 5,
+  "departures": []
+ },
+ {
+  "part": "click",
+  "page": "exhibition-guide.html",
+  "clicked": "BUTTON#close-sheet:关闭:7",
+  "leader": "#tour-sheet",
+  "items": 12,
+  "measured": 6,
+  "order_pairs": 1,
+  "order_violations": 0,
+  "not_at_once": 0,
+  "over_cap": 0,
+  "latest_ms": 72.71,
+  "plan_gap_max_ms": 0.04,
+  "gave_way": 0,
+  "departures": [
+   {
+    "id": "~1",
+    "group": "exhibits",
+    "planned_ms": 72.66796875,
+    "measured_ms": 72.71,
+    "spread_ms": 0.28,
+    "frames": 4
+   },
+   {
+    "id": "~2",
+    "group": "exhibits",
+    "planned_ms": 72.66796875,
+    "measured_ms": 72.71,
+    "spread_ms": 0.28,
+    "frames": 4
+   },
+   {
+    "id": "~3",
+    "group": "exhibits",
+    "planned_ms": 72.66796875,
+    "measured_ms": 72.71,
+    "spread_ms": 0.28,
+    "frames": 4
+   },
+   {
+    "id": "#info-room",
+    "group": "guide-info",
+    "planned_ms": 65.30989583333333,
+    "measured_ms": 65.35,
+    "spread_ms": 0.14,
+    "frames": 5
+   },
+   {
+    "id": "#info-visit",
+    "group": "guide-info",
+    "planned_ms": 65.30989583333333,
+    "measured_ms": 65.35,
+    "spread_ms": 0.14,
+    "frames": 5
+   },
+   {
+    "id": "#tour-sheet",
+    "planned_ms": 0,
+    "measured_ms": 0.02,
+    "spread_ms": 0.1,
+    "frames": 5
+   }
+  ]
+ },
+ {
+  "part": "page",
+  "page": "smart-home.html",
+  "date": "2026-12-24T22:55:19.457Z",
+  "handwritten": {
+   "time": 0,
+   "curve": 0,
+   "animation": 0,
+   "coordinate": 0
+  },
+  "handwritten_total": 0,
+  "handwritten_list": [],
+  "layout_positions": 3,
+  "layout_positions_list": [
+   {
+    "file": "smart-home.html",
+    "line": 41,
+    "text": "inset: 0"
+   },
+   {
+    "file": "smart-home.html",
+    "line": 248,
+    "text": "top: 146px"
+   },
+   {
+    "file": "smart-home.html",
+    "line": 249,
+    "text": "left: max(24px, calc(50% - 250px))"
+   }
+  ],
+  "roles": {
+   "anchor": 1,
+   "primary": 3,
+   "secondary": 2,
+   "control": 9,
+   "backdrop": 1
+  },
+  "over": 1,
+  "groups": 4,
+  "clickable_with_effect": 30,
+  "changes_measured": 30,
+  "clicks_started_in_loop": 0,
+  "departures_measured": 12,
+  "order_pairs": 4,
+  "order_violations": 2,
+  "not_at_once": 0,
+  "over_cap": 0,
+  "latest_ms": 150.36,
+  "plan_gap_max_ms": 65.32,
+  "interrupts": 20,
+  "interrupts_in_motion": 10,
+  "jump_max_px": 0,
+  "vanished_while_visible": 0,
+  "worst_jumps": [
+   {
+    "t": 60372,
+    "worst": 1.1368683772161603e-13,
+    "who": "#metric-power"
+   },
+   {
+    "t": 60831.10000002384,
+    "worst": 1.1368683772161603e-13,
+    "who": "#metric-power"
+   },
+   {
+    "t": 60988.19999998808,
+    "worst": 1.1368683772161603e-13,
+    "who": "#climate-card"
+   },
+   {
+    "t": 61104.19999998808,
+    "worst": 1.1368683772161603e-13,
+    "who": "#devices-card"
+   }
+  ],
+  "drawn_vs_engine_max_px": 0.1,
+  "drawn_vs_engine_who": "#metric-power comp 344",
+  "drawn_samples": 11101,
+  "errors": []
+ },
+ {
+  "part": "click",
+  "page": "smart-home.html",
+  "clicked": "BUTTON:清晨唤醒柔光:0",
+  "leader": "~1",
+  "items": 16,
+  "measured": 0,
+  "order_pairs": 0,
+  "order_violations": 0,
+  "not_at_once": 0,
+  "over_cap": 0,
+  "latest_ms": null,
+  "plan_gap_max_ms": null,
+  "gave_way": 0,
+  "departures": []
+ },
+ {
+  "part": "click",
+  "page": "smart-home.html",
+  "clicked": "BUTTON:专注办公明净:1",
+  "leader": "~2",
+  "items": 16,
+  "measured": 0,
+  "order_pairs": 0,
+  "order_violations": 0,
+  "not_at_once": 0,
+  "over_cap": 0,
+  "latest_ms": null,
+  "plan_gap_max_ms": null,
+  "gave_way": 0,
+  "departures": []
+ },
+ {
+  "part": "click",
+  "page": "smart-home.html",
+  "clicked": "BUTTON:夜间影院低照:2",
+  "leader": "~3",
+  "items": 16,
+  "measured": 0,
+  "order_pairs": 0,
+  "order_violations": 0,
+  "not_at_once": 0,
+  "over_cap": 0,
+  "latest_ms": null,
+  "plan_gap_max_ms": null,
+  "gave_way": 0,
+  "departures": []
+ },
+ {
+  "part": "click",
+  "page": "smart-home.html",
+  "clicked": "BUTTON#swap-btn:温控优先排布切换:3",
+  "leader": "#floorplan",
+  "items": 16,
+  "measured": 5,
+  "order_pairs": 2,
+  "order_violations": 2,
+  "not_at_once": 0,
+  "over_cap": 0,
+  "latest_ms": 138.39,
+  "plan_gap_max_ms": 63.56,
+  "gave_way": 0,
+  "departures": [
+   {
+    "id": "#floorplan",
+    "planned_ms": 0,
+    "measured_ms": 0.18,
+    "spread_ms": 0.23,
+    "frames": 7
+   },
+   {
+    "id": "#climate-card",
+    "planned_ms": 94.10546875,
+    "measured_ms": 95.23,
+    "spread_ms": 1.61,
+    "frames": 8
+   },
+   {
+    "id": "#devices-card",
+    "planned_ms": 74.83333333333333,
+    "measured_ms": 138.39,
+    "spread_ms": 12.44,
+    "frames": 7
+   },
+   {
+    "id": "#metric-power",
+    "group": "metrics",
+    "planned_ms": 117.83333333333333,
+    "measured_ms": 117.89,
+    "spread_ms": 0.05,
+    "frames": 7
+   },
+   {
+    "id": "#metric-tip",
+    "group": "metrics",
+    "planned_ms": 117.83333333333333,
+    "measured_ms": 118.94,
+    "spread_ms": 0.21,
+    "frames": 7
+   }
+  ]
+ },
+ {
+  "part": "click",
+  "page": "smart-home.html",
+  "clicked": "BUTTON#swap-btn:恢复默认排布切换:3",
+  "leader": "#floorplan",
+  "items": 16,
+  "measured": 5,
+  "order_pairs": 2,
+  "order_violations": 0,
+  "not_at_once": 0,
+  "over_cap": 0,
+  "latest_ms": 150.36,
+  "plan_gap_max_ms": 65.32,
+  "gave_way": 0,
+  "departures": [
+   {
+    "id": "#floorplan",
+    "planned_ms": 0,
+    "measured_ms": 0.04,
+    "spread_ms": 0.2,
+    "frames": 6
+   },
+   {
+    "id": "#climate-card",
+    "planned_ms": 74.8333333281678,
+    "measured_ms": 76.13,
+    "spread_ms": 0.48,
+    "frames": 6
+   },
+   {
+    "id": "#devices-card",
+    "planned_ms": 85.03645831113872,
+    "measured_ms": 150.36,
+    "spread_ms": 17.13,
+    "frames": 6
+   },
+   {
+    "id": "#metric-power",
+    "group": "metrics",
+    "planned_ms": 74.83333333849886,
+    "measured_ms": 74.87,
+    "spread_ms": 0.16,
+    "frames": 6
+   },
+   {
+    "id": "#metric-tip",
+    "group": "metrics",
+    "planned_ms": 74.83333333849886,
+    "measured_ms": 76.13,
+    "spread_ms": 0.48,
+    "frames": 6
+   }
+  ]
+ },
+ {
+  "part": "click",
+  "page": "smart-home.html",
+  "clicked": "BUTTON#open-auto:自动化定时2 条开启:4",
+  "leader": "#open-auto",
+  "items": 16,
+  "measured": 1,
+  "order_pairs": 0,
+  "order_violations": 0,
+  "not_at_once": 0,
+  "over_cap": 0,
+  "latest_ms": 84.18,
+  "plan_gap_max_ms": 0.01,
+  "gave_way": 0,
+  "departures": [
+   {
+    "id": "#auto-modal",
+    "planned_ms": 84.16666666666666,
+    "measured_ms": 84.18,
+    "spread_ms": 0.1,
+    "frames": 5
+   }
+  ]
+ },
+ {
+  "part": "click",
+  "page": "smart-home.html",
+  "clicked": "BUTTON:全部空间:5",
+  "leader": "~4",
+  "items": 16,
+  "measured": 0,
+  "order_pairs": 0,
+  "order_violations": 0,
+  "not_at_once": 0,
+  "over_cap": 0,
+  "latest_ms": null,
+  "plan_gap_max_ms": null,
+  "gave_way": 0,
+  "departures": []
+ },
+ {
+  "part": "click",
+  "page": "smart-home.html",
+  "clicked": "BUTTON:客厅:6",
+  "leader": "~5",
+  "items": 16,
+  "measured": 0,
+  "order_pairs": 0,
+  "order_violations": 0,
+  "not_at_once": 0,
+  "over_cap": 0,
+  "latest_ms": null,
+  "plan_gap_max_ms": null,
+  "gave_way": 0,
+  "departures": []
+ },
+ {
+  "part": "click",
+  "page": "smart-home.html",
+  "clicked": "BUTTON:书房:7",
+  "leader": "~6",
+  "items": 16,
+  "measured": 0,
+  "order_pairs": 0,
+  "order_violations": 0,
+  "not_at_once": 0,
+  "over_cap": 0,
+  "latest_ms": null,
+  "plan_gap_max_ms": null,
+  "gave_way": 0,
+  "departures": []
+ },
+ {
+  "part": "click",
+  "page": "smart-home.html",
+  "clicked": "BUTTON:卧室:8",
+  "leader": "~7",
+  "items": 16,
+  "measured": 0,
+  "order_pairs": 0,
+  "order_violations": 0,
+  "not_at_once": 0,
+  "over_cap": 0,
+  "latest_ms": null,
+  "plan_gap_max_ms": null,
+  "gave_way": 0,
+  "departures": []
+ },
+ {
+  "part": "click",
+  "page": "smart-home.html",
+  "clicked": "BUTTON#temp-down:−:9",
+  "leader": "#climate-card",
+  "items": 16,
+  "measured": 0,
+  "order_pairs": 0,
+  "order_violations": 0,
+  "not_at_once": 0,
+  "over_cap": 0,
+  "latest_ms": null,
+  "plan_gap_max_ms": null,
+  "gave_way": 0,
+  "departures": []
+ },
+ {
+  "part": "click",
+  "page": "smart-home.html",
+  "clicked": "BUTTON#temp-up:+:10",
+  "leader": "#climate-card",
+  "items": 16,
+  "measured": 0,
+  "order_pairs": 0,
+  "order_violations": 0,
+  "not_at_once": 0,
+  "over_cap": 0,
+  "latest_ms": null,
+  "plan_gap_max_ms": null,
+  "gave_way": 0,
+  "departures": []
+ },
+ {
+  "part": "click",
+  "page": "smart-home.html",
+  "clicked": "BUTTON#sort-btn:开启项置顶:11",
+  "leader": "#devices-card",
+  "items": 16,
+  "measured": 0,
+  "order_pairs": 0,
+  "order_violations": 0,
+  "not_at_once": 0,
+  "over_cap": 0,
+  "latest_ms": null,
+  "plan_gap_max_ms": null,
+  "gave_way": 0,
+  "departures": []
+ },
+ {
+  "part": "click",
+  "page": "smart-home.html",
+  "clicked": "BUTTON:07:30 · 日出渐亮客厅主灯与书房百叶帘自动:18",
+  "leader": "#auto-modal",
+  "items": 16,
+  "measured": 0,
+  "order_pairs": 0,
+  "order_violations": 0,
+  "not_at_once": 0,
+  "over_cap": 0,
+  "latest_ms": null,
+  "plan_gap_max_ms": null,
+  "gave_way": 0,
+  "departures": []
+ },
+ {
+  "part": "click",
+  "page": "smart-home.html",
+  "clicked": "BUTTON#open-auto:自动化定时1 条开启:4",
+  "leader": "#open-auto",
+  "items": 16,
+  "measured": 1,
+  "order_pairs": 0,
+  "order_violations": 0,
+  "not_at_once": 0,
+  "over_cap": 0,
+  "latest_ms": 84.21,
+  "plan_gap_max_ms": 0.04,
+  "gave_way": 0,
+  "departures": [
+   {
+    "id": "#auto-modal",
+    "planned_ms": 84.16666666666666,
+    "measured_ms": 84.21,
+    "spread_ms": 0.11,
+    "frames": 5
+   }
+  ]
+ },
+ {
+  "part": "click",
+  "page": "smart-home.html",
+  "clicked": "BUTTON#dev-4:卧室床头灯已开启 卧室 · 14W:13",
+  "leader": "#devices-card",
+  "items": 16,
+  "measured": 0,
+  "order_pairs": 0,
+  "order_violations": 0,
+  "not_at_once": 0,
+  "over_cap": 0,
+  "latest_ms": null,
+  "plan_gap_max_ms": null,
+  "gave_way": 0,
+  "departures": []
+ },
+ {
+  "part": "click",
+  "page": "smart-home.html",
+  "clicked": "BUTTON#dev-4:卧室床头灯待机 卧室 · 14W:13",
+  "leader": "#devices-card",
+  "items": 16,
+  "measured": 0,
+  "order_pairs": 0,
+  "order_violations": 0,
+  "not_at_once": 0,
+  "over_cap": 0,
+  "latest_ms": null,
+  "plan_gap_max_ms": null,
+  "gave_way": 0,
+  "departures": []
+ },
+ {
+  "part": "click",
+  "page": "smart-home.html",
+  "clicked": "BUTTON#dev-5:卧室加湿器已开启 卧室 · 26W:14",
+  "leader": "#devices-card",
+  "items": 16,
+  "measured": 0,
+  "order_pairs": 0,
+  "order_violations": 0,
+  "not_at_once": 0,
+  "over_cap": 0,
+  "latest_ms": null,
+  "plan_gap_max_ms": null,
+  "gave_way": 0,
+  "departures": []
+ },
+ {
+  "part": "click",
+  "page": "smart-home.html",
+  "clicked": "BUTTON#dev-5:卧室加湿器待机 卧室 · 26W:14",
+  "leader": "#devices-card",
+  "items": 16,
+  "measured": 0,
+  "order_pairs": 0,
+  "order_violations": 0,
+  "not_at_once": 0,
+  "over_cap": 0,
+  "latest_ms": null,
+  "plan_gap_max_ms": null,
+  "gave_way": 0,
+  "departures": []
+ },
+ {
+  "part": "click",
+  "page": "smart-home.html",
+  "clicked": "g:客厅 1 / 2 开启:0",
+  "leader": "#floorplan",
+  "items": 16,
+  "measured": 0,
+  "order_pairs": 0,
+  "order_violations": 0,
+  "not_at_once": 0,
+  "over_cap": 0,
+  "latest_ms": null,
+  "plan_gap_max_ms": null,
+  "gave_way": 0,
+  "departures": []
+ },
+ {
+  "part": "click",
+  "page": "smart-home.html",
+  "clicked": "BUTTON#dev-1:客厅新风已开启 客厅 · 32W:12",
+  "leader": "#devices-card",
+  "items": 16,
+  "measured": 0,
+  "order_pairs": 0,
+  "order_violations": 0,
+  "not_at_once": 0,
+  "over_cap": 0,
+  "latest_ms": null,
+  "plan_gap_max_ms": null,
+  "gave_way": 0,
+  "departures": []
+ },
+ {
+  "part": "click",
+  "page": "smart-home.html",
+  "clicked": "BUTTON#dev-1:客厅新风待机 客厅 · 32W:12",
+  "leader": "#devices-card",
+  "items": 16,
+  "measured": 0,
+  "order_pairs": 0,
+  "order_violations": 0,
+  "not_at_once": 0,
+  "over_cap": 0,
+  "latest_ms": null,
+  "plan_gap_max_ms": null,
+  "gave_way": 0,
+  "departures": []
+ },
+ {
+  "part": "click",
+  "page": "smart-home.html",
+  "clicked": "BUTTON#dev-0:客厅主灯待机 客厅 · 45W:15",
+  "leader": "#devices-card",
+  "items": 16,
+  "measured": 0,
+  "order_pairs": 0,
+  "order_violations": 0,
+  "not_at_once": 0,
+  "over_cap": 0,
+  "latest_ms": null,
+  "plan_gap_max_ms": null,
+  "gave_way": 0,
+  "departures": []
+ },
+ {
+  "part": "click",
+  "page": "smart-home.html",
+  "clicked": "BUTTON#dev-0:客厅主灯已开启 客厅 · 45W:15",
+  "leader": "#devices-card",
+  "items": 16,
+  "measured": 0,
+  "order_pairs": 0,
+  "order_violations": 0,
+  "not_at_once": 0,
+  "over_cap": 0,
+  "latest_ms": null,
+  "plan_gap_max_ms": null,
+  "gave_way": 0,
+  "departures": []
+ },
+ {
+  "part": "click",
+  "page": "smart-home.html",
+  "clicked": "g:书房 0 / 2 开启:1",
+  "leader": "#floorplan",
+  "items": 16,
+  "measured": 0,
+  "order_pairs": 0,
+  "order_violations": 0,
+  "not_at_once": 0,
+  "over_cap": 0,
+  "latest_ms": null,
+  "plan_gap_max_ms": null,
+  "gave_way": 0,
+  "departures": []
+ },
+ {
+  "part": "click",
+  "page": "smart-home.html",
+  "clicked": "BUTTON#dev-2:书房台灯待机 书房 · 18W:16",
+  "leader": "#devices-card",
+  "items": 16,
+  "measured": 0,
+  "order_pairs": 0,
+  "order_violations": 0,
+  "not_at_once": 0,
+  "over_cap": 0,
+  "latest_ms": null,
+  "plan_gap_max_ms": null,
+  "gave_way": 0,
+  "departures": []
+ },
+ {
+  "part": "click",
+  "page": "smart-home.html",
+  "clicked": "BUTTON#dev-2:书房台灯已开启 书房 · 18W:16",
+  "leader": "#devices-card",
+  "items": 16,
+  "measured": 0,
+  "order_pairs": 0,
+  "order_violations": 0,
+  "not_at_once": 0,
+  "over_cap": 0,
+  "latest_ms": null,
+  "plan_gap_max_ms": null,
+  "gave_way": 0,
+  "departures": []
+ },
+ {
+  "part": "click",
+  "page": "smart-home.html",
+  "clicked": "BUTTON#dev-3:书房百叶帘待机 书房 · 12W:17",
+  "leader": "#devices-card",
+  "items": 16,
+  "measured": 0,
+  "order_pairs": 0,
+  "order_violations": 0,
+  "not_at_once": 0,
+  "over_cap": 0,
+  "latest_ms": null,
+  "plan_gap_max_ms": null,
+  "gave_way": 0,
+  "departures": []
+ },
+ {
+  "part": "click",
+  "page": "smart-home.html",
+  "clicked": "BUTTON#dev-3:书房百叶帘已开启 书房 · 12W:17",
+  "leader": "#devices-card",
+  "items": 16,
+  "measured": 0,
+  "order_pairs": 0,
+  "order_violations": 0,
+  "not_at_once": 0,
+  "over_cap": 0,
+  "latest_ms": null,
+  "plan_gap_max_ms": null,
+  "gave_way": 0,
+  "departures": []
+ },
+ {
+  "part": "click",
+  "page": "smart-home.html",
+  "clicked": "g:卧室 2 / 2 开启:2",
+  "leader": "#floorplan",
+  "items": 16,
+  "measured": 0,
+  "order_pairs": 0,
+  "order_violations": 0,
+  "not_at_once": 0,
+  "over_cap": 0,
+  "latest_ms": null,
+  "plan_gap_max_ms": null,
+  "gave_way": 0,
+  "departures": []
+ },
+ {
+  "part": "page",
+  "page": "vinyl-player.html",
+  "date": "2026-12-24T22:56:22.897Z",
+  "handwritten": {
+   "time": 0,
+   "curve": 0,
+   "animation": 0,
+   "coordinate": 0
+  },
+  "handwritten_total": 0,
+  "handwritten_list": [],
+  "layout_positions": 4,
+  "layout_positions_list": [
+   {
+    "file": "vinyl-player.html",
+    "line": 33,
+    "text": "inset: 0"
+   },
+   {
+    "file": "vinyl-player.html",
+    "line": 234,
+    "text": "top: 24px"
+   },
+   {
+    "file": "vinyl-player.html",
+    "line": 235,
+    "text": "right: 24px"
+   },
+   {
+    "file": "vinyl-player.html",
+    "line": 236,
+    "text": "bottom: 24px"
+   }
+  ],
+  "roles": {
+   "anchor": 1,
+   "primary": 2,
+   "secondary": 2,
+   "control": 6,
+   "backdrop": 1
+  },
+  "over": 1,
+  "groups": 3,
+  "clickable_with_effect": 13,
+  "changes_measured": 13,
+  "clicks_started_in_loop": 0,
+  "departures_measured": 18,
+  "order_pairs": 5,
+  "order_violations": 1,
+  "not_at_once": 2,
+  "over_cap": 0,
+  "latest_ms": 131.7,
+  "plan_gap_max_ms": 37.68,
+  "interrupts": 20,
+  "interrupts_in_motion": 11,
+  "jump_max_px": 0,
+  "vanished_while_visible": 0,
+  "worst_jumps": [
+   {
+    "t": 25974.5,
+    "worst": 2.2737367544323206e-13,
+    "who": "#eq-btn"
+   },
+   {
+    "t": 25557.69999998808,
+    "worst": 1.6077746776921858e-13,
+    "who": "#stat-live"
+   },
+   {
+    "t": 26316.599999964237,
+    "worst": 1.6077746776921858e-13,
+    "who": "#track-card"
+   },
+   {
+    "t": 27002.19999998808,
+    "worst": 1.6077746776921858e-13,
+    "who": "#track-card"
+   }
+  ],
+  "drawn_vs_engine_max_px": 0.12,
+  "drawn_vs_engine_who": "#track-card comp 410",
+  "drawn_samples": 4026,
+  "errors": []
+ },
+ {
+  "part": "click",
+  "page": "vinyl-player.html",
+  "clicked": "BUTTON:01 午夜电车:0",
+  "leader": "~1",
+  "items": 12,
+  "measured": 0,
+  "order_pairs": 0,
+  "order_violations": 0,
+  "not_at_once": 0,
+  "over_cap": 0,
+  "latest_ms": null,
+  "plan_gap_max_ms": null,
+  "gave_way": 0,
+  "departures": []
+ },
+ {
+  "part": "click",
+  "page": "vinyl-player.html",
+  "clicked": "BUTTON:02 海风回声:1",
+  "leader": "~2",
+  "items": 12,
+  "measured": 0,
+  "order_pairs": 0,
+  "order_violations": 0,
+  "not_at_once": 0,
+  "over_cap": 0,
+  "latest_ms": null,
+  "plan_gap_max_ms": null,
+  "gave_way": 0,
+  "departures": []
+ },
+ {
+  "part": "click",
+  "page": "vinyl-player.html",
+  "clicked": "BUTTON:03 玻璃温室:2",
+  "leader": "~3",
+  "items": 12,
+  "measured": 0,
+  "order_pairs": 0,
+  "order_violations": 0,
+  "not_at_once": 0,
+  "over_cap": 0,
+  "latest_ms": null,
+  "plan_gap_max_ms": null,
+  "gave_way": 0,
+  "departures": []
+ },
+ {
+  "part": "click",
+  "page": "vinyl-player.html",
+  "clicked": "BUTTON#mode-btn:专注视图:3",
+  "leader": "#deck",
+  "items": 12,
+  "measured": 5,
+  "order_pairs": 2,
+  "order_violations": 0,
+  "not_at_once": 1,
+  "over_cap": 0,
+  "latest_ms": 125.41,
+  "plan_gap_max_ms": 34.41,
+  "gave_way": 0,
+  "departures": [
+   {
+    "id": "#deck",
+    "planned_ms": 0,
+    "measured_ms": -23.56,
+    "spread_ms": 7.98,
+    "frames": 4
+   },
+   {
+    "id": "#track-card",
+    "planned_ms": 91,
+    "measured_ms": 125.41,
+    "spread_ms": 9.59,
+    "frames": 5
+   },
+   {
+    "id": "#play-btn",
+    "planned_ms": 85.53170043934165,
+    "measured_ms": 85.72,
+    "spread_ms": 1.26,
+    "frames": 5
+   },
+   {
+    "id": "#stat-spec",
+    "group": "stats",
+    "planned_ms": 85.375,
+    "measured_ms": 85.55,
+    "spread_ms": 1.25,
+    "frames": 5
+   },
+   {
+    "id": "#stat-live",
+    "group": "stats",
+    "planned_ms": 85.375,
+    "measured_ms": 85.55,
+    "spread_ms": 1.25,
+    "frames": 5
+   }
+  ]
+ },
+ {
+  "part": "click",
+  "page": "vinyl-player.html",
+  "clicked": "BUTTON#mode-btn:双栏视图:3",
+  "leader": "#deck",
+  "items": 12,
+  "measured": 5,
+  "order_pairs": 2,
+  "order_violations": 1,
+  "not_at_once": 1,
+  "over_cap": 0,
+  "latest_ms": 131.7,
+  "plan_gap_max_ms": 37.68,
+  "gave_way": 0,
+  "departures": [
+   {
+    "id": "#deck",
+    "planned_ms": 0,
+    "measured_ms": -24.68,
+    "spread_ms": 6.32,
+    "frames": 5
+   },
+   {
+    "id": "#track-card",
+    "planned_ms": 80.54166665075513,
+    "measured_ms": 118.22,
+    "spread_ms": 16.62,
+    "frames": 5
+   },
+   {
+    "id": "#play-btn",
+    "planned_ms": 131.63231632417416,
+    "measured_ms": 131.7,
+    "spread_ms": 0.32,
+    "frames": 5
+   },
+   {
+    "id": "#stat-spec",
+    "group": "stats",
+    "planned_ms": 110.6249999947,
+    "measured_ms": 110.8,
+    "spread_ms": 0.42,
+    "frames": 6
+   },
+   {
+    "id": "#stat-live",
+    "group": "stats",
+    "planned_ms": 110.6249999947,
+    "measured_ms": 110.8,
+    "spread_ms": 0.42,
+    "frames": 6
+   }
+  ]
+ },
+ {
+  "part": "click",
+  "page": "vinyl-player.html",
+  "clicked": "BUTTON#eq-btn:均衡器与注记:4",
+  "leader": "#eq-btn",
+  "items": 12,
+  "measured": 4,
+  "order_pairs": 0,
+  "order_violations": 0,
+  "not_at_once": 0,
+  "over_cap": 0,
+  "latest_ms": 50.02,
+  "plan_gap_max_ms": 0.07,
+  "gave_way": 3,
+  "departures": [
+   {
+    "id": "#mode-btn",
+    "group": "tools",
+    "planned_ms": 0,
+    "measured_ms": 0.07,
+    "spread_ms": 0.22,
+    "frames": 5
+   },
+   {
+    "id": "#eq-btn",
+    "group": "tools",
+    "planned_ms": 0,
+    "measured_ms": 0.02,
+    "spread_ms": 0.06,
+    "frames": 5
+   },
+   {
+    "id": "#stat-live",
+    "group": "stats",
+    "planned_ms": 0,
+    "measured_ms": 0.01,
+    "spread_ms": 0.1,
+    "frames": 5
+   },
+   {
+    "id": "#eq-drawer",
+    "planned_ms": 50,
+    "measured_ms": 50.02,
+    "spread_ms": 0.12,
+    "frames": 6
+   }
+  ]
+ },
+ {
+  "part": "click",
+  "page": "vinyl-player.html",
+  "clicked": "BUTTON#tr-0:01雾气穹顶 04:12:5",
+  "leader": "#track-card",
+  "items": 12,
+  "measured": 0,
+  "order_pairs": 0,
+  "order_violations": 0,
+  "not_at_once": 0,
+  "over_cap": 0,
+  "latest_ms": null,
+  "plan_gap_max_ms": null,
+  "gave_way": 3,
+  "departures": []
+ },
+ {
+  "part": "click",
+  "page": "vinyl-player.html",
+  "clicked": "BUTTON#tr-1:02叶脉共振 04:55:6",
+  "leader": "#track-card",
+  "items": 12,
+  "measured": 0,
+  "order_pairs": 0,
+  "order_violations": 0,
+  "not_at_once": 0,
+  "over_cap": 0,
+  "latest_ms": null,
+  "plan_gap_max_ms": null,
+  "gave_way": 3,
+  "departures": []
+ },
+ {
+  "part": "click",
+  "page": "vinyl-player.html",
+  "clicked": "BUTTON#tr-2:03正午折射 03:46:7",
+  "leader": "#track-card",
+  "items": 12,
+  "measured": 0,
+  "order_pairs": 0,
+  "order_violations": 0,
+  "not_at_once": 0,
+  "over_cap": 0,
+  "latest_ms": null,
+  "plan_gap_max_ms": null,
+  "gave_way": 3,
+  "departures": []
+ },
+ {
+  "part": "click",
+  "page": "vinyl-player.html",
+  "clicked": "BUTTON#tr-3:04闭馆余温 05:38:8",
+  "leader": "#track-card",
+  "items": 12,
+  "measured": 0,
+  "order_pairs": 0,
+  "order_violations": 0,
+  "not_at_once": 0,
+  "over_cap": 0,
+  "latest_ms": null,
+  "plan_gap_max_ms": null,
+  "gave_way": 3,
+  "departures": []
+ },
+ {
+  "part": "click",
+  "page": "vinyl-player.html",
+  "clicked": "BUTTON#play-btn:暂停播放:9",
+  "leader": "#play-btn",
+  "items": 12,
+  "measured": 0,
+  "order_pairs": 0,
+  "order_violations": 0,
+  "not_at_once": 0,
+  "over_cap": 0,
+  "latest_ms": null,
+  "plan_gap_max_ms": null,
+  "gave_way": 3,
+  "departures": []
+ },
+ {
+  "part": "click",
+  "page": "vinyl-player.html",
+  "clicked": "BUTTON#play-btn:继续播放:9",
+  "leader": "#play-btn",
+  "items": 12,
+  "measured": 0,
+  "order_pairs": 0,
+  "order_violations": 0,
+  "not_at_once": 0,
+  "over_cap": 0,
+  "latest_ms": null,
+  "plan_gap_max_ms": null,
+  "gave_way": 3,
+  "departures": []
+ },
+ {
+  "part": "click",
+  "page": "vinyl-player.html",
+  "clicked": "BUTTON#close-eq:关闭:10",
+  "leader": "#eq-drawer",
+  "items": 12,
+  "measured": 4,
+  "order_pairs": 1,
+  "order_violations": 0,
+  "not_at_once": 0,
+  "over_cap": 0,
+  "latest_ms": 113.34,
+  "plan_gap_max_ms": 0.19,
+  "gave_way": 0,
+  "departures": [
+   {
+    "id": "#mode-btn",
+    "group": "tools",
+    "planned_ms": 113.151988180192,
+    "measured_ms": 113.34,
+    "spread_ms": 1.14,
+    "frames": 6
+   },
+   {
+    "id": "#eq-btn",
+    "group": "tools",
+    "planned_ms": 113.151988180192,
+    "measured_ms": 113.17,
+    "spread_ms": 0.34,
+    "frames": 6
+   },
+   {
+    "id": "#stat-live",
+    "group": "stats",
+    "planned_ms": 65,
+    "measured_ms": 65.07,
+    "spread_ms": 0.11,
+    "frames": 6
+   },
+   {
+    "id": "#eq-drawer",
+    "planned_ms": 0,
+    "measured_ms": 0.02,
+    "spread_ms": 0.12,
+    "frames": 8
+   }
+  ]
+ }
+]

@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>边飞边搭 · 原生</title>
+<link rel="icon" href="data:,">
+<script src="/hud.js"></script>
+<link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="bar.css">
+</head>
+<body>
+<div id="root"></div>
+<form id="bar"><b>边飞边搭 · 原生</b><input name="n" type="number" min="0" value="3000" aria-label="个数，改了按回车"><span>张卡片</span><button type="button" id="again">重来</button></form>
+<script type="module">
+import './app.js'
+const n = new URLSearchParams(location.search).get('n') ?? 3000, $ = q => document.querySelector(q); $('#bar input').value = n
+window.start('fly', 'native', +n)
+$('#again').onclick = () => { document.body.classList.remove('done'); window.api.reset() }
+addEventListener('click', e => { if (e.target.id === 'go') document.body.classList.add('done') })
+</script>
+</body>
+</html>

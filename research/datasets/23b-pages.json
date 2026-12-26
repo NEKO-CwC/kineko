@@ -1,0 +1,1701 @@
+[
+ {
+  "part": "page",
+  "page": "board.html",
+  "date": "2026-12-24T23:18:31.592Z",
+  "handwritten": {
+   "time": 0,
+   "curve": 0,
+   "animation": 0,
+   "coordinate": 0
+  },
+  "handwritten_total": 0,
+  "handwritten_list": [],
+  "layout_positions": 2,
+  "layout_positions_list": [
+   {
+    "file": "board.html",
+    "line": 27,
+    "text": "inset: 0"
+   },
+   {
+    "file": "board.html",
+    "line": 94,
+    "text": "inset: 0"
+   }
+  ],
+  "roles": {
+   "anchor": 1,
+   "primary": 3,
+   "secondary": 13,
+   "control": 2,
+   "backdrop": 1
+  },
+  "over": 1,
+  "groups": 2,
+  "clickable_with_effect": 16,
+  "changes_measured": 16,
+  "clicks_started_in_loop": 0,
+  "departures_measured": 33,
+  "order_pairs": 19,
+  "order_violations": 0,
+  "not_at_once": 0,
+  "over_cap": 0,
+  "latest_ms": 160.01,
+  "plan_gap_max_ms": 0.13,
+  "interrupts": 20,
+  "interrupts_in_motion": 16,
+  "jump_max_px": 0,
+  "vanished_while_visible": 0,
+  "moved_into_appearing_container": 0,
+  "worst_jumps": [
+   {
+    "t": 23229.5,
+    "worst": 2.3437142008433856e-13,
+    "who": "#t3"
+   },
+   {
+    "t": 27834.899999976158,
+    "worst": 2.2914314707516465e-13,
+    "who": "#t1"
+   },
+   {
+    "t": 27567.600000023842,
+    "worst": 2.278173318171838e-13,
+    "who": "#t1"
+   },
+   {
+    "t": 23660.69999998808,
+    "worst": 2.2737367544323206e-13,
+    "who": "#t6"
+   }
+  ],
+  "drawn_vs_engine_max_px": 0.13,
+  "drawn_vs_engine_who": "#lanes-state comp 177",
+  "drawn_samples": 24761,
+  "errors": []
+ },
+ {
+  "part": "click",
+  "page": "board.html",
+  "clicked": "BUTTON#by-state:按状态:0",
+  "leader": "~3",
+  "items": 20,
+  "measured": 0,
+  "order_pairs": 0,
+  "order_violations": 0,
+  "not_at_once": 0,
+  "over_cap": 0,
+  "latest_ms": null,
+  "plan_gap_max_ms": null,
+  "gave_way": 0,
+  "departures": []
+ },
+ {
+  "part": "click",
+  "page": "board.html",
+  "clicked": "BUTTON#by-date:按日期:1",
+  "leader": "~3",
+  "items": 20,
+  "measured": 14,
+  "order_pairs": 10,
+  "order_violations": 0,
+  "not_at_once": 0,
+  "over_cap": 0,
+  "latest_ms": 160.01,
+  "plan_gap_max_ms": 0.12,
+  "gave_way": 0,
+  "departures": [
+   {
+    "id": "~4",
+    "group": "stats",
+    "planned_ms": 55.72637126924889,
+    "measured_ms": 55.77,
+    "spread_ms": 0.32,
+    "frames": 22
+   },
+   {
+    "id": "~5",
+    "group": "stats",
+    "planned_ms": 55.72637126924889,
+    "measured_ms": 55.77,
+    "spread_ms": 0.32,
+    "frames": 22
+   },
+   {
+    "id": "~6",
+    "group": "stats",
+    "planned_ms": 55.72637126924889,
+    "measured_ms": 55.74,
+    "spread_ms": 0.08,
+    "frames": 22
+   },
+   {
+    "id": "~7",
+    "group": "stats",
+    "planned_ms": 55.72637126924889,
+    "measured_ms": 55.74,
+    "spread_ms": 0.08,
+    "frames": 22
+   },
+   {
+    "id": "#lanes-state",
+    "planned_ms": 83.21295336164356,
+    "measured_ms": 83.23,
+    "spread_ms": 0.08,
+    "frames": 21
+   },
+   {
+    "id": "#lanes-date",
+    "planned_ms": 55.72637126924889,
+    "measured_ms": 55.76,
+    "spread_ms": 0.12,
+    "frames": 22
+   },
+   {
+    "id": "#t1",
+    "planned_ms": 145.27828304242365,
+    "measured_ms": 145.29,
+    "spread_ms": 0.08,
+    "frames": 22
+   },
+   {
+    "id": "#t2",
+    "planned_ms": 151.98086860277084,
+    "measured_ms": 152.01,
+    "spread_ms": 0.31,
+    "frames": 21
+   },
+   {
+    "id": "#t3",
+    "planned_ms": 160,
+    "measured_ms": 160.01,
+    "spread_ms": 0.09,
+    "frames": 22
+   },
+   {
+    "id": "#t4",
+    "planned_ms": 99.55214056068962,
+    "measured_ms": 99.67,
+    "spread_ms": 1.14,
+    "frames": 22
+   },
+   {
+    "id": "#t5",
+    "planned_ms": 111.46186602772289,
+    "measured_ms": 111.53,
+    "spread_ms": 1.3,
+    "frames": 22
+   },
+   {
+    "id": "#t6",
+    "planned_ms": 124.00988727618864,
+    "measured_ms": 124.05,
+    "spread_ms": 0.32,
+    "frames": 22
+   },
+   {
+    "id": "#t7",
+    "planned_ms": 91.22987313859201,
+    "measured_ms": 91.27,
+    "spread_ms": 0.28,
+    "frames": 22
+   },
+   {
+    "id": "#t8",
+    "planned_ms": 104.97316418478934,
+    "measured_ms": 105,
+    "spread_ms": 0.17,
+    "frames": 22
+   }
+  ]
+ },
+ {
+  "part": "click",
+  "page": "board.html",
+  "clicked": "BUTTON#mine:只看我的:2",
+  "leader": "#mine",
+  "items": 20,
+  "measured": 7,
+  "order_pairs": 6,
+  "order_violations": 0,
+  "not_at_once": 0,
+  "over_cap": 0,
+  "latest_ms": 150.45,
+  "plan_gap_max_ms": 0.13,
+  "gave_way": 0,
+  "departures": [
+   {
+    "id": "#t2",
+    "planned_ms": 112.74117544168857,
+    "measured_ms": 112.76,
+    "spread_ms": 0.09,
+    "frames": 21
+   },
+   {
+    "id": "#t3",
+    "planned_ms": 82.00005807498408,
+    "measured_ms": 82.05,
+    "spread_ms": 0.14,
+    "frames": 22
+   },
+   {
+    "id": "#t4",
+    "planned_ms": 118.58895684937254,
+    "measured_ms": 118.72,
+    "spread_ms": 1.27,
+    "frames": 22
+   },
+   {
+    "id": "#t5",
+    "planned_ms": 127.35919740395809,
+    "measured_ms": 127.39,
+    "spread_ms": 0.13,
+    "frames": 22
+   },
+   {
+    "id": "#t6",
+    "planned_ms": 98.00002406637097,
+    "measured_ms": 98.04,
+    "spread_ms": 0.14,
+    "frames": 21
+   },
+   {
+    "id": "#t7",
+    "planned_ms": 138.1841222940978,
+    "measured_ms": 138.22,
+    "spread_ms": 0.31,
+    "frames": 22
+   },
+   {
+    "id": "#t8",
+    "planned_ms": 150.4013850696664,
+    "measured_ms": 150.45,
+    "spread_ms": 0.12,
+    "frames": 22
+   }
+  ]
+ },
+ {
+  "part": "click",
+  "page": "board.html",
+  "clicked": "BUTTON:借阅记录按月份分组:3",
+  "leader": "#t1",
+  "items": 20,
+  "measured": 6,
+  "order_pairs": 0,
+  "order_violations": 0,
+  "not_at_once": 0,
+  "over_cap": 0,
+  "latest_ms": 66.38,
+  "plan_gap_max_ms": 0.1,
+  "gave_way": 5,
+  "departures": [
+   {
+    "id": "~5",
+    "group": "stats",
+    "planned_ms": 0,
+    "measured_ms": 0.02,
+    "spread_ms": 0.22,
+    "frames": 21
+   },
+   {
+    "id": "~7",
+    "group": "stats",
+    "planned_ms": 0,
+    "measured_ms": 0.03,
+    "spread_ms": 0.09,
+    "frames": 21
+   },
+   {
+    "id": "#t1",
+    "planned_ms": 0,
+    "measured_ms": 0.1,
+    "spread_ms": 3.68,
+    "frames": 22
+   },
+   {
+    "id": "#t4",
+    "planned_ms": 0,
+    "measured_ms": 0.07,
+    "spread_ms": 3.68,
+    "frames": 22
+   },
+   {
+    "id": "#t7",
+    "planned_ms": 0,
+    "measured_ms": 0.03,
+    "spread_ms": 0.1,
+    "frames": 21
+   },
+   {
+    "id": "#sheet",
+    "planned_ms": 66.36391694484476,
+    "measured_ms": 66.38,
+    "spread_ms": 0.08,
+    "frames": 21
+   }
+  ]
+ },
+ {
+  "part": "click",
+  "page": "board.html",
+  "clicked": "BUTTON:开始:4",
+  "leader": "#t1",
+  "items": 20,
+  "measured": 0,
+  "order_pairs": 0,
+  "order_violations": 0,
+  "not_at_once": 0,
+  "over_cap": 0,
+  "latest_ms": null,
+  "plan_gap_max_ms": null,
+  "gave_way": 5,
+  "departures": []
+ },
+ {
+  "part": "click",
+  "page": "board.html",
+  "clicked": "BUTTON:完成:4",
+  "leader": "#t1",
+  "items": 20,
+  "measured": 0,
+  "order_pairs": 0,
+  "order_violations": 0,
+  "not_at_once": 0,
+  "over_cap": 0,
+  "latest_ms": null,
+  "plan_gap_max_ms": null,
+  "gave_way": 5,
+  "departures": []
+ },
+ {
+  "part": "click",
+  "page": "board.html",
+  "clicked": "BUTTON:重开:4",
+  "leader": "#t1",
+  "items": 20,
+  "measured": 0,
+  "order_pairs": 0,
+  "order_violations": 0,
+  "not_at_once": 0,
+  "over_cap": 0,
+  "latest_ms": null,
+  "plan_gap_max_ms": null,
+  "gave_way": 5,
+  "departures": []
+ },
+ {
+  "part": "click",
+  "page": "board.html",
+  "clicked": "BUTTON:扫码还书流程走查:9",
+  "leader": "#t4",
+  "items": 20,
+  "measured": 0,
+  "order_pairs": 0,
+  "order_violations": 0,
+  "not_at_once": 0,
+  "over_cap": 0,
+  "latest_ms": null,
+  "plan_gap_max_ms": null,
+  "gave_way": 5,
+  "departures": []
+ },
+ {
+  "part": "click",
+  "page": "board.html",
+  "clicked": "BUTTON:完成:10",
+  "leader": "#t4",
+  "items": 20,
+  "measured": 0,
+  "order_pairs": 0,
+  "order_violations": 0,
+  "not_at_once": 0,
+  "over_cap": 0,
+  "latest_ms": null,
+  "plan_gap_max_ms": null,
+  "gave_way": 5,
+  "departures": []
+ },
+ {
+  "part": "click",
+  "page": "board.html",
+  "clicked": "BUTTON:重开:10",
+  "leader": "#t4",
+  "items": 20,
+  "measured": 0,
+  "order_pairs": 0,
+  "order_violations": 0,
+  "not_at_once": 0,
+  "over_cap": 0,
+  "latest_ms": null,
+  "plan_gap_max_ms": null,
+  "gave_way": 5,
+  "departures": []
+ },
+ {
+  "part": "click",
+  "page": "board.html",
+  "clicked": "BUTTON:开始:10",
+  "leader": "#t4",
+  "items": 20,
+  "measured": 0,
+  "order_pairs": 0,
+  "order_violations": 0,
+  "not_at_once": 0,
+  "over_cap": 0,
+  "latest_ms": null,
+  "plan_gap_max_ms": null,
+  "gave_way": 5,
+  "departures": []
+ },
+ {
+  "part": "click",
+  "page": "board.html",
+  "clicked": "BUTTON:首页改版第一稿:15",
+  "leader": "#t7",
+  "items": 20,
+  "measured": 0,
+  "order_pairs": 0,
+  "order_violations": 0,
+  "not_at_once": 0,
+  "over_cap": 0,
+  "latest_ms": null,
+  "plan_gap_max_ms": null,
+  "gave_way": 5,
+  "departures": []
+ },
+ {
+  "part": "click",
+  "page": "board.html",
+  "clicked": "BUTTON:重开:16",
+  "leader": "#t7",
+  "items": 20,
+  "measured": 0,
+  "order_pairs": 0,
+  "order_violations": 0,
+  "not_at_once": 0,
+  "over_cap": 0,
+  "latest_ms": null,
+  "plan_gap_max_ms": null,
+  "gave_way": 5,
+  "departures": []
+ },
+ {
+  "part": "click",
+  "page": "board.html",
+  "clicked": "BUTTON:开始:16",
+  "leader": "#t7",
+  "items": 20,
+  "measured": 0,
+  "order_pairs": 0,
+  "order_violations": 0,
+  "not_at_once": 0,
+  "over_cap": 0,
+  "latest_ms": null,
+  "plan_gap_max_ms": null,
+  "gave_way": 5,
+  "departures": []
+ },
+ {
+  "part": "click",
+  "page": "board.html",
+  "clicked": "BUTTON:完成:16",
+  "leader": "#t7",
+  "items": 20,
+  "measured": 0,
+  "order_pairs": 0,
+  "order_violations": 0,
+  "not_at_once": 0,
+  "over_cap": 0,
+  "latest_ms": null,
+  "plan_gap_max_ms": null,
+  "gave_way": 5,
+  "departures": []
+ },
+ {
+  "part": "click",
+  "page": "board.html",
+  "clicked": "BUTTON#s-push:重开:19",
+  "leader": "#sheet",
+  "items": 20,
+  "measured": 6,
+  "order_pairs": 3,
+  "order_violations": 0,
+  "not_at_once": 0,
+  "over_cap": 0,
+  "latest_ms": 104.33,
+  "plan_gap_max_ms": 0.12,
+  "gave_way": 0,
+  "departures": [
+   {
+    "id": "~5",
+    "group": "stats",
+    "planned_ms": 87.54700757420993,
+    "measured_ms": 87.58,
+    "spread_ms": 0.31,
+    "frames": 22
+   },
+   {
+    "id": "~7",
+    "group": "stats",
+    "planned_ms": 87.54700757420993,
+    "measured_ms": 87.59,
+    "spread_ms": 0.11,
+    "frames": 22
+   },
+   {
+    "id": "#t1",
+    "planned_ms": 104.21356943709861,
+    "measured_ms": 104.33,
+    "spread_ms": 1.18,
+    "frames": 22
+   },
+   {
+    "id": "#t4",
+    "planned_ms": 88.66666666666666,
+    "measured_ms": 88.76,
+    "spread_ms": 1.3,
+    "frames": 22
+   },
+   {
+    "id": "#t7",
+    "planned_ms": 88.66666666666666,
+    "measured_ms": 88.7,
+    "spread_ms": 0.28,
+    "frames": 22
+   },
+   {
+    "id": "#sheet",
+    "planned_ms": 0,
+    "measured_ms": 0.02,
+    "spread_ms": 0.08,
+    "frames": 21
+   }
+  ]
+ },
+ {
+  "part": "page",
+  "page": "player.html",
+  "date": "2026-12-24T23:19:01.541Z",
+  "handwritten": {
+   "time": 0,
+   "curve": 0,
+   "animation": 0,
+   "coordinate": 0
+  },
+  "handwritten_total": 0,
+  "handwritten_list": [],
+  "layout_positions": 4,
+  "layout_positions_list": [
+   {
+    "file": "player.html",
+    "line": 29,
+    "text": "inset: 0"
+   },
+   {
+    "file": "player.html",
+    "line": 83,
+    "text": "top: 24px"
+   },
+   {
+    "file": "player.html",
+    "line": 83,
+    "text": "right: 24px"
+   },
+   {
+    "file": "player.html",
+    "line": 83,
+    "text": "bottom: 24px"
+   }
+  ],
+  "roles": {
+   "anchor": 1,
+   "primary": 3,
+   "secondary": 3,
+   "control": 3,
+   "backdrop": 1
+  },
+  "over": 1,
+  "groups": 2,
+  "clickable_with_effect": 18,
+  "changes_measured": 18,
+  "clicks_started_in_loop": 0,
+  "departures_measured": 16,
+  "order_pairs": 4,
+  "order_violations": 0,
+  "not_at_once": 0,
+  "over_cap": 0,
+  "latest_ms": 156.36,
+  "plan_gap_max_ms": 0.21,
+  "interrupts": 20,
+  "interrupts_in_motion": 15,
+  "jump_max_px": 0,
+  "vanished_while_visible": 0,
+  "moved_into_appearing_container": 0,
+  "worst_jumps": [
+   {
+    "t": 25333.600000023842,
+    "worst": 2.2737367544323206e-13,
+    "who": "#mode"
+   },
+   {
+    "t": 25619.19999998808,
+    "worst": 2.2737367544323206e-13,
+    "who": "#mode"
+   },
+   {
+    "t": 25922.900000035763,
+    "worst": 2.2737367544323206e-13,
+    "who": "#mode"
+   },
+   {
+    "t": 26200.80000001192,
+    "worst": 2.2737367544323206e-13,
+    "who": "#mode"
+   }
+  ],
+  "drawn_vs_engine_max_px": 0.15,
+  "drawn_vs_engine_who": "#cover comp 215",
+  "drawn_samples": 18062,
+  "errors": []
+ },
+ {
+  "part": "click",
+  "page": "player.html",
+  "clicked": "BUTTON#mode:看歌词:0",
+  "leader": "#cover",
+  "items": 11,
+  "measured": 5,
+  "order_pairs": 2,
+  "order_violations": 0,
+  "not_at_once": 0,
+  "over_cap": 0,
+  "latest_ms": 91.05,
+  "plan_gap_max_ms": 0.21,
+  "gave_way": 0,
+  "departures": [
+   {
+    "id": "#cover",
+    "planned_ms": 0,
+    "measured_ms": 0,
+    "spread_ms": 0.12,
+    "frames": 22
+   },
+   {
+    "id": "#tracks",
+    "planned_ms": 91,
+    "measured_ms": 91.05,
+    "spread_ms": 0.15,
+    "frames": 21
+   },
+   {
+    "id": "~3",
+    "group": "notes",
+    "planned_ms": 85.69158008394822,
+    "measured_ms": 85.9,
+    "spread_ms": 3.45,
+    "frames": 22
+   },
+   {
+    "id": "~4",
+    "group": "notes",
+    "planned_ms": 85.69158008394822,
+    "measured_ms": 85.9,
+    "spread_ms": 3.45,
+    "frames": 22
+   },
+   {
+    "id": "#lyrics-0",
+    "planned_ms": 50,
+    "measured_ms": 50.05,
+    "spread_ms": 0.13,
+    "frames": 22
+   }
+  ]
+ },
+ {
+  "part": "click",
+  "page": "player.html",
+  "clicked": "BUTTON#mode:回到专辑:0",
+  "leader": "#cover",
+  "items": 11,
+  "measured": 5,
+  "order_pairs": 2,
+  "order_violations": 0,
+  "not_at_once": 0,
+  "over_cap": 0,
+  "latest_ms": 156.36,
+  "plan_gap_max_ms": 0.15,
+  "gave_way": 0,
+  "departures": [
+   {
+    "id": "#cover",
+    "planned_ms": 0,
+    "measured_ms": 0,
+    "spread_ms": 0.13,
+    "frames": 22
+   },
+   {
+    "id": "#tracks",
+    "planned_ms": 50,
+    "measured_ms": 50.04,
+    "spread_ms": 0.11,
+    "frames": 22
+   },
+   {
+    "id": "~3",
+    "group": "notes",
+    "planned_ms": 156.20941544818095,
+    "measured_ms": 156.36,
+    "spread_ms": 1.42,
+    "frames": 22
+   },
+   {
+    "id": "~4",
+    "group": "notes",
+    "planned_ms": 156.20941544818095,
+    "measured_ms": 156.36,
+    "spread_ms": 1.42,
+    "frames": 22
+   },
+   {
+    "id": "#lyrics-0",
+    "planned_ms": 99.33331324516402,
+    "measured_ms": 99.38,
+    "spread_ms": 0.12,
+    "frames": 22
+   }
+  ]
+ },
+ {
+  "part": "click",
+  "page": "player.html",
+  "clicked": "BUTTON#open-queue:接下来 5 首:1",
+  "leader": "#open-queue",
+  "items": 11,
+  "measured": 3,
+  "order_pairs": 0,
+  "order_violations": 0,
+  "not_at_once": 0,
+  "over_cap": 0,
+  "latest_ms": 50.04,
+  "plan_gap_max_ms": 0.04,
+  "gave_way": 3,
+  "departures": [
+   {
+    "id": "#mode",
+    "group": "top",
+    "planned_ms": 0,
+    "measured_ms": 0.03,
+    "spread_ms": 0.31,
+    "frames": 22
+   },
+   {
+    "id": "#open-queue",
+    "group": "top",
+    "planned_ms": 0,
+    "measured_ms": 0.01,
+    "spread_ms": 0.33,
+    "frames": 22
+   },
+   {
+    "id": "#queue",
+    "planned_ms": 50,
+    "measured_ms": 50.04,
+    "spread_ms": 0.14,
+    "frames": 22
+   }
+  ]
+ },
+ {
+  "part": "click",
+  "page": "player.html",
+  "clicked": "BUTTON:1离岸3:42:2",
+  "leader": "#tracks",
+  "items": 11,
+  "measured": 0,
+  "order_pairs": 0,
+  "order_violations": 0,
+  "not_at_once": 0,
+  "over_cap": 0,
+  "latest_ms": null,
+  "plan_gap_max_ms": null,
+  "gave_way": 3,
+  "departures": []
+ },
+ {
+  "part": "click",
+  "page": "player.html",
+  "clicked": "BUTTON:2第七号浮标4:05:3",
+  "leader": "#tracks",
+  "items": 12,
+  "measured": 0,
+  "order_pairs": 0,
+  "order_violations": 0,
+  "not_at_once": 0,
+  "over_cap": 0,
+  "latest_ms": null,
+  "plan_gap_max_ms": null,
+  "gave_way": 3,
+  "departures": []
+ },
+ {
+  "part": "click",
+  "page": "player.html",
+  "clicked": "BUTTON#open-queue:接下来 4 首:1",
+  "leader": "#open-queue",
+  "items": 12,
+  "measured": 0,
+  "order_pairs": 0,
+  "order_violations": 0,
+  "not_at_once": 0,
+  "over_cap": 0,
+  "latest_ms": null,
+  "plan_gap_max_ms": null,
+  "gave_way": 3,
+  "departures": []
+ },
+ {
+  "part": "click",
+  "page": "player.html",
+  "clicked": "BUTTON:3雾里的信号3:18:4",
+  "leader": "#tracks",
+  "items": 13,
+  "measured": 0,
+  "order_pairs": 0,
+  "order_violations": 0,
+  "not_at_once": 0,
+  "over_cap": 0,
+  "latest_ms": null,
+  "plan_gap_max_ms": null,
+  "gave_way": 3,
+  "departures": []
+ },
+ {
+  "part": "click",
+  "page": "player.html",
+  "clicked": "BUTTON#open-queue:接下来 3 首:1",
+  "leader": "#open-queue",
+  "items": 13,
+  "measured": 0,
+  "order_pairs": 0,
+  "order_violations": 0,
+  "not_at_once": 0,
+  "over_cap": 0,
+  "latest_ms": null,
+  "plan_gap_max_ms": null,
+  "gave_way": 3,
+  "departures": []
+ },
+ {
+  "part": "click",
+  "page": "player.html",
+  "clicked": "BUTTON:4船舱来信5:01:5",
+  "leader": "#tracks",
+  "items": 14,
+  "measured": 0,
+  "order_pairs": 0,
+  "order_violations": 0,
+  "not_at_once": 0,
+  "over_cap": 0,
+  "latest_ms": null,
+  "plan_gap_max_ms": null,
+  "gave_way": 3,
+  "departures": []
+ },
+ {
+  "part": "click",
+  "page": "player.html",
+  "clicked": "BUTTON#open-queue:接下来 2 首:1",
+  "leader": "#open-queue",
+  "items": 14,
+  "measured": 0,
+  "order_pairs": 0,
+  "order_violations": 0,
+  "not_at_once": 0,
+  "over_cap": 0,
+  "latest_ms": null,
+  "plan_gap_max_ms": null,
+  "gave_way": 3,
+  "departures": []
+ },
+ {
+  "part": "click",
+  "page": "player.html",
+  "clicked": "BUTTON:5无风带2:56:6",
+  "leader": "#tracks",
+  "items": 15,
+  "measured": 0,
+  "order_pairs": 0,
+  "order_violations": 0,
+  "not_at_once": 0,
+  "over_cap": 0,
+  "latest_ms": null,
+  "plan_gap_max_ms": null,
+  "gave_way": 3,
+  "departures": []
+ },
+ {
+  "part": "click",
+  "page": "player.html",
+  "clicked": "BUTTON#open-queue:接下来 1 首:1",
+  "leader": "#open-queue",
+  "items": 15,
+  "measured": 0,
+  "order_pairs": 0,
+  "order_violations": 0,
+  "not_at_once": 0,
+  "over_cap": 0,
+  "latest_ms": null,
+  "plan_gap_max_ms": null,
+  "gave_way": 3,
+  "departures": []
+ },
+ {
+  "part": "click",
+  "page": "player.html",
+  "clicked": "BUTTON:6靠港之前4:33:7",
+  "leader": "#tracks",
+  "items": 16,
+  "measured": 0,
+  "order_pairs": 0,
+  "order_violations": 0,
+  "not_at_once": 0,
+  "over_cap": 0,
+  "latest_ms": null,
+  "plan_gap_max_ms": null,
+  "gave_way": 3,
+  "departures": []
+ },
+ {
+  "part": "click",
+  "page": "player.html",
+  "clicked": "BUTTON#open-queue:接下来 0 首:1",
+  "leader": "#open-queue",
+  "items": 16,
+  "measured": 0,
+  "order_pairs": 0,
+  "order_violations": 0,
+  "not_at_once": 0,
+  "over_cap": 0,
+  "latest_ms": null,
+  "plan_gap_max_ms": null,
+  "gave_way": 3,
+  "departures": []
+ },
+ {
+  "part": "click",
+  "page": "player.html",
+  "clicked": "BUTTON#prev::8",
+  "leader": "~5",
+  "items": 16,
+  "measured": 0,
+  "order_pairs": 0,
+  "order_violations": 0,
+  "not_at_once": 0,
+  "over_cap": 0,
+  "latest_ms": null,
+  "plan_gap_max_ms": null,
+  "gave_way": 3,
+  "departures": []
+ },
+ {
+  "part": "click",
+  "page": "player.html",
+  "clicked": "BUTTON#play::9",
+  "leader": "~5",
+  "items": 16,
+  "measured": 0,
+  "order_pairs": 0,
+  "order_violations": 0,
+  "not_at_once": 0,
+  "over_cap": 0,
+  "latest_ms": null,
+  "plan_gap_max_ms": null,
+  "gave_way": 3,
+  "departures": []
+ },
+ {
+  "part": "click",
+  "page": "player.html",
+  "clicked": "BUTTON#next::10",
+  "leader": "~5",
+  "items": 16,
+  "measured": 0,
+  "order_pairs": 0,
+  "order_violations": 0,
+  "not_at_once": 0,
+  "over_cap": 0,
+  "latest_ms": null,
+  "plan_gap_max_ms": null,
+  "gave_way": 3,
+  "departures": []
+ },
+ {
+  "part": "click",
+  "page": "player.html",
+  "clicked": "BUTTON#close-queue:关掉:11",
+  "leader": "#queue",
+  "items": 16,
+  "measured": 3,
+  "order_pairs": 0,
+  "order_violations": 0,
+  "not_at_once": 0,
+  "over_cap": 0,
+  "latest_ms": 116.02,
+  "plan_gap_max_ms": 0.03,
+  "gave_way": 0,
+  "departures": [
+   {
+    "id": "#mode",
+    "group": "top",
+    "planned_ms": 115.98653061210463,
+    "measured_ms": 116.02,
+    "spread_ms": 0.29,
+    "frames": 22
+   },
+   {
+    "id": "#open-queue",
+    "group": "top",
+    "planned_ms": 115.98653061210463,
+    "measured_ms": 116.02,
+    "spread_ms": 0.3,
+    "frames": 22
+   },
+   {
+    "id": "#queue",
+    "planned_ms": 0,
+    "measured_ms": 0.02,
+    "spread_ms": 0.11,
+    "frames": 22
+   }
+  ]
+ },
+ {
+  "part": "page",
+  "page": "shop.html",
+  "date": "2026-12-24T23:19:33.435Z",
+  "handwritten": {
+   "time": 0,
+   "curve": 0,
+   "animation": 0,
+   "coordinate": 0
+  },
+  "handwritten_total": 0,
+  "handwritten_list": [],
+  "layout_positions": 4,
+  "layout_positions_list": [
+   {
+    "file": "shop.html",
+    "line": 26,
+    "text": "inset: 0"
+   },
+   {
+    "file": "shop.html",
+    "line": 89,
+    "text": "left: 40px"
+   },
+   {
+    "file": "shop.html",
+    "line": 89,
+    "text": "right: 40px"
+   },
+   {
+    "file": "shop.html",
+    "line": 89,
+    "text": "bottom: 24px"
+   }
+  ],
+  "roles": {
+   "anchor": 1,
+   "primary": 3,
+   "secondary": 5,
+   "control": 5,
+   "backdrop": 1
+  },
+  "over": 1,
+  "groups": 3,
+  "clickable_with_effect": 15,
+  "changes_measured": 15,
+  "clicks_started_in_loop": 0,
+  "departures_measured": 38,
+  "order_pairs": 7,
+  "order_violations": 0,
+  "not_at_once": 0,
+  "over_cap": 0,
+  "latest_ms": 139.94,
+  "plan_gap_max_ms": 0.08,
+  "interrupts": 20,
+  "interrupts_in_motion": 7,
+  "jump_max_px": 0,
+  "vanished_while_visible": 0,
+  "moved_into_appearing_container": 0,
+  "worst_jumps": [
+   {
+    "t": 26864.69999998808,
+    "worst": 1.6077746776921858e-13,
+    "who": "#bag"
+   },
+   {
+    "t": 27808.80000001192,
+    "worst": 1.6077746776921858e-13,
+    "who": "#bag"
+   },
+   {
+    "t": 24482.5,
+    "worst": 1.2710574864626038e-13,
+    "who": "~3"
+   },
+   {
+    "t": 25227.30000001192,
+    "worst": 1.2710574864626038e-13,
+    "who": "#spec"
+   }
+  ],
+  "drawn_vs_engine_max_px": 0.19,
+  "drawn_vs_engine_who": "#lamp comp 34",
+  "drawn_samples": 17881,
+  "errors": []
+ },
+ {
+  "part": "click",
+  "page": "shop.html",
+  "clicked": "BUTTON#look:看细节:0",
+  "leader": "#lamp",
+  "items": 15,
+  "measured": 10,
+  "order_pairs": 3,
+  "order_violations": 0,
+  "not_at_once": 0,
+  "over_cap": 0,
+  "latest_ms": 97.4,
+  "plan_gap_max_ms": 0.08,
+  "gave_way": 0,
+  "departures": [
+   {
+    "id": "#info",
+    "planned_ms": 97.33333333333334,
+    "measured_ms": 97.36,
+    "spread_ms": 0.12,
+    "frames": 22
+   },
+   {
+    "id": "#lamp",
+    "planned_ms": 0,
+    "measured_ms": 0.08,
+    "spread_ms": 0.48,
+    "frames": 22
+   },
+   {
+    "id": "#spec",
+    "planned_ms": 50,
+    "measured_ms": 50.02,
+    "spread_ms": 0.09,
+    "frames": 22
+   },
+   {
+    "id": "~3",
+    "group": "buy",
+    "planned_ms": 97.35210895221269,
+    "measured_ms": 97.39,
+    "spread_ms": 0.32,
+    "frames": 22
+   },
+   {
+    "id": "#light",
+    "group": "buy",
+    "planned_ms": 97.35210895221269,
+    "measured_ms": 97.4,
+    "spread_ms": 0.9,
+    "frames": 22
+   },
+   {
+    "id": "#add",
+    "group": "buy",
+    "planned_ms": 97.35210895221269,
+    "measured_ms": 97.4,
+    "spread_ms": 0.9,
+    "frames": 22
+   },
+   {
+    "id": "~4",
+    "group": "extras",
+    "planned_ms": 92.66666666666666,
+    "measured_ms": 92.71,
+    "spread_ms": 0.13,
+    "frames": 21
+   },
+   {
+    "id": "~5",
+    "group": "extras",
+    "planned_ms": 92.66666666666666,
+    "measured_ms": 92.71,
+    "spread_ms": 0.13,
+    "frames": 21
+   },
+   {
+    "id": "~6",
+    "group": "extras",
+    "planned_ms": 92.66666666666666,
+    "measured_ms": 92.71,
+    "spread_ms": 0.13,
+    "frames": 21
+   },
+   {
+    "id": "~7",
+    "group": "extras",
+    "planned_ms": 92.66666666666666,
+    "measured_ms": 92.71,
+    "spread_ms": 0.13,
+    "frames": 21
+   }
+  ]
+ },
+ {
+  "part": "click",
+  "page": "shop.html",
+  "clicked": "BUTTON#look:收起细节:0",
+  "leader": "#lamp",
+  "items": 15,
+  "measured": 10,
+  "order_pairs": 3,
+  "order_violations": 0,
+  "not_at_once": 0,
+  "over_cap": 0,
+  "latest_ms": 107.74,
+  "plan_gap_max_ms": 0.08,
+  "gave_way": 0,
+  "departures": [
+   {
+    "id": "#info",
+    "planned_ms": 50,
+    "measured_ms": 50.02,
+    "spread_ms": 0.11,
+    "frames": 22
+   },
+   {
+    "id": "#lamp",
+    "planned_ms": 0,
+    "measured_ms": 0.08,
+    "spread_ms": 0.43,
+    "frames": 22
+   },
+   {
+    "id": "#spec",
+    "planned_ms": 103.33332308930164,
+    "measured_ms": 103.39,
+    "spread_ms": 0.14,
+    "frames": 22
+   },
+   {
+    "id": "~3",
+    "group": "buy",
+    "planned_ms": 107.69267875327762,
+    "measured_ms": 107.74,
+    "spread_ms": 0.32,
+    "frames": 22
+   },
+   {
+    "id": "#light",
+    "group": "buy",
+    "planned_ms": 107.69267875327762,
+    "measured_ms": 107.73,
+    "spread_ms": 0.23,
+    "frames": 22
+   },
+   {
+    "id": "#add",
+    "group": "buy",
+    "planned_ms": 107.69267875327762,
+    "measured_ms": 107.73,
+    "spread_ms": 0.23,
+    "frames": 22
+   },
+   {
+    "id": "~4",
+    "group": "extras",
+    "planned_ms": 80.3333352741458,
+    "measured_ms": 80.38,
+    "spread_ms": 0.11,
+    "frames": 22
+   },
+   {
+    "id": "~5",
+    "group": "extras",
+    "planned_ms": 80.3333352741458,
+    "measured_ms": 80.38,
+    "spread_ms": 0.11,
+    "frames": 22
+   },
+   {
+    "id": "~6",
+    "group": "extras",
+    "planned_ms": 80.3333352741458,
+    "measured_ms": 80.38,
+    "spread_ms": 0.11,
+    "frames": 22
+   },
+   {
+    "id": "~7",
+    "group": "extras",
+    "planned_ms": 80.3333352741458,
+    "measured_ms": 80.38,
+    "spread_ms": 0.11,
+    "frames": 22
+   }
+  ]
+ },
+ {
+  "part": "click",
+  "page": "shop.html",
+  "clicked": "BUTTON#open-bag:购物袋 0:1",
+  "leader": "#open-bag",
+  "items": 15,
+  "measured": 6,
+  "order_pairs": 0,
+  "order_violations": 0,
+  "not_at_once": 0,
+  "over_cap": 0,
+  "latest_ms": 124.03,
+  "plan_gap_max_ms": 0.05,
+  "gave_way": 5,
+  "departures": [
+   {
+    "id": "#add",
+    "group": "buy",
+    "planned_ms": 0,
+    "measured_ms": 0.02,
+    "spread_ms": 0.28,
+    "frames": 21
+   },
+   {
+    "id": "~4",
+    "group": "extras",
+    "planned_ms": 0,
+    "measured_ms": 0.05,
+    "spread_ms": 0.13,
+    "frames": 21
+   },
+   {
+    "id": "~5",
+    "group": "extras",
+    "planned_ms": 0,
+    "measured_ms": 0.05,
+    "spread_ms": 0.13,
+    "frames": 21
+   },
+   {
+    "id": "~6",
+    "group": "extras",
+    "planned_ms": 0,
+    "measured_ms": 0.05,
+    "spread_ms": 0.13,
+    "frames": 21
+   },
+   {
+    "id": "~7",
+    "group": "extras",
+    "planned_ms": 0,
+    "measured_ms": 0.05,
+    "spread_ms": 0.13,
+    "frames": 21
+   },
+   {
+    "id": "#bag",
+    "planned_ms": 124,
+    "measured_ms": 124.03,
+    "spread_ms": 0.1,
+    "frames": 22
+   }
+  ]
+ },
+ {
+  "part": "click",
+  "page": "shop.html",
+  "clicked": "BUTTON::2",
+  "leader": "~3",
+  "items": 15,
+  "measured": 0,
+  "order_pairs": 0,
+  "order_violations": 0,
+  "not_at_once": 0,
+  "over_cap": 0,
+  "latest_ms": null,
+  "plan_gap_max_ms": null,
+  "gave_way": 5,
+  "departures": []
+ },
+ {
+  "part": "click",
+  "page": "shop.html",
+  "clicked": "BUTTON::3",
+  "leader": "~3",
+  "items": 15,
+  "measured": 0,
+  "order_pairs": 0,
+  "order_violations": 0,
+  "not_at_once": 0,
+  "over_cap": 0,
+  "latest_ms": null,
+  "plan_gap_max_ms": null,
+  "gave_way": 5,
+  "departures": []
+ },
+ {
+  "part": "click",
+  "page": "shop.html",
+  "clicked": "BUTTON::4",
+  "leader": "~3",
+  "items": 15,
+  "measured": 0,
+  "order_pairs": 0,
+  "order_violations": 0,
+  "not_at_once": 0,
+  "over_cap": 0,
+  "latest_ms": null,
+  "plan_gap_max_ms": null,
+  "gave_way": 5,
+  "departures": []
+ },
+ {
+  "part": "click",
+  "page": "shop.html",
+  "clicked": "BUTTON#light:开灯看看:5",
+  "leader": "#light",
+  "items": 15,
+  "measured": 0,
+  "order_pairs": 0,
+  "order_violations": 0,
+  "not_at_once": 0,
+  "over_cap": 0,
+  "latest_ms": null,
+  "plan_gap_max_ms": null,
+  "gave_way": 5,
+  "departures": []
+ },
+ {
+  "part": "click",
+  "page": "shop.html",
+  "clicked": "BUTTON#light:关灯:5",
+  "leader": "#light",
+  "items": 15,
+  "measured": 0,
+  "order_pairs": 0,
+  "order_violations": 0,
+  "not_at_once": 0,
+  "over_cap": 0,
+  "latest_ms": null,
+  "plan_gap_max_ms": null,
+  "gave_way": 5,
+  "departures": []
+ },
+ {
+  "part": "click",
+  "page": "shop.html",
+  "clicked": "BUTTON#add:放进购物袋 · ¥468:6",
+  "leader": "#add",
+  "items": 15,
+  "measured": 0,
+  "order_pairs": 0,
+  "order_violations": 0,
+  "not_at_once": 0,
+  "over_cap": 0,
+  "latest_ms": null,
+  "plan_gap_max_ms": null,
+  "gave_way": 5,
+  "departures": []
+ },
+ {
+  "part": "click",
+  "page": "shop.html",
+  "clicked": "BUTTON#open-bag:购物袋 1:1",
+  "leader": "#open-bag",
+  "items": 15,
+  "measured": 0,
+  "order_pairs": 0,
+  "order_violations": 0,
+  "not_at_once": 0,
+  "over_cap": 0,
+  "latest_ms": null,
+  "plan_gap_max_ms": null,
+  "gave_way": 5,
+  "departures": []
+ },
+ {
+  "part": "click",
+  "page": "shop.html",
+  "clicked": "BUTTON#close-bag:继续逛:11",
+  "leader": "#bag",
+  "items": 15,
+  "measured": 6,
+  "order_pairs": 1,
+  "order_violations": 0,
+  "not_at_once": 0,
+  "over_cap": 0,
+  "latest_ms": 139.94,
+  "plan_gap_max_ms": 0.05,
+  "gave_way": 0,
+  "departures": [
+   {
+    "id": "#add",
+    "group": "buy",
+    "planned_ms": 139.89060674261555,
+    "measured_ms": 139.94,
+    "spread_ms": 0.32,
+    "frames": 22
+   },
+   {
+    "id": "~4",
+    "group": "extras",
+    "planned_ms": 52,
+    "measured_ms": 52.03,
+    "spread_ms": 0.1,
+    "frames": 21
+   },
+   {
+    "id": "~5",
+    "group": "extras",
+    "planned_ms": 52,
+    "measured_ms": 52.03,
+    "spread_ms": 0.1,
+    "frames": 21
+   },
+   {
+    "id": "~6",
+    "group": "extras",
+    "planned_ms": 52,
+    "measured_ms": 52.03,
+    "spread_ms": 0.1,
+    "frames": 21
+   },
+   {
+    "id": "~7",
+    "group": "extras",
+    "planned_ms": 52,
+    "measured_ms": 52.03,
+    "spread_ms": 0.1,
+    "frames": 21
+   },
+   {
+    "id": "#bag",
+    "planned_ms": 0,
+    "measured_ms": 0.03,
+    "spread_ms": 0.1,
+    "frames": 22
+   }
+  ]
+ },
+ {
+  "part": "click",
+  "page": "shop.html",
+  "clicked": "BUTTON:加上:7",
+  "leader": "~4",
+  "items": 15,
+  "measured": 0,
+  "order_pairs": 0,
+  "order_violations": 0,
+  "not_at_once": 0,
+  "over_cap": 0,
+  "latest_ms": null,
+  "plan_gap_max_ms": null,
+  "gave_way": 0,
+  "departures": []
+ },
+ {
+  "part": "click",
+  "page": "shop.html",
+  "clicked": "BUTTON#open-bag:购物袋 2:1",
+  "leader": "#open-bag",
+  "items": 15,
+  "measured": 6,
+  "order_pairs": 0,
+  "order_violations": 0,
+  "not_at_once": 0,
+  "over_cap": 0,
+  "latest_ms": 124.02,
+  "plan_gap_max_ms": 0.05,
+  "gave_way": 5,
+  "departures": [
+   {
+    "id": "#add",
+    "group": "buy",
+    "planned_ms": 0,
+    "measured_ms": 0.03,
+    "spread_ms": 0.32,
+    "frames": 22
+   },
+   {
+    "id": "~4",
+    "group": "extras",
+    "planned_ms": 0,
+    "measured_ms": 0.05,
+    "spread_ms": 0.16,
+    "frames": 22
+   },
+   {
+    "id": "~5",
+    "group": "extras",
+    "planned_ms": 0,
+    "measured_ms": 0.05,
+    "spread_ms": 0.16,
+    "frames": 22
+   },
+   {
+    "id": "~6",
+    "group": "extras",
+    "planned_ms": 0,
+    "measured_ms": 0.05,
+    "spread_ms": 0.16,
+    "frames": 22
+   },
+   {
+    "id": "~7",
+    "group": "extras",
+    "planned_ms": 0,
+    "measured_ms": 0.05,
+    "spread_ms": 0.16,
+    "frames": 22
+   },
+   {
+    "id": "#bag",
+    "planned_ms": 124,
+    "measured_ms": 124.02,
+    "spread_ms": 0.09,
+    "frames": 21
+   }
+  ]
+ },
+ {
+  "part": "click",
+  "page": "shop.html",
+  "clicked": "BUTTON:−:12",
+  "leader": "#bag",
+  "items": 15,
+  "measured": 0,
+  "order_pairs": 0,
+  "order_violations": 0,
+  "not_at_once": 0,
+  "over_cap": 0,
+  "latest_ms": null,
+  "plan_gap_max_ms": null,
+  "gave_way": 5,
+  "departures": []
+ },
+ {
+  "part": "click",
+  "page": "shop.html",
+  "clicked": "BUTTON:+:13",
+  "leader": "#bag",
+  "items": 15,
+  "measured": 0,
+  "order_pairs": 0,
+  "order_violations": 0,
+  "not_at_once": 0,
+  "over_cap": 0,
+  "latest_ms": null,
+  "plan_gap_max_ms": null,
+  "gave_way": 5,
+  "departures": []
+ }
+]

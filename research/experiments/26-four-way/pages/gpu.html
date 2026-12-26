@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>压显卡 · 全屏毛玻璃</title>
+<link rel="icon" href="data:,">
+<script src="/hud.js"></script>
+<link rel="stylesheet" href="bar.css">
+<style>html{height:100%}body{margin:0;overflow:hidden;font:14px/1.4 system-ui,sans-serif;background:conic-gradient(red,gold,lime,cyan,blue,magenta,red)}i,u{position:absolute;inset:0;will-change:transform}i{inset:auto;top:80px;width:300px;height:300px;background:#fff}u{backdrop-filter:blur(60px) saturate(1.4);background:#fff1}</style>
+</head>
+<body>
+<i></i><div id="box"></div>
+<form id="bar"><b>压显卡</b><input name="n" type="number" min="0" value="6" aria-label="个数，改了按回车"><span>层全屏毛玻璃</span></form>
+<script>
+const n = +(new URLSearchParams(location.search).get('n') ?? 6), box = document.querySelector('#box'); document.querySelector('#bar input').value = n
+document.querySelector('i').animate([{ transform: 'none' }, { transform: 'translateX(900px)' }], { duration: 900, iterations: 1e9, direction: 'alternate' })
+for (let k = 0; k < n; k++) box.append(document.createElement('u')); [...box.children].forEach((e, k) => e.animate([{ transform: 'none' }, { transform: `translate(${k % 7 + 3}px, ${k % 5 + 3}px)` }], { duration: 500 + k * 13, iterations: 1e9, direction: 'alternate' }))
+</script>
+</body>
+</html>

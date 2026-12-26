@@ -1,0 +1,455 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>性能记录</title>
+<link rel="icon" href="data:,">
+<style>
+:root {
+  color-scheme: light dark;
+  --page: #f9f9f9; --card: #ffffff; --ink: #191919; --ink2: #666666; --grid: #e7e7e7; --axis: #c2c2c2; --line: rgba(11,11,11,.10); --hover: #f0f0f0; --pick: #e4eefb; --cursor: rgba(11,11,11,.09);
+  --c0: #257de0; --c1: #f47230; --c2: #00b894; --c3: #f2a600; --c4: #ee7fac; --c5: #a6a6a6;
+  --bad: #dc3c3d; --miss: #f18a59; --calm: #d4d4d4; --block: #8f8f8f; --cpu: #6a4ce2; --gpu: #008a17; --focus: #257de0;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #0b0b0b; --card: #191919; --ink: #efefef; --ink2: #9c9c9c; --grid: #303030; --axis: #474747; --line: rgba(255,255,255,.10); --hover: #242424; --pick: #1b2c42; --cursor: rgba(255,255,255,.13);
+    --c0: #338ced; --c1: #e76624; --c2: #00a888; --c3: #d28e05; --c4: #e24d8b; --c5: #767676;
+    --calm: #3d3d3d; --block: #8a8a8a; --cpu: #9887ef; --gpu: #0aac23; --focus: #338ced;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; height: 100vh; display: grid; grid-template-columns: 248px minmax(0, 1fr); background: var(--page); color: var(--ink); font: 14px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "HarmonyOS Sans SC", "Microsoft YaHei", sans-serif; }
+button, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+h1, h2, h3, p, ul, dl, dd { margin: 0; padding: 0; }
+.soft { color: var(--ink2); }
+.num { font-variant-numeric: tabular-nums; }
+
+nav { border-right: 1px solid var(--line); overflow-y: auto; padding: 16px 8px 24px; background: var(--card); }
+nav h2 { font-size: 14px; font-weight: 600; padding: 0 8px 4px; }
+nav h3 { font-size: 12px; font-weight: 400; color: var(--ink2); padding: 12px 8px 4px; }
+nav ul { list-style: none; }
+nav li { position: relative; border-radius: 6px; }
+nav li:hover { background: var(--hover); }
+nav li.on { background: var(--pick); }
+nav .open { display: block; width: 100%; text-align: left; border: 0; background: none; padding: 6px 8px; border-radius: 6px; }
+nav .open span { display: block; }
+nav .name { overflow-wrap: anywhere; line-height: 1.35; }
+nav .meta { font-size: 12px; color: var(--ink2); line-height: 20px; }
+nav .vs { position: absolute; right: 4px; bottom: 4px; border: 1px solid transparent; background: none; font-size: 12px; line-height: 18px; color: var(--ink2); border-radius: 5px; padding: 1px 7px; }
+nav .vs:hover { border-color: var(--axis); color: var(--ink); }
+nav .vs[aria-pressed=true] { border-color: var(--focus); color: var(--ink); background: var(--pick); }
+
+main { overflow-y: auto; padding: 20px 24px 48px; min-width: 0; }
+main > * + * { margin-top: 16px; }
+.bar { display: flex; flex-wrap: wrap; gap: 8px 20px; align-items: center; }
+.seg { display: inline-flex; border: 1px solid var(--axis); border-radius: 7px; overflow: hidden; }
+.seg button { border: 0; background: var(--card); padding: 4px 12px; }
+.seg button + button { border-left: 1px solid var(--axis); }
+.seg button[aria-pressed=true] { background: var(--pick); }
+.seg button:focus-visible { outline-offset: -2px; }
+.bar label { display: inline-flex; align-items: center; gap: 8px; }
+select { background: var(--card); border: 1px solid var(--axis); border-radius: 7px; padding: 4px 8px; max-width: 260px; }
+
+.head h1 { font-size: 16px; font-weight: 600; overflow-wrap: anywhere; }
+.verdict { font-size: 20px; line-height: 1.45; margin-top: 8px; text-wrap: pretty; }
+.verdict b { font-weight: 650; }
+.counts { margin-top: 4px; color: var(--ink2); }
+.warn { margin-top: 6px; padding-left: 10px; border-left: 3px solid var(--bad); }
+
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 16px; padding: 12px 16px 8px; font-size: 13px; color: var(--ink2); }
+.legend span { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.legend + .legend { padding-top: 0; }
+.key { width: 10px; height: 10px; border-radius: 2px; flex: none; }
+.key.drop { background: var(--bad); }
+.key.part { background: repeating-linear-gradient(135deg, var(--miss) 0 2px, transparent 2px 4px); border: 1px solid var(--miss); }
+.key.late { background: var(--bad); width: 20px; }
+.key.dash { height: 0; width: 16px; border-top: 2px dashed var(--ink2); border-radius: 0; }
+.chart { display: flex; padding: 0 16px 8px 0; }
+.chart > svg { flex: none; display: block; }
+.scroll { flex: 1; min-width: 0; overflow-x: auto; overflow-y: hidden; border-radius: 4px; }
+.scroll:focus-visible { outline-offset: 1px; }
+.scroll svg { display: block; }
+svg text { font-size: 12px; fill: var(--ink2); font-variant-numeric: tabular-nums; }
+svg text.strong { fill: var(--ink); }
+svg text.on { fill: #ffffff; }
+.band { cursor: pointer; }
+.band:hover rect { fill: var(--hover); }
+
+.detail { border-top: 1px solid var(--line); padding: 12px 16px 14px; display: grid; grid-template-columns: minmax(170px, 1.15fr) minmax(0, 1.5fr) minmax(0, 1.2fr); gap: 8px 28px; }
+.detail h3 { font-size: 14px; font-weight: 600; }
+.detail dl { display: grid; grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); gap: 1px 20px; margin-top: 2px; }
+.detail dl div { display: flex; align-items: center; gap: 7px; }
+.detail dt { color: var(--ink2); flex: 1; white-space: nowrap; }
+.detail dd { font-variant-numeric: tabular-nums; }
+.detail .zero { color: var(--ink2); }
+.state { display: inline-flex; align-items: center; gap: 6px; }
+
+.table { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; }
+caption { text-align: left; font-weight: 600; padding: 12px 16px 4px; }
+th { font-weight: 400; color: var(--ink2); font-size: 13px; text-align: right; padding: 4px 10px; vertical-align: bottom; white-space: nowrap; }
+td { text-align: right; padding: 6px 10px; border-top: 1px solid var(--grid); font-variant-numeric: tabular-nums; white-space: nowrap; }
+th:first-child, td:first-child { padding-left: 16px; } th:last-child, td:last-child { padding-right: 16px; }
+.l { text-align: left; } td.wrap { white-space: normal; min-width: 150px; }
+thead tr:first-child th.group { text-align: center; border-bottom: 1px solid var(--grid); }
+td.range { color: var(--ink2); padding-left: 0; } th.range { padding-left: 0; }
+td small { display: block; color: var(--ink2); font-size: 12px; line-height: 1.3; }
+td.hot { font-weight: 600; }
+.ab { display: inline-block; min-width: 18px; text-align: center; border: 1px solid var(--axis); border-radius: 4px; font-size: 12px; line-height: 16px; margin-right: 6px; font-weight: 400; }
+
+details summary { cursor: pointer; padding: 10px 16px; }
+details .table { max-height: 360px; overflow: auto; }
+details thead th { position: sticky; top: 0; background: var(--card); }
+.trace { padding: 12px 16px 14px; }
+.trace h3 { font-size: 14px; font-weight: 600; }
+.trace .row { display: flex; gap: 10px; align-items: flex-start; margin: 6px 0; }
+.trace code { flex: 1; min-width: 0; overflow-wrap: anywhere; font: 13px/1.5 ui-monospace, SFMono-Regular, Menlo, "PingFang SC", monospace; background: var(--page); border: 1px solid var(--line); border-radius: 6px; padding: 4px 8px; }
+.trace button { flex: none; border: 1px solid var(--axis); background: var(--card); border-radius: 7px; padding: 4px 12px; min-width: 76px; }
+.trace button:hover { background: var(--hover); }
+.empty { padding: 48px 0; color: var(--ink2); }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+@media (max-width: 1000px) {
+  body { grid-template-columns: 208px minmax(0, 1fr); }
+  main { padding: 16px 16px 40px; }
+  .detail { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .detail > :first-child { grid-column: 1 / -1; }
+  th, td { padding-left: 5px; padding-right: 5px; }
+  td.wrap { min-width: 128px; }
+  td small { white-space: normal; }
+}
+</style>
+</head>
+<body>
+<nav aria-label="记录"><h2>记录</h2><div id="list"></div></nav>
+<main id="main"><p class="empty">正在读记录……</p></main>
+<script>
+'use strict'
+// ── 小工具 ──
+const NS = 'http://www.w3.org/2000/svg'
+const put = (el, attrs, kids) => { for (const [k, v] of Object.entries(attrs ?? {})) { if (v == null || v === false) continue; if (k.startsWith('on')) el.addEventListener(k.slice(2), v); else el.setAttribute(k, v === true ? '' : v) } el.append(...kids.flat(9).filter(x => x != null && x !== false)); return el }
+const h = (tag, attrs, ...kids) => put(document.createElement(tag), attrs, kids)
+const s = (tag, attrs, ...kids) => put(document.createElementNS(NS, tag), attrs, kids)
+const sum = l => l.reduce((a, b) => a + b, 0)
+const one = v => v == null ? '没录' : v.toLocaleString('en-US', { minimumFractionDigits: 1, maximumFractionDigits: 1 })
+const two = v => v == null ? '没录' : v.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+const median = l => { const a = l.filter(x => x != null).sort((x, y) => x - y), n = a.length; return !n ? null : n % 2 ? a[n >> 1] : (a[n / 2 - 1] + a[n / 2]) / 2 }
+const wide = t => [...String(t)].reduce((n, c) => n + (c.charCodeAt(0) > 255 ? 12 : c === ' ' || c === '.' || c === ',' ? 3.6 : 7.2), 0) // 12 像素字的大概宽度，放不下就不写
+const nice = (max, n) => { const raw = max / n, p = 10 ** Math.floor(Math.log10(raw)); return [1, 2, 2.5, 5, 10].map(x => x * p).find(x => x >= raw) }
+
+// ── 分类：六种颜色固定，明细里仍按原始分类一项一项给 ──
+const GROUPS = [['脚本', ['脚本']], ['样式', ['样式']], ['排版', ['排版']], ['预绘与绘制', ['预绘', '绘制', '分层']], ['提交', ['提交']], ['其他', []]]
+const groupOf = k => { const i = GROUPS.findIndex(g => g[1].includes(k)); return i < 0 ? 5 : i }
+const KINDS = ['脚本', '样式', '排版', '预绘', '绘制', '分层', '提交', '回收', '命中', '其他']
+const SAY = { 回收: '回收内存', 命中: '命中测试', GPU进程: 'GPU 进程', 出图: '合成出图' }
+const say = k => ({ '显卡：交换排满': '显卡：画面排队排满了', 'GPU 进程或出屏': 'GPU 进程或上屏那一步', 在等下一个信号: '没赶上，等下一次刷新' })[k] ?? String(k).replace(/回收$/, SAY.回收).replace(/命中$/, SAY.命中)
+const fn = b => (b.函数 ?? []).map(x => x === '匿名' ? '匿名函数' : x).join('、')
+const LANES = ['合成线程', '光栅化', '解码', '出图', 'GPU进程', '等显卡']
+const warmName = n => String(n).startsWith('热身')
+
+// ── 一份记录整理成画图要的样子 ──
+function shape(raw, head, system) {
+  const gap = raw.一格 ?? 16.67, times = []; for (const x of raw.段 ?? []) { if (!times.length || x.t < times.at(-1).at(-1).t) times.push([]); times.at(-1).push(x) }
+  const segs = (times[0] ?? []).map((x, i, all) => ({ ...x, end: x.t + x.长, warm: warmName(x.名), pass: all.slice(0, i + 1).filter(y => y.名 === x.名).length }))
+  const segAt = t => segs.findLast(x => x.t <= t) ?? segs[0]
+  const frames = (raw.帧 ?? []).map((f, i) => {
+    const m = f.主线程 ?? {}, g = GROUPS.map(() => 0); for (const [k, v] of Object.entries(m)) g[groupOf(k)] += v
+    return { ...f, i, m, g, all: sum(g), seg: segAt(f.t + gap / 2), out: f.出屏 !== undefined ? f.出屏 : f.长 != null && f.状态 === '好' ? f.t + f.长 : null }
+  })
+  const blocks = [], known = new Set() // 每段最长的五块；跨段的那块两边都会记，只留一次
+  for (const x of segs) for (const b of x.最长 ?? []) { const t = x.t + b.t, id = t.toFixed(0) + ':' + b.长; if (b.长 < 1 || known.has(id)) continue; known.add(id); blocks.push({ ...b, t, end: t + b.长 }) }
+  // 画面隔多久才换上一张完整的新画面：按上屏的先后排（后开始的可能先上屏），两张之间就是一次等待。
+  // 没事可做的时候不算：主线程没忙的空闲格；还有浏览器没东西要画、连刷新信号都不发的空白，从重新开始的那一格起算
+  // （紧挨着它前面要是有一块长活，就从那块长活起算，画面是被它耽误的）。已经有画面在路上，就不是没事可做
+  const good = frames.filter(f => f.状态 === '好' && f.out != null), onWay = t => good.some(g => g.t < t && g.out > t), events = good.map(f => ({ at: f.out, seg: segAt(f.out), shown: true })); let end = -Infinity
+  for (const f of frames) {
+    if (f.t - end > gap * .5) { let a = f.t; for (const b of [...blocks].sort((x, y) => y.end - x.end)) if (b.长 > gap && b.t < a && b.end > a - gap) a = b.t; if (!onWay(a)) events.push({ at: Math.max(a, end) }) }
+    end = f.t + (f.长 ?? gap); if (f.状态 === '空闲' && f.all < gap * .9 && !onWay(end)) events.push({ at: end })
+  }
+  const shows = []; let from = null
+  for (const e of events.sort((x, y) => x.at - y.at || !!x.shown - !!y.shown)) { if (e.shown && from != null && e.at > from + .01) shows.push({ from, to: e.at, dur: e.at - from, seg: e.seg }); from = e.at }
+  let sys = null
+  if (Array.isArray(system) && system.length > 1) { const zero = system.every(x => Math.abs(x.t) < 1e10) ? 0 : align(system, segs); sys = zero == null ? { why: '录了处理器和显卡的采样，但采样的钟点和帧对不上，没有画。' } : { rows: system.map(x => ({ ...x, t: x.t - zero })) } }
+  return { raw, head, gap, segs, all: (raw.段 ?? []).map(x => ({ ...x, warm: warmName(x.名) })), times: times.length, frames, shows, blocks, sys, first: segs.find(x => !x.warm)?.t ?? segs[0]?.t ?? 0, start: Math.min(0, frames[0]?.t ?? 0), stop: Math.max(segs.at(-1)?.end ?? 0, (frames.at(-1)?.t ?? 0) + gap) }
+}
+
+// 采样记的是钟点，帧是从第一个记号起算的。每一段都存着自己的整机平均：把采样前后挪，挪到每一段的平均都对上，那就是第一个记号的钟点；对不上就不画
+function align(rows, segs) {
+  const know = segs.filter(g => g.整机), keys = ['cpu', 'pMHz', 'eMHz', 'cpuW'], size = {}; if (know.length < 3) return null
+  for (const k of keys) { const l = rows.map(p => p[k]).filter(v => v != null); size[k] = Math.max(...l, 1e-6) }
+  const miss = o => { let e = 0, n = 0; for (const g of know) { const a = o + g.t, z = o + g.end, m = {}; let w = 0; for (let i = 1; i < rows.length; i++) { const d = Math.min(rows[i].t, z) - Math.max(rows[i - 1].t, a); if (d <= 0) continue; w += d; for (const k of keys) m[k] = (m[k] ?? 0) + (rows[i][k] ?? 0) * d } if (!w) return Infinity; for (const k of keys) if (g.整机[k] != null) { e += Math.abs(m[k] / w - g.整机[k]) / size[k]; n++ } } return n ? e / n : Infinity }
+  let best = [Infinity, null]; const look = (a, z, d) => { for (let o = a; o <= z; o += d) { const e = miss(o); if (e < best[0]) best = [e, o] } }
+  look(rows[0].t - 200, rows.at(-1).t, 10); if (best[1] != null) look(best[1] - 12, best[1] + 12, 1); return best[0] < .02 ? best[1] : null
+}
+
+// 谁拖的：这段时间主线程占了六成以上就是主线程；不然听记录里每一帧写的
+function blame(r, a, z) {
+  const near = r.frames.filter(f => f.t + r.gap > a && f.t < z), mix = {}; let busy = 0
+  for (const f of near) { const part = Math.min(1, Math.max(0, (Math.min(f.t + r.gap, z) - Math.max(f.t, a)) / r.gap)); busy += f.all * part; for (const [k, v] of Object.entries(f.m)) mix[k] = (mix[k] ?? 0) + v * part }
+  const block = r.blocks.filter(b => b.end > a && b.t < z).sort((x, y) => (Math.min(y.end, z) - Math.max(y.t, a)) - (Math.min(x.end, z) - Math.max(x.t, a)))[0]
+  if (busy / (z - a) >= .6) return { who: '主线程', block, mix: Object.entries(mix).sort((x, y) => y[1] - x[1]).filter(x => x[1] >= .5).slice(0, 3) }
+  const said = {}; for (const f of near) if (f.谁) said[f.谁] = (said[f.谁] ?? 0) + 1
+  const part = f => Math.min(1, Math.max(0, (Math.min(f.t + r.gap, z) - Math.max(f.t, a)) / r.gap)), others = LANES.map(k => [SAY[k] ?? k, sum(near.map(f => (f[k] ?? 0) * part(f)))]).sort((x, y) => y[1] - x[1])[0]
+  return { who: say(Object.entries(said).sort((x, y) => y[1] - x[1])[0]?.[0] ?? ''), busy, others }
+}
+
+function verdict(r, budget) {
+  const counted = r.frames.filter(f => !f.seg?.warm), use = counted.length ? counted : r.frames
+  if (!use.length) return { text: ['这一份里一帧都没录到。'], counts: '' }
+  const slow = r.shows.filter(x => !x.seg?.warm || !counted.length).sort((x, y) => y.dur - x.dur)[0]
+  const count = k => use.filter(f => f.状态 === k).length, over = use.filter(f => f.all > budget - .05).length, text = []; let pick
+  if (slow && slow.dur > r.gap * 1.5) {
+    const b = blame(r, slow.from, slow.to); pick = slow
+    text.push('最慢的一帧等了 ', h('b', null, one(slow.dur) + ' 毫秒'), '才完整上屏，', h('b', null, '超过'), `屏幕一格（${budget} 毫秒），占了 `, h('b', null, one(slow.dur / budget) + ' 格'), '。')
+    if (b.who === '主线程') text.push('拖它的是', h('b', null, '主线程'), b.block && b.block.长 > budget ? `，有一块连着跑了 ${one(b.block.长)} 毫秒${fn(b.block) ? `（${fn(b.block)}）` : ''}` : '', '；这段时间最多花在', b.mix.map(([k, v], i) => (i ? '、' : '') + `${say(k)} ${one(v)}`).join(''), ' 毫秒。')
+    else text.push(b.who ? ['拖它的是', h('b', null, b.who), '。'] : `记录里没写是谁拖的；这段时间主线程忙了 ${one(b.busy)} 毫秒，${b.others[0]}忙了 ${one(b.others[1])} 毫秒。`)
+  } else {
+    const f = [...use].sort((x, y) => y.all - x.all)[0], top = Object.entries(f.m).sort((x, y) => y[1] - x[1])[0]; pick = { from: f.t, to: f.t + r.gap }
+    text.push('没有一帧错过刷新。最重的一帧主线程用了 ', h('b', null, one(f.all) + ' 毫秒'), f.all > budget - .05 ? ['，', h('b', null, f.all > budget + .05 ? '超过' : '占满'), `一格（${budget} 毫秒）`] : `，没超过一格（${budget} 毫秒）`, top ? `，最多花在${say(top[0])}（${one(top[1])} 毫秒）。` : '。')
+  }
+  return { text, pick, counts: `${counted.length && counted.length < r.frames.length ? '不算热身，' : ''}共 ${use.length} 帧：丢 ${count('丢')} 帧，缺主线程 ${count('缺主线程')} 帧，主线程占满或超过一格的 ${over} 帧。` }
+}
+
+// ── 画一份 ──
+const GUTTER = 84, PLOT = 172
+function draw(r, box, opt) {
+  const { t0, t1, budget, top, width, focus, onfocus, onseg } = opt, inner = width - GUTTER - 16, count = Math.max(1, (t1 - t0) / r.gap)
+  const pitch = Math.min(30, Math.max(1.4, inner / count)), k = pitch / r.gap, W = Math.max(inner, Math.ceil((t1 - t0) * k)), x = t => (t - t0) * k
+  const Y = { seg: 0, show: 26, note: 48, plot: 66 }, base = Y.plot + PLOT, yb = Y.plot + PLOT + 25, sysTop = yb + 52, SYS = 64, rows = r.sys?.rows, H = rows ? sysTop + (SYS + 26) * 2 : yb + 26
+  const y = v => base - Math.min(v, top) / top * PLOT, inside = f => f.t + r.gap / 2 >= t0 && f.t < t1, uid = 'h' + Math.random().toString(36).slice(2, 7)
+  const svg = s('svg', { width: W, height: H, 'aria-hidden': 'true' }), left = s('svg', { width: GUTTER, height: H, 'aria-hidden': 'true' })
+  svg.append(s('defs', null, ['miss', 'bad'].map(c => s('pattern', { id: uid + c, width: 5, height: 5, patternUnits: 'userSpaceOnUse', patternTransform: 'rotate(45)' }, s('rect', { width: 2, height: 5, fill: `var(--${c})` })))))
+  const label = (t, yy, strong) => left.append(s('text', { x: GUTTER - 8, y: yy, 'text-anchor': 'end', class: strong ? 'strong' : null }, t))
+
+  label('段', Y.seg + 15); label('换新画面', Y.show + 13); label('最长的几块', yb + 15)
+  // 段
+  for (const g of r.segs) {
+    if (g.end <= t0 + r.gap || g.t >= t1) continue
+    const a = Math.max(0, x(g.t)), w = Math.min(W, x(g.end)) - a, name = g.warm ? g.名 : g.名 + ' ' + g.pass, short = [name, g.名].find(n => wide(n) + 8 <= w - 1)
+    svg.append(s('g', { class: 'band', onclick: () => onseg(g) }, s('title', null, `${name}：${one(g.长)} 毫秒`), s('rect', { x: a, y: Y.seg, width: Math.max(1, w - 1), height: 20, rx: 3, fill: 'var(--page)' }), short && s('text', { x: a + 5, y: Y.seg + 14 }, short)))
+    svg.append(s('line', { x1: a - .5, x2: a - .5, y1: Y.seg, y2: base, stroke: 'var(--grid)' }))
+  }
+  // 换新画面：两张完整画面之间隔了多久，错过刷新的标红并写毫秒
+  const lates = r.shows.filter(v => v.dur > r.gap * 1.5 && v.to > t0 + r.gap && v.from < t1), tags = [] // 只露出不到一格的是上一段的尾巴，不画
+  for (const v of r.shows) {
+    if (v.to <= t0 + r.gap || v.from >= t1) continue
+    const late = v.dur > r.gap * 1.5, a = Math.max(0, x(v.from)), w = Math.max(1, Math.min(W, x(v.to)) - a - 1), t = one(v.dur)
+    svg.append(s('rect', { x: a, y: late ? Y.show : Y.show + 6, width: w, height: late ? 18 : 6, rx: 2, fill: late ? 'var(--bad)' : 'var(--calm)', opacity: late && v.seg?.warm ? .45 : null }, s('title', null, t + ' 毫秒')))
+    if (late && wide(t + ' 毫秒') + 8 < w) svg.append(s('text', { x: a + w / 2, y: Y.show + 13, 'text-anchor': 'middle', class: 'on' }, t + ' 毫秒')); else if (late && wide(t) + 6 < w) svg.append(s('text', { x: a + w / 2, y: Y.show + 13, 'text-anchor': 'middle', class: 'on' }, t))
+    else if (late) { const next = lates[lates.indexOf(v) + 1], room = (next ? x(next.from) : W) - (a + w); if (room > wide(t) + 9) tags.push(s('rect', { x: a + w + 1, y: Y.show, width: wide(t) + 7, height: 18, fill: 'var(--card)' }), s('text', { x: a + w + 4, y: Y.show + 13, class: 'strong' }, t)) }
+  }
+  svg.append(...tags)
+  // 刻度和一格的线
+  const step = nice(top, 4)
+  for (let v = 0; v <= top + 1e-6; v += step) { const yy = Math.round(y(v)) + .5; svg.append(s('line', { x1: 0, x2: W, y1: yy, y2: yy, stroke: v ? 'var(--grid)' : 'var(--axis)' })); if (Math.abs(y(v) - y(budget)) > 13) label(String(+v.toFixed(2)), yy + 4) }
+  label('一格 ' + budget, y(budget) + 4, true)
+  // 丢的和缺主线程的：整条底色加顶上的标记，连着的写一次帧数
+  let run = null; const runs = []
+  for (const f of r.frames.filter(inside)) { const st = f.状态 === '丢' || f.状态 === '缺主线程' ? f.状态 : null; if (run && run.st === st && f.i === run.last + 1) { run.last = f.i; run.n++; run.z = f.t + r.gap } else { run = st ? { st, a: f.t, z: f.t + r.gap, last: f.i, n: 1 } : null; if (run) runs.push(run) } }
+  const taken = []
+  for (const q of runs.sort((a, b) => (b.st === '丢') - (a.st === '丢') || b.n - a.n)) {
+    const drop = q.st === '丢', a = Math.max(0, x(q.a)), w = Math.max(3, Math.min(W, x(q.z)) - a - 1), name = `${q.st} ${q.n} 帧`, tw = wide(name), tx = Math.min(W - tw, Math.max(0, a + w / 2 - tw / 2))
+    svg.append(s('rect', { x: a, y: Y.plot, width: w, height: PLOT, fill: drop ? 'var(--bad)' : `url(#${uid}miss)`, opacity: drop ? .2 : .28 }), s('rect', { x: a, y: Y.plot - 5, width: w, height: 5, fill: drop ? 'var(--bad)' : 'var(--miss)' }))
+    if (taken.every(([p, z]) => tx > z + 8 || tx + tw < p - 8)) { svg.append(s('text', { x: tx, y: Y.note + 9, class: 'strong' }, name)); taken.push([tx, tx + tw]) }
+  }
+  // 柱子
+  const bw = Math.min(24, pitch < 5 ? pitch * .72 : pitch - 2)
+  for (const f of r.frames) {
+    if (!inside(f) || f.all < .02) continue
+    let acc = 0; const lastG = f.g.findLastIndex(v => v > 0), at = x(f.t) + (pitch - bw) / 2, g = s('g', { opacity: f.seg?.warm ? .45 : null })
+    f.g.forEach((v, i) => {
+      if (!v || acc >= top) return
+      const y1 = y(acc), y2 = y(acc + v), hh = y1 - y2, space = i === lastG || hh < 4 ? 0 : hh < 7 ? 1 : 2, rr = i === lastG ? Math.min(4, bw / 2, hh) : 0; acc += v; if (hh < .3) return
+      g.append(s('path', { d: `M${at} ${y1}V${y2 + space + rr}Q${at} ${y2 + space} ${at + rr} ${y2 + space}H${at + bw - rr}Q${at + bw} ${y2 + space} ${at + bw} ${y2 + space + rr}V${y1}Z`, fill: `var(--c${i})` }))
+    })
+    if (f.all > top) g.append(s('text', { x: at + bw + 3, y: Y.plot + 10, class: 'strong' }, '↑ ' + one(f.all)))
+    svg.append(g)
+  }
+  svg.append(s('line', { x1: 0, x2: W, y1: y(budget), y2: y(budget), stroke: 'var(--ink2)', 'stroke-width': 1.5, 'stroke-dasharray': '6 4' }))
+  // 时间
+  const span = nice((t1 - t0), Math.max(2, W / 110)); label('毫秒', base + 18)
+  for (let t = Math.ceil(t0 / span) * span; t <= t1; t += span) { const xx = x(t), text = t.toLocaleString('en-US'), tw = wide(text); if (xx - tw / 2 < 0 || xx + tw / 2 > W) continue; svg.append(s('line', { x1: xx, x2: xx, y1: base, y2: base + 4, stroke: 'var(--axis)' }), s('text', { x: xx, y: base + 18, 'text-anchor': 'middle' }, text)) }
+  // 主线程最长的几块：超出一格的部分画斜线
+  for (const b of r.blocks) {
+    if (b.end <= t0 || b.t >= t1) continue
+    const a = Math.max(0, x(b.t)), z = Math.min(W, x(b.end)), cut = Math.min(z, Math.max(a, x(b.t + budget))), t = [`${fn(b)} ${one(b.长)} 毫秒`.trim(), one(b.长)].find(n => wide(n) + 10 < z - a)
+    svg.append(s('rect', { x: a, y: yb, width: Math.max(1, cut - a), height: 20, fill: 'var(--block)', opacity: .35 }, s('title', null, `${fn(b)} ${one(b.长)} 毫秒`)))
+    if (z > cut) svg.append(s('rect', { x: cut, y: yb, width: z - cut, height: 20, fill: `url(#${uid}bad)`, opacity: .45 }), s('rect', { x: cut, y: yb + 18, width: z - cut, height: 2, fill: 'var(--bad)' }))
+    if (t) svg.append(s('rect', { x: a + 3, y: yb + 2, width: wide(t) + 6, height: 14, rx: 2, fill: 'var(--card)', opacity: .85 }), s('text', { x: a + 6, y: yb + 13, class: 'strong' }, t))
+  }
+  // 处理器和显卡：每个采样是到那一刻为止一个间隔的平均，所以画成台阶
+  if (rows) {
+    const lane = (yy, title, lines, max, fmt) => {
+      const vy = v => yy + SYS - Math.min(v, max) / max * SYS
+      for (const v of [0, max / 2, max]) { const q = Math.round(vy(v)) + .5; svg.append(s('line', { x1: 0, x2: W, y1: q, y2: q, stroke: v ? 'var(--grid)' : 'var(--axis)' })); label(fmt(v), q + 4) }
+      label(title, yy - 9)
+      const have = lines.filter(l => rows.some(p => p[l.key] != null)), lost = lines.filter(l => !have.includes(l)); let tx = 0
+      for (const l of have) {
+        let d = '', prev = null; for (const p of rows) { if (p[l.key] == null) { prev = null; continue } if (prev != null && p.t > t0 && prev < t1) d += `${d ? 'L' : 'M'}${x(Math.max(prev, t0)).toFixed(1)} ${vy(p[l.key] * (l.by ?? 1)).toFixed(1)}H${x(Math.min(p.t, t1)).toFixed(1)}`; prev = p.t }
+        if (d) svg.append(s('path', { d, fill: 'none', stroke: l.color, 'stroke-width': 2, 'stroke-linejoin': 'round', 'stroke-dasharray': l.dash }))
+        svg.append(s('line', { x1: tx, x2: tx + 16, y1: yy - 13, y2: yy - 13, stroke: l.color, 'stroke-width': 2, 'stroke-dasharray': l.dash }), s('text', { x: tx + 21, y: yy - 9 }, l.name)); tx += 21 + wide(l.name) + 18
+      }
+      if (lost.length) svg.append(s('text', { x: tx, y: yy - 9 }, lost.map(l => l.name).join('、') + '：没录'))
+    }
+    const biggest = Math.max(1, ...rows.flatMap(p => [p.pMHz, p.eMHz, p.gpuMHz].filter(v => v != null))), round = nice(biggest, 2) * 2
+    lane(sysTop, '占用', [{ key: 'cpu', name: '处理器', color: 'var(--cpu)', by: 100 }, { key: 'gpu', name: '显卡', color: 'var(--gpu)', by: 100 }], 100, v => v + '%')
+    lane(sysTop + SYS + 30, '兆赫', [{ key: 'pMHz', name: '处理器性能核', color: 'var(--cpu)' }, { key: 'eMHz', name: '处理器能效核', color: 'var(--cpu)', dash: '3 3' }, { key: 'gpuMHz', name: '显卡', color: 'var(--gpu)' }], round, v => v.toLocaleString('en-US'))
+    svg.setAttribute('height', H + 6); left.setAttribute('height', H + 6)
+  }
+  // 当前这一帧：一条竖带贯穿到底
+  const cw = Math.max(4, pitch), cursor = s('g', null, s('rect', { y: Y.show, height: H - Y.show, width: cw, fill: 'var(--cursor)' }), s('rect', { y: Y.plot, height: PLOT, width: cw, fill: 'none', stroke: 'var(--ink)', 'stroke-width': 1 })); cursor.style.pointerEvents = 'none'; svg.append(cursor)
+  const live = h('span', { class: 'sr', 'aria-live': 'polite' }), scroll = h('div', { class: 'scroll', tabindex: 0, role: 'group', 'aria-label': '每一帧的柱状图。左右方向键换一帧，Home 和 End 到头尾，PageUp 和 PageDown 找上一个、下一个丢的或缺主线程的帧' }, svg)
+  let cur = focus
+  const show = (i, move) => { const f = r.frames[i]; if (!f) return; cursor.setAttribute('transform', `translate(${x(f.t)} 0)`); onfocus(i, move); if (move) { cur = i; const a = x(f.t); if (a < scroll.scrollLeft + 20) scroll.scrollLeft = a - 60; else if (a > scroll.scrollLeft + scroll.clientWidth - 30) scroll.scrollLeft = a - scroll.clientWidth + 90; live.textContent = `第 ${i + 1} 帧，${f.状态}，主线程 ${one(f.all)} 毫秒${f.谁 ? '，' + say(f.谁) : ''}` } }
+  const seen = r.frames.filter(inside), hit = e => { const t = t0 + (e.clientX - svg.getBoundingClientRect().left) / k; return seen.reduce((b, f) => Math.abs(f.t + r.gap / 2 - t) < Math.abs(b.t + r.gap / 2 - t) ? f : b, seen[0])?.i }
+  svg.addEventListener('pointermove', e => show(hit(e))); svg.addEventListener('pointerleave', () => show(cur)); svg.addEventListener('click', e => { if (!e.target.closest('.band')) show(hit(e), true) })
+  scroll.addEventListener('keydown', e => {
+    const at = seen.findIndex(f => f.i === cur), odd = f => f.状态 === '丢' || f.状态 === '缺主线程'
+    const to = { ArrowLeft: seen[Math.max(0, at - 1)], ArrowRight: seen[Math.min(seen.length - 1, at + 1)], Home: seen[0], End: seen.at(-1), PageDown: seen.slice(at + 1).find(odd), PageUp: seen.slice(0, Math.max(0, at)).findLast(odd) }
+    if (e.key in to) { e.preventDefault(); if (to[e.key]) show(to[e.key].i, true) }
+  })
+  box.replaceChildren(left, scroll, live); return () => { show(cur, true); live.textContent = '' } // 放进页面以后再滚到那一帧
+}
+
+// ── 某一帧的全部数 ──
+const pair = (name, v, color) => h('div', null, color && h('i', { class: 'key', style: `background:${color}` }), h('dt', null, name), h('dd', { class: v === 0 ? 'zero' : null }, two(v)))
+function detail(r, i, box) {
+  const f = r.frames[i]; if (!f) return box.replaceChildren()
+  const block = r.blocks.filter(b => b.end > f.t && b.t < f.t + r.gap).sort((a, b) => b.长 - a.长)[0], wait = f.out != null ? f.out - f.t : null, slow = r.shows.find(v => v.dur > r.gap * 1.5 && v.to > f.t && v.from < f.t + r.gap)
+  const full = f.all >= r.gap * .9, who = f.谁 ? say(f.谁) + (full && !f.谁.startsWith('主线程') ? '（记录里这么写，可这一格主线程是占满的）' : '') : slow ? blame(r, slow.from, slow.to).who : ''
+  const mark = f.状态 === '丢' ? h('i', { class: 'key drop' }) : f.状态 === '缺主线程' ? h('i', { class: 'key part' }) : null
+  const kinds = [...KINDS, ...Object.keys(f.m).filter(k => !KINDS.includes(k))], sysRow = r.sys?.rows?.find(p => p.t >= f.t + r.gap / 2)
+  box.replaceChildren(
+    h('div', null,
+      h('h3', { class: 'num' }, `第 ${i + 1} 帧，${one(f.t)} 毫秒处`, h('span', { class: 'soft', style: 'font-weight:400' }, '　← → 换一帧')), h('p', { class: 'soft' }, f.seg ? f.seg.名 + (f.seg.warm ? '（不算数）' : `，第 ${f.seg.pass} 遍`) : ''),
+      h('p', null, h('span', { class: 'state' }, mark, { 好: slow ? '全部上了屏，但晚了' : '全部上了屏', 丢: '丢了，没上屏', 缺主线程: '缺主线程的内容', 空闲: f.all >= r.gap * .9 ? '没换画面，主线程正忙' : '没换画面，这时没什么要更新' }[f.状态] ?? f.状态)),
+      (who || f.状态 === '好') && h('p', null, who ? '拖它的：' + who : slow ? '记录里没写是谁拖的' : '没被拖'),
+      h('p', { class: 'soft num' }, wait != null ? `信号到上屏 ${two(wait)} 毫秒` : '没有上屏时刻'),
+      slow && h('p', { class: 'num' }, `前后隔了 ${one(slow.dur)} 毫秒才换上完整的新画面`),
+      block && block.长 >= 2 && h('p', { class: 'soft num' }, `这时主线程上有一块连着跑了 ${one(block.长)} 毫秒${fn(block) ? `（${fn(block)}）` : ''}`)),
+    h('div', null, h('h3', { class: 'num' }, `主线程 ${two(f.all)} 毫秒`), h('dl', null, kinds.map(k => pair(SAY[k] ?? k, f.m[k] ?? 0, `var(--c${groupOf(k)})`)))),
+    h('div', null, h('h3', null, '别处（毫秒）'), h('dl', null, LANES.map(k => pair(SAY[k] ?? k, f[k] ?? null))), sysRow && [['处理器', 'cpu', 'pMHz'], ['显卡', 'gpu', 'gpuMHz']].map(([n, u, m]) => h('p', { class: 'soft num' }, `整机${n} ${sysRow[u] != null ? Math.round(sysRow[u] * 100) + '%' : '没录'}，${sysRow[m] != null ? Math.round(sysRow[m]).toLocaleString('en-US') + ' 兆赫' : '频率没录'}`))))
+}
+
+// ── 段的表：同名的多遍合成一行 ──
+const range = l => { const a = l.filter(v => v != null); return a.length > 1 ? `${one(Math.min(...a))}–${one(Math.max(...a))}` : '' }
+function segTable(list) {
+  const names = [...new Set(list.flatMap(r => r.all.filter(x => !x.warm).map(x => x.名)))], both = list.length > 1
+  const mids = (r, n) => { const same = r.all.filter(x => !x.warm && x.名 === n); return [median(same.map(x => x.到第一帧 != null && x.到第一帧 <= x.长 ? x.到第一帧 : null)), median(same.map(x => x.最长?.[0]?.长 ?? null))] }
+  const gapTo = (n, i, j) => { if (!i) return null; const a = mids(list[0], n)[j], b = mids(list[1], n)[j]; return a == null || b == null ? null : h('small', null, Math.abs(b - a) < .05 ? '和 A 一样' : `比 A ${b > a ? '多' : '少'} ${one(Math.abs(b - a))}`) }
+  const rows = names.flatMap(n => list.map((r, i) => {
+    const same = r.all.filter(x => !x.warm && x.名 === n), head = h('td', { class: 'l' }, both && h('span', { class: 'ab' }, 'AB'[i]), n); if (!same.length) return []
+    const shown = same.map(x => x.到第一帧 != null && x.到第一帧 <= x.长 ? x.到第一帧 : null), some = shown.filter(v => v != null), longest = same.map(x => x.最长?.[0]?.长 ?? null), mid = median(longest)
+    const pick = [...same].sort((a, b) => Math.abs((a.最长?.[0]?.长 ?? 0) - mid) - Math.abs((b.最长?.[0]?.长 ?? 0) - mid))[0]?.最长?.[0], on = Object.entries(pick?.分类 ?? {}).filter(x => x[1] >= .1).slice(0, 3), c = k => sum(same.map(x => x.帧?.[k] ?? 0))
+    return h('tr', null, head, h('td', null, same.length),
+      some.length ? [h('td', null, one(median(some)), gapTo(n, i, 0)), h('td', { class: 'range' }, range(some), some.length < same.length && h('small', null, `${same.length - some.length} 遍没有`))] : h('td', { colspan: 2, class: 'soft' }, '这段里没有新画面'),
+      h('td', { class: c('丢') ? 'hot' : 'soft' }, c('丢')), h('td', { class: c('缺主线程') ? 'hot' : 'soft' }, c('缺主线程')), h('td', { class: 'soft' }, c('共')),
+      h('td', null, one(mid), gapTo(n, i, 1)), h('td', { class: 'range' }, range(longest)), h('td', { class: 'l wrap soft' }, on.length ? on.map(([k, v]) => h('span', { style: 'white-space:nowrap' }, `${say(k)} ${one(v)}`)).flatMap((x, i) => i ? ['、', x] : [x]) : '太短，没分'))
+  }))
+  const warm = list.some(r => r.all.some(x => x.warm))
+  return h('div', { class: 'card table' }, h('table', null, h('caption', null, '每一段（毫秒）', warm ? h('span', { class: 'soft', style: 'font-weight:400' }, '　热身不算在内') : null),
+    h('thead', null, h('tr', null, h('th', { class: 'l', rowspan: 2 }, '段'), h('th', { rowspan: 2 }, '遍数'), h('th', { class: 'group', colspan: 2 }, '到第一帧'), h('th', { class: 'group', colspan: 3 }, '帧'), h('th', { class: 'group', colspan: 3 }, '主线程最长一块')),
+      h('tr', null, h('th', null, '中位'), h('th', { class: 'range' }, '最小–最大'), h('th', null, '丢'), h('th', null, '缺主线程'), h('th', null, '共'), h('th', null, '中位'), h('th', { class: 'range' }, '最小–最大'), h('th', { class: 'l' }, '花在（中位那一遍）'))), h('tbody', null, rows)))
+}
+function frameTable(r, tag) {
+  const box = h('div', { class: 'table' }), fill = () => { if (box.firstChild) return; const cols = [...KINDS]
+    box.append(h('table', null, h('thead', null, h('tr', null, ['第几帧', '时刻', '段', '状态', '拖它的', '上屏', '主线程', ...cols.map(k => SAY[k] ?? k), ...LANES.map(k => SAY[k] ?? k)].map((t, i) => h('th', { class: i > 1 && i < 5 ? 'l' : null }, t)))),
+      h('tbody', null, r.frames.map((f, i) => h('tr', null, h('td', null, i + 1), h('td', null, two(f.t)), h('td', { class: 'l' }, f.seg?.名 ?? ''), h('td', { class: 'l' }, f.状态), h('td', { class: 'l' }, say(f.谁 ?? '')), h('td', null, f.out == null ? '没有' : two(f.out)), h('td', null, two(f.all)), cols.map(k => h('td', { class: f.m[k] ? null : 'soft' }, two(f.m[k] ?? 0))), LANES.map(k => h('td', { class: f[k] ? null : 'soft' }, two(f[k] ?? null)))))))) }
+  return h('details', { class: 'card', open: state.open.has(r.head.id), ontoggle: e => { state.open[e.target.open ? 'add' : 'delete'](r.head.id); if (e.target.open) fill() } }, h('summary', null, `${tag}每一帧的数，列成表（${r.frames.length} 帧，毫秒）`), box)
+}
+const copyRow = (tag, file) => { const code = h('code', null, file), btn = h('button', { onclick: async () => { try { await navigator.clipboard.writeText(file); btn.textContent = '已复制' } catch { getSelection().selectAllChildren(code); btn.textContent = '按 ⌘C' } setTimeout(() => { btn.textContent = '复制路径' }, 1600) } }, '复制路径'); return h('div', { class: 'row' }, tag, code, btn) }
+function traceBox(list) {
+  const both = list.length > 1, rows = list.flatMap((r, i) => {
+    const files = r.head.traces ?? [], tag = n => [both && h('span', { class: 'ab', style: 'margin-top:6px' }, 'AB'[i]), files.length > 1 && h('span', { class: 'soft num', style: 'margin-top:5px;white-space:nowrap' }, `第 ${n + 1} 次`)]
+    return files.length ? files.map((f, n) => copyRow(tag(n), f)) : h('div', { class: 'row' }, tag(0), h('p', { class: 'soft' }, '这一份没留下 trace 文件。'))
+  })
+  return h('div', { class: 'card trace' }, h('h3', null, '在 DevTools 里打开'), rows, h('p', { class: 'soft' }, '开发者工具 → Performance（性能）→ 点工具栏里向上的箭头（Load profile）→ 选这个文件，不用解压。在选文件的窗口里按 ⌘⇧G，可以直接粘贴路径。'))
+}
+
+// ── 内存记录：同一个操作做很多遍，前后各看一次 ──
+function memoryView(r) {
+  const d = r.raw.差 ?? {}, whole = v => Math.round(v).toLocaleString('en-US'), mb = v => two(v / 1048576) + ' MB', kb = v => one(v / 1024) + ' KB', plus = (v, f) => (v > 0 ? '+' : v < 0 ? '−' : '') + f(Math.abs(v)), b = x => h('b', null, x)
+  const text = d.漏 == null ? [`做了 ${d.遍数} 遍，不到 10 遍，判不了漏没漏。`] : d.漏 ? [b('在漏'), '。每做一遍，堆多 ', b(kb(d.每遍.堆字节)), '，节点多 ', b(String(d.每遍.节点)), ' 个，监听器多 ', b(String(d.每遍.监听器)), ' 个。'] : [b('没看出漏'), `。做了 ${d.遍数} 遍，堆差 ${plus(d.堆.差, kb)}，节点差 ${plus(d.网页.节点.差, whole)} 个。`]
+  const lost = [], rows = [['JS 堆', d.堆, mb], ...['文档', '节点', '监听器'].map(k => [k, d.网页?.[k], whole]), ['有内容的图层', d.图层?.有内容, whole], ['图层大小上限', d.图层?.上限字节, mb], ['本页图块的显存', d.显存?.本页图块, mb], ['全部贴图的显存', d.显存?.全部贴图, mb]].filter(([k, v]) => v || (lost.push(k), false))
+  const table = (title, heads, body) => h('div', { class: 'card table' }, h('table', null, h('caption', null, title), h('thead', null, h('tr', null, heads.map((x, i) => h('th', { class: i ? null : 'l' }, x)))), h('tbody', null, body)))
+  return [h('section', null, h('div', { class: 'head' }, h('h1', null, r.raw.名, h('span', { class: 'soft num', style: 'font-weight:400;font-size:14px' }, `　${day(r.raw.时间)} ${clock(r.raw.时间)}　内存`)), h('p', { class: 'verdict' }, text), h('p', { class: 'counts' }, r.raw.网址))),
+    table(`做 ${d.遍数} 遍的前后`, ['', '前', '后', '差'], rows.map(([k, v, f]) => h('tr', null, h('td', { class: 'l' }, k), h('td', null, f(v.前)), h('td', null, f(v.后)), h('td', { class: v.差 > 0 ? 'hot' : 'soft' }, plus(v.差, f))))), lost.length && h('p', { class: 'soft' }, `没录：${lost.join('、')}。`),
+    d.涨得最多?.length && table('堆里涨得最多的', ['对象', '多多少', '多几个', '每遍多几个'], d.涨得最多.map(x => h('tr', null, h('td', { class: 'l wrap', style: 'overflow-wrap:anywhere', title: x.名 }, x.名.length > 72 ? x.名.slice(0, 70) + '…' : x.名), h('td', null, plus(x.多多少字节, kb)), h('td', null, plus(x.多几个, whole)), h('td', null, two(x.每遍))))),
+    d.留下的?.some(x => x.来路) && h('div', { class: 'card trace' }, h('h3', null, '每遍都留下的，被谁留着'), d.留下的.filter(x => x.来路).map(x => h('p', { style: 'overflow-wrap:anywhere;margin-top:6px' }, `${x.名}，每遍 ${x.每遍} 个：`, h('span', { class: 'soft' }, x.来路)))),
+    h('div', { class: 'card trace' }, h('h3', null, '在 DevTools 里打开'), [['做之前', r.raw.前], ['做之后', r.raw.后]].filter(x => x[1]?.堆文件).map(([k, v]) => copyRow(h('span', { class: 'soft', style: 'margin-top:5px;white-space:nowrap' }, k), v.堆文件)), h('p', { class: 'soft' }, '开发者工具 → Memory（内存）→ 点向上的箭头（Load profile）→ 先后选这两个文件，再在上方选 Comparison（对比）。在选文件的窗口里按 ⌘⇧G，可以直接粘贴路径。'))]
+}
+
+// ── 整页 ──
+const main = document.getElementById('main'), listBox = document.getElementById('list'), state = { list: [], a: null, b: null, hz: 60, view: 'counted', focus: {}, open: new Set() }, cache = new Map()
+const readHash = () => { const q = new URLSearchParams(location.hash.slice(1)); state.a = q.get('a'); state.b = q.get('b'); state.hz = q.get('hz') === '160' ? 160 : 60; state.view = q.get('view') ?? 'counted' }
+const writeHash = () => { const q = new URLSearchParams(); if (state.a) q.set('a', state.a); if (state.b) q.set('b', state.b); if (state.hz !== 60) q.set('hz', state.hz); if (state.view !== 'counted') q.set('view', state.view); history.replaceState(null, '', '#' + q) }
+const get = async (id, name) => { const res = await fetch(`runs/${encodeURIComponent(id)}/${name}`); if (!res.ok) throw new Error(await res.text()); return res.json() }
+async function fetchRun(id) {
+  const head = state.list.find(x => x.id === id); if (!head) return null
+  const key = id + head.版本 + head.system; if (!cache.has(key)) cache.set(key, shape(await get(id, 'result.json'), head, head.system ? await get(id, 'system.json').catch(() => null) : null)); const r = cache.get(key); r.head = head; r.raw.时间 ??= head.时间; return r
+}
+const day = t => { const m = String(t ?? '').match(/^(\d+)-(\d+)-(\d+)/); return m ? `${+m[2]} 月 ${+m[3]} 日` : '没有时间' }, clock = t => String(t ?? '').slice(11, 19), headed = v => v == null ? '有头无头没录' : v ? '有头' : '无头'
+
+function renderList() {
+  const held = document.activeElement?.closest?.('#list li')?.dataset.id, kind = document.activeElement?.className
+  const days = Map.groupBy(state.list, x => day(x.时间))
+  listBox.replaceChildren(...[...days].flatMap(([d, items]) => [h('h3', null, d), h('ul', null, items.map(x => h('li', { class: x.id === state.a ? 'on' : null, 'data-id': x.id },
+    h('button', { class: 'open', 'aria-current': x.id === state.a ? 'true' : null, onclick: () => { state.a = x.id; if (state.b === x.id || x.类) state.b = null; state.view = 'counted'; go() } }, h('span', { class: 'name' }, x.名 ?? x.id), h('span', { class: 'meta num' }, state.b && x.id === state.a ? h('b', { class: 'ab', style: 'display:inline-block' }, 'A') : x.id === state.b ? h('b', { class: 'ab', style: 'display:inline-block' }, 'B') : null, [clock(x.时间), x.类 ?? headed(x.有头)].join('　'))),
+    x.id !== state.a && !x.类 && !state.list.find(y => y.id === state.a)?.类 && h('button', { class: 'vs', 'aria-pressed': String(x.id === state.b), 'aria-label': `和「${x.名}」${clock(x.时间)} 对比`, onclick: () => { state.b = state.b === x.id ? null : x.id; go() } }, x.id === state.b ? '不比了' : '对比'))))]))
+  if (held) [...listBox.querySelectorAll('li')].find(x => x.dataset.id === held)?.querySelector('.' + kind)?.focus()
+  if (!state.list.length) listBox.replaceChildren(h('p', { class: 'soft', style: 'padding:8px' }, '还没有记录'))
+}
+
+function windowOf(r) { // 看哪一段：[起, 止]
+  if (state.view === 'all') return [r.start, r.stop]
+  const m = state.view.match(/^(.*)#(\d+)$/), g = m && r.segs.find(x => x.名 === m[1] && x.pass === +m[2]); if (g) return [g.t - r.gap, g.end + r.gap]
+  return [Math.min(r.first, r.frames.find(f => !f.seg?.warm)?.t ?? r.first), r.stop]
+}
+let shownKey = ''
+async function render() {
+  const runs = (await Promise.all([state.a, state.b].filter(Boolean).map(id => fetchRun(id).catch(e => ({ broken: String(e.message ?? e) })))))
+  if (!runs[0] || runs[0].broken) return main.replaceChildren(h('p', { class: 'empty' }, runs[0]?.broken ? '这一份读不出来：' + runs[0].broken : state.list.length ? '左边选一份记录。' : '还没有记录。用 lab.mjs 录一份，这里会自己出现。'))
+  if (runs[0].raw.类 === '内存') { main.replaceChildren(...memoryView(runs[0]).flat(9).filter(Boolean)); main.scrollTop = 0; document.title = runs[0].raw.名 + '，内存记录'; return }
+  const good = runs.filter(r => r && !r.broken && r.raw.类 !== '内存'), both = good.length > 1, r0 = good[0], top0 = main.scrollTop
+  const budgetOf = r => state.hz === 160 ? 6.25 : +r.gap.toFixed(2), wins = good.map(windowOf), long = Math.max(...wins.map(([a, z]) => z - a))
+  const peak = Math.max(...good.flatMap((r, i) => r.frames.filter(f => f.t + r.gap > wins[i][0] && f.t < wins[i][1]).map(f => f.all)), 0), top = Math.min(Math.max(peak * 1.12, Math.max(...good.map(budgetOf)) * 1.25), r0.gap * 4)
+  const width = main.clientWidth - 2 * parseFloat(getComputedStyle(main).paddingLeft) - 2
+  const bar = h('div', { class: 'bar' },
+    h('span', { class: 'seg', role: 'group', 'aria-label': '屏幕一格按多少算' }, [[60, `按录的时候，一格 ${+r0.gap.toFixed(2)} 毫秒`], [160, '按 160 Hz，一格 6.25 毫秒']].map(([v, t]) => h('button', { 'aria-pressed': String(state.hz === v), onclick: () => { state.hz = v; go() } }, t))),
+    h('label', null, '看', h('select', { onchange: e => { state.view = e.target.value; go() } }, [...(r0.segs.some(g => g.warm) ? [['counted', '不含热身'], ['all', '整份，含热身']] : [['counted', '整份']]), ...r0.segs.map(g => [`${g.名}#${g.pass}`, g.warm ? `${g.名}，第 ${g.pass} 遍` : `${g.名}，第 ${g.pass} 遍`])].map(([v, t]) => h('option', { value: v, selected: v === state.view }, t)))))
+  let ready = false; const settle = [], parts = good.map((r, i) => {
+    const tag = both ? h('span', { class: 'ab' }, 'AB'[i]) : null, v = verdict(r, budgetOf(r)), chart = h('div', { class: 'chart' }), info = h('div', { class: 'detail' }), env = r.raw.环境 ?? {}, [ww, wh, dpr] = env.窗口 ?? []
+    const key = r.head.id, mid = v.pick ? (v.pick.from + v.pick.to) / 2 : 0, inWin = f => f.t + r.gap / 2 >= wins[i][0] && f.t < wins[i][1]
+    let focus = state.focus[key]; if (focus == null || !r.frames[focus] || !inWin(r.frames[focus])) { const vis = r.frames.filter(inWin), hot = vis.filter(f => f.t + r.gap > mid && f.t <= mid)[0]; focus = hot?.i ?? [...vis].sort((a, b) => b.all - a.all)[0]?.i ?? 0 }
+    settle.push(draw(r, chart, { t0: wins[i][0], t1: wins[i][0] + long, budget: budgetOf(r), top, width, focus, onfocus: (n, pin) => { if (pin && ready) state.focus[key] = n; detail(r, n, info) }, onseg: g => { const id = `${g.名}#${g.pass}`; state.view = state.view === id ? 'counted' : id; go() } }))
+    return h('section', null,
+      h('div', { class: 'head' }, h('h1', null, tag, r.raw.名, h('span', { class: 'soft num', style: 'font-weight:400;font-size:14px' }, '　' + [day(r.raw.时间) + ' ' + clock(r.raw.时间), headed(r.raw.有头), ww && `${ww}×${wh}，${dpr} 倍屏`, env.浏览器?.replace(/\/(\d+).*/, ' $1')].filter(Boolean).join('　'))),
+        h('p', { class: 'verdict' }, v.text), h('p', { class: 'counts num' }, v.counts), r.times > 1 && h('p', { class: 'counts' }, `这一份录了 ${r.times} 次。上面这句和下面的图是第 1 次，段的表合了 ${r.times} 次。`), r.raw.同时还有几个在量 > 0 && h('p', { class: 'warn' }, `录的时候旁边还有 ${r.raw.同时还有几个在量} 个也在量，数可能偏大。`), r.raw.提醒?.length ? r.raw.提醒.map(x => h('p', { class: 'warn' }, x)) : [r.raw.丢数据 && h('p', { class: 'warn' }, '录的时候丢过数据，这一份不能用。'), r.raw.页面报错?.length > 0 && h('p', { class: 'warn' }, `页面报过 ${r.raw.页面报错.length} 次错：${r.raw.页面报错[0]}`)]),
+      h('div', { class: 'card', style: 'margin-top:12px' }, h('div', { class: 'legend' }, GROUPS.map(([n], j) => h('span', null, h('i', { class: 'key', style: `background:var(--c${j})` }), n))), h('div', { class: 'legend' }, h('span', null, h('i', { class: 'key late' }), '隔太久才换上完整的新画面（毫秒）'), h('span', null, h('i', { class: 'key drop' }), '丢了，没上屏'), h('span', null, h('i', { class: 'key part' }), '缺主线程：只有滚动和合成动画上了屏'), h('span', null, h('i', { class: 'key dash' }), '屏幕一格')), chart, info), r.sys?.why && h('p', { class: 'soft', style: 'margin-top:8px' }, r.sys.why), !r.sys && h('p', { class: 'soft', style: 'margin-top:8px' }, '处理器和显卡的占用、频率：没录。'))
+  })
+  main.replaceChildren(bar, ...parts, segTable(good), ...good.map((r, i) => frameTable(r, both ? 'AB'[i] + '　' : '')), traceBox(good))
+  for (const f of settle) f()
+  ready = true
+  main.scrollTop = shownKey === state.a + '|' + state.b ? top0 : 0; shownKey = state.a + '|' + state.b; document.title = r0.raw.名 + '，性能记录'
+}
+function go() { writeHash(); renderList(); listBox.querySelector('li.on')?.scrollIntoView({ block: 'nearest' }); return render() }
+
+let sig = ''
+async function poll() {
+  try {
+    const list = await (await fetch('runs')).json(), now = JSON.stringify(list); if (now === sig) return
+    const old = JSON.stringify(state.list.find(x => x.id === state.a)); sig = now; state.list = list
+    if (!list.some(x => x.id === state.a)) state.a = list[0]?.id ?? null; if (!list.some(x => x.id === state.b)) state.b = null
+    const fresh = !old; renderList(); if (fresh) listBox.querySelector('li.on')?.scrollIntoView({ block: 'nearest' }); if (old !== JSON.stringify(list.find(x => x.id === state.a)) || !main.querySelector('section')) await render()
+  } catch { if (!state.list.length) main.replaceChildren(h('p', { class: 'empty' }, '查看页的服务停了。重新运行 node benchmarks/src/view.mjs。')) }
+}
+let timer; new ResizeObserver(() => { clearTimeout(timer); timer = setTimeout(() => state.a && render(), 120) }).observe(main)
+addEventListener('hashchange', () => { readHash(); go() })
+readHash(); poll(); setInterval(poll, 4000)
+</script>
+</body>
+</html>

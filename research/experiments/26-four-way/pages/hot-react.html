@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>冷热 · React</title>
+<link rel="icon" href="data:,">
+<script src="/hud.js"></script>
+<link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="bar.css">
+</head>
+<body>
+<div id="root"></div>
+<form id="bar"><b>冷热 · React</b><input name="n" type="number" min="0" value="5000" aria-label="个数，改了按回车"><span>张不动的</span></form>
+<script type="module">
+import './app.js'
+const n = new URLSearchParams(location.search).get('n') ?? 5000, $ = q => document.querySelector(q); $('#bar input').value = n
+window.start('hot', 'react', +n)
+</script>
+</body>
+</html>

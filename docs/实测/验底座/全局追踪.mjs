@@ -1,0 +1,9 @@
+// node 全局追踪.mjs <node_modules>
+import fs from 'node:fs'; import path from 'node:path'; import { pathToFileURL } from 'node:url'; import { cleanup, open, sleep } from '../浏览器.mjs';
+const here = import.meta.dirname, nm = path.resolve(process.argv[2]), pn = path.join(nm, '.pnpm'), { rolldown } = await import(pathToFileURL(path.join(pn, fs.readdirSync(pn).find(d => /^rolldown@\d/.test(d)), 'node_modules/rolldown/dist/index.mjs')));
+const m = await rolldown({ input: path.join(here, '全局追踪.jsx'), platform: 'browser', logLevel: 'silent', resolve: { modules: ['node_modules', nm] }, transform: { define: { 'process.env.NODE_ENV': '"production"' } } }), js = (await m.generate({ format: 'esm', codeSplitting: false })).output[0].code; await m.close();
+const b = await open({ '/app.js': js, '*': '<!doctype html><meta charset=utf-8><div id=root></div><script type=module src=/app.js></script>' });
+console.log('一千样东西，每 100 毫秒改 50 样的阶段，连改 50 回，一共改 2500 样');
+for (const [way, 名] of [['最外层', '账放在 React 最外层的状态里'], ['各订各的', '账在外面，每样用 Hook 订自己那条'], ['引擎', '账在引擎里，直接换节点上的标记']]) { const p = await b.page('/?way=' + way, 1, true); await p.cdp('Performance.enable'); await sleep(300); await p.run('run(5)'); const get = async () => Object.fromEntries((await p.cdp('Performance.getMetrics')).result.metrics.map(m => [m.name, m.value])), a = await get(), r = await p.run('run(50)'), z = await get(); console.log(`  ${名}：React 跑 ${r.跑} 次；每改一回主线程忙 ${((z.TaskDuration - a.TaskDuration) * 1000 / 50).toFixed(1)} 毫秒`); await p.close(); }
+const p = await b.page('/?way=藏着量', 1, true); await sleep(300); const before = await p.run('[...got]'); await p.run('open_();0'); await sleep(200); console.log(`藏着的时候量了 ${before.length} 次（${before.join('、') || '没跑'}），露出来以后量到 ${(await p.run('[...got]')).join('、')}，该是 300`);
+for (const c of cleanup) await c(); process.exit();

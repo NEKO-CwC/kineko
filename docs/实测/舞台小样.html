@@ -1,0 +1,220 @@
+<!doctype html><html lang="zh"><meta charset="utf-8"><meta name="color-scheme" content="light dark"><title>舞台小样</title>
+<!-- 给人点的小样：圆盘在四个场景之间自己换位置，卡片点开变成整页，顶栏不动；点击归谁由一份名单管，锁按场设。用浏览器直接打开；地址后面加 ?lock=2222 是每一场都锁上，加 ?at=3/1 是直接打开第二首歌，不演。上一版在 旧小样.html，留作反例。不是库的代码。 -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3/dist/tabler-icons.min.css" media="print" onload="this.media='all'">
+<style>
+:root{--surface-0:light-dark(#f5f4ef,#1a1a19);--surface-2:light-dark(#fff,#262624);--text-primary:light-dark(#1f1e1d,#efeeea);--text-secondary:light-dark(#6b6a65,#a3a29c);--border-strong:light-dark(#1f1e1d33,#ffffff2e);--border-stronger:light-dark(#1f1e1d66,#ffffff66);--bg-accent:light-dark(#e3edfb,#1d3350);--font-sans:system-ui}
+body{margin:24px auto;max-width:900px;padding:0 16px;font-family:system-ui;background:light-dark(#fff,#141413);color:var(--text-primary)}.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+button{font:inherit;color:inherit;background:none;border:.5px solid var(--border-strong);border-radius:8px;height:32px;padding:0 12px;cursor:pointer}
+</style>
+<h2 class="sr-only">能点的小样：一个圆盘在四个场景之间自己换位置，歌曲卡片点开变成整页，顶栏始终不动。下面的表标出现在是哪一场。</h2>
+<style>
+#sg{--k:1;--react:scale calc(.4s*var(--k)) var(--spring)}
+#sg .st{position:relative;height:400px;overflow:hidden;border:0.5px solid var(--border-strong);border-radius:12px;background:var(--surface-0);user-select:none;-webkit-user-select:none;font-family:var(--font-sans);color:var(--text-primary);letter-spacing:0}
+#sg .full{position:absolute;inset:0;pointer-events:none}#sg .tap{position:absolute;width:0;height:0}
+#sg .top{position:absolute;left:0;right:0;top:0;height:40px;z-index:999;display:flex;align-items:center;gap:8px;padding:0 16px;background:var(--surface-2);border-bottom:0.5px solid var(--border-strong);font-size:14px}
+#sg .menu{z-index:998}#sg .m{position:absolute;height:52px;pointer-events:none;outline-offset:2px;border-radius:10px}#sg .m div{height:100%;border-radius:10px;overflow:hidden}
+#sg .m div div{background:#7F77DD;color:#fff;font-size:17px;line-height:52px;padding-left:170px;box-sizing:border-box;pointer-events:auto}
+#sg .fly{position:absolute;left:0;top:0;width:0;height:0;z-index:1000}
+#sg .disc{position:absolute;left:-100px;top:-100px;width:200px;height:200px;border-radius:50%;outline-offset:4px}
+#sg .disc div{width:100%;height:100%;border-radius:50%}
+#sg :is(.hov,.prs,.card){transition:var(--react)}
+#sg [data-ok] :is(.disc,.m div,.hit,.ti-heart,.now .bd div){cursor:pointer}#sg [data-ok] .disc:hover .hov{scale:1.05}#sg .disc.dn .prs{scale:.94}
+#sg .face{box-sizing:border-box;border:12px solid #AFA9EC;background:#534AB7;display:flex;align-items:center;justify-content:center;gap:10px}
+#sg .face i{display:block;width:14px;height:64px;border-radius:7px;background:#EEEDFE;scale:1 .45}
+#sg :is(.ring,.rip){position:absolute;inset:0;border:3px solid #7F77DD;box-sizing:border-box;opacity:0}#sg .rip{border-width:12px;border-color:#AFA9EC}
+#sg [data-ok] .card:has(+.hit:hover){scale:1.02}#sg .card:has(+.hit.dn){scale:.98}
+/* 窗口是四层盒子套出来的，一层管一个圆角，全部只做平移。不用裁剪：裁剪的画面比平移晚一帧，窗口的边和里面的东西会错开 */
+#sg .win{position:absolute;inset:0;overflow:hidden;pointer-events:none}#sg .w1{border-top-left-radius:12px}#sg .w2{border-bottom-right-radius:12px}#sg .w3{border-top-right-radius:12px}#sg .w4{border-bottom-left-radius:12px;background:var(--surface-2)}
+/* 边框是四根细条，各带一个圆角。画成一整圈的话，每圈都要一张和窗口一样大的图，只为一根线 */
+#sg .eg{position:absolute;border:0 solid light-dark(#a5a5a4,#7d7d7b);box-sizing:border-box;pointer-events:none}#sg .lt>.eg{left:0;top:0;width:100%;height:12px;border-width:1px 0 0 1px;border-top-left-radius:12px}#sg .rt>.eg{right:0;top:0;width:12px;height:100%;border-width:1px 1px 0 0;border-top-right-radius:12px}#sg .rb>.eg{right:0;bottom:0;width:100%;height:12px;border-width:0 1px 1px 0;border-bottom-right-radius:12px}#sg .w4>.eg{left:0;bottom:0;width:12px;height:100%;border-width:0 0 1px 1px;border-bottom-left-radius:12px}
+#sg .card .p{position:absolute;transform-origin:0 0;white-space:nowrap}
+#sg .ic{left:20px;top:58px;width:72px;height:72px;border-radius:18px;display:flex;align-items:center;justify-content:center;font-size:36px}
+#sg .hd{left:108px;top:54px;font-size:13px;line-height:20px;color:var(--text-secondary)}
+#sg .nm{left:108px;top:71px;font-size:26px;line-height:39px;font-weight:500}
+#sg .de{left:108px;top:110px;font-size:15px;line-height:22.5px;color:var(--text-secondary)}
+#sg .ct{right:20px;top:62px;display:flex;gap:10px;font-size:20px;color:var(--text-secondary)}
+#sg .bd{left:20px;top:156px;width:58%}
+#sg .bd div{display:flex;justify-content:space-between;font-size:14px;line-height:34px;border-bottom:0.5px solid var(--border-strong)}
+/* 小的样子：写的是离窗口的角多远，不写在整页的哪 */
+#sg .card[data-s=small] .ic{left:14px;top:20px;width:48px;height:48px}
+#sg .card[data-s=small] .nm{left:76px;top:20px;font-size:15px;line-height:22.5px}
+#sg .card[data-s=small] .de{left:76px;top:46px;font-size:12px;line-height:18px}
+#sg .card[data-s=small] .ct{right:14px;top:34px}
+#sg .hit{position:absolute;border-radius:12px;pointer-events:auto;outline-offset:2px}
+#sg .now .w4,#sg .now .bd div,#sg .ct .ti-heart{pointer-events:auto}
+#sg .ct .ti-heart{padding:6px;margin:-6px;border-radius:8px}#sg .ct .on{color:#D4537E}
+#sg .bd .at{color:var(--text-primary);font-weight:500;background:var(--bg-accent)}
+#sg .say{margin-top:10px;font-size:13px;line-height:20px;min-height:20px;color:var(--text-secondary)}#sg .say b{color:var(--text-primary);font-weight:500;margin-right:8px}
+#sg .tb{position:relative;display:grid;grid-template-columns:76px repeat(4,minmax(0,1fr));font-size:13px;line-height:30px;margin-top:14px;text-align:center}
+#sg .tb span{position:relative;color:var(--text-secondary)}#sg .tb span.h{color:var(--text-primary);font-weight:500}#sg .tb span:nth-child(5n+2){text-align:left}
+#sg .tb button{height:26px;padding:0 10px;font-size:13px;line-height:24px;color:var(--text-primary);background:var(--surface-2)}
+#sg .hl{position:absolute;top:0;bottom:0;left:76px;width:calc((100% - 76px)/4);border-radius:8px;background:var(--bg-accent);transition:translate calc(.5s*var(--k)) var(--spring)}
+</style>
+<div id="sg" style="padding:4px 0;position:relative">
+<div class="st"><div class="top"><i class="ti ti-music" aria-hidden="true"></i>顶栏</div></div>
+<div style="display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin-top:12px;font-size:13px;color:var(--text-secondary)">
+<button class="bk0"><i class="ti ti-arrow-left" aria-hidden="true"></i> 返回</button><button class="re">从头来</button>
+<label style="display:flex;gap:6px;align-items:center"><input type="checkbox" class="tl" checked> 自己写时间轴：图标先到位</label>
+<label style="display:flex;gap:6px;align-items:center"><input type="checkbox" class="sl"> 放慢 5 倍</label>
+</div>
+<div class="say"><b>点一下试试</b><span>这里会说这一下归了谁，没算的话为什么。</span></div>
+<div class="tb"><div class="hl"></div></div>
+</div>
+<script>
+(()=>{const root=document.getElementById('sg'),$=s=>root.querySelector(s),st=$('.st'),calm=matchMedia('(prefers-reduced-motion:reduce)').matches,ask=new URLSearchParams(location.search);
+const now=()=>document.timeline.currentTime,mix=(a,b,p)=>a+(b-a)*p,cl=v=>Math.max(0,Math.min(1,v)),r=v=>Math.round(v*100)/100,seg=(p,a,b)=>{const q=cl((p-a)/(b-a));return q*q*(3-2*q)},set=(o,k,v)=>{if(o[k]!==v)o[k]=v};
+const mk=(c,h='',o=st)=>{const e=document.createElement('div');e.className=c;e.innerHTML=h;o.append(e);return e},press=(e,n)=>{e.tabIndex=0;e.setAttribute('role','button');if(n)e.setAttribute('aria-label',n);return e};
+let k=1,sc=0,base=0,cur=-1,own=true,playing=true,zz=2,turn=0,W=0,h=0;
+
+// ---------- 动 ----------
+// 一根弹簧管一个数。任意时刻的位置和速度都能直接算，半路改去向，就从当下的位置和速度接着走。
+// 一样东西怎么动只写一次：这个数是 0 时什么样、是 1 时什么样，中间要编排就多分几段。换场只换它的时间曲线；去向没变的，碰都不碰。
+const K=14,springs=[];
+class V{constructor(x=0,span=()=>1,fine=.004){Object.assign(this,{x0:x,to:x,v0:0,t0:0,k:1,K,n:0,span,fine,live:0,on:[]});springs.push(this)}
+get(t){const s=Math.max(0,t-this.t0)/1000/this.k,a=this.x0-this.to,b=this.v0+this.K*a;return[a+b*s,b,Math.exp(-this.K*s)]}
+at(t){const[a,,e]=this.get(t);return this.to+a*e}
+v(t){const[a,b,e]=this.get(t);return(b-this.K*a)*e/this.k}
+go(to,d=0,q=K){if(to===this.to)return;const t=now(),x=this.at(t),v=this.v(t);Object.assign(this,{x0:x,v0:v*k,to,k,K:q,t0:t+(Math.abs(v)>.01*this.span()?0:d*k),n:turn})}
+// 从 t 起多久落地。离终点不到三分之一个像素，肉眼已经停了，就该落地：再拖着，字一直按"在动"画，是糊的
+land(t){const a=Math.abs(this.x0-this.to),b=Math.abs(this.v0+this.K*(this.x0-this.to)),q=this.K,f=s=>(a+b*s)*Math.exp(-q*s);let lo=b?Math.max(0,1/q-a/b):0,hi=1.5;while(hi-lo>.006){const m=(lo+hi)/2;f(m)<=this.fine?hi=m:lo=m}return Math.max(40*this.k,this.t0-t+hi*1000*this.k)}
+// 变成 linear()：弯得急的地方点密，直的地方点疏，和真正的弹簧最多差万分之二
+curve(t,D){const u=1/this.span(),p=[];let s=t;const put=x=>p.push(`${+(x*u).toFixed(5)} ${+((s-t)/D*100).toFixed(3)}%`);put(this.at(t));if(this.t0>t){s=this.t0;put(this.at(s))}
+for(;;){const[a,b,e]=this.get(s),q=this.K,bend=q*e*u*Math.max(Math.abs(q*a-2*b),.4*(q*Math.abs(a)+Math.abs(b)));s+=Math.max(1.5,Math.min(50,1000*Math.sqrt(.0012/(bend+1e-6))))*this.k;if(s>=t+D)break;put(this.at(s))}
+p.push(`${+(this.to*u).toFixed(5)} 100%`);return`linear(${p})`}}
+const bind=(v,e,f,{at=[0,1]}={})=>{const make=()=>at.map(u=>({offset:u,...f(u)})),a=e.animate(make(),{duration:1,fill:'both'});a.cancel();v.on.push({a,e,f,make})};
+const even=n=>Array.from({length:n+1},(_,i)=>i/n);
+const run=(v,t)=>{const D=v.land(t),easing=v.curve(t,D);v.live=t+D;for(const q of v.on){q.a.effect.updateTiming({duration:D,easing});q.a.play();q.a.startTime=t}};
+// 停稳就把样子写死、动画撤掉：放完的动画只要还挂着，浏览器就一直给它留一张图层，占着显存
+const still=v=>{v.live=0;v.x0=v.to;v.v0=0;for(const q of v.on){Object.assign(q.e.style,q.f(v.to/v.span()));q.a.cancel()}};
+// 悬停和按下用同一根弹簧的样子，只是快一些
+{const v=new V(0);springs.pop();v.to=1;root.style.setProperty('--spring',v.curve(0,700))}
+
+// ---------- 台上有谁 ----------
+// G 是"这次换场走到几成了"。圆盘的位置和大小、顶栏、菜单条、卡片，各有各的弹簧
+const X=new V(0,()=>W,.35),Y=new V(0,()=>h,.35),S=new V(0,()=>1,.0018),H=new V(0,()=>1,.008),G=new V(1);
+const S1=[['夜车','一首慢慢开的歌','ti-car','#9FE1CB','#085041',92],['纸月亮','副歌很好记','ti-moon','#CECBF6','#3C3489',128],['退潮','适合收工以后听','ti-ripple','#B5D4F4','#0C447C',74],['南风','第一句就进副歌','ti-wind','#F5C4B3','#712B13',110]];
+// 停的位置都凑到整像素，台子自己也是：浏览器画普通排版时会凑，画平移时不会，不凑的话停稳那一下字会从糊变清
+const dot=v=>Math.round(v*devicePixelRatio)/devicePixelRatio;
+const place=()=>[[W/2,h/2,1],[W*.24,h/2+18,.72],[W-36,h-32,.62],[W-36,h-32,.62]].map(([x,y,s])=>[dot(x),dot(y),s]);
+// 时间轴：窗口就是这一场的进度本身，里面的东西只能改自己在窗口里的先后
+const when=o=>o?{ic:[0,.6],nm:[.05,.7],de:[.05,.7],ct:[0,.7],edge:[0,.3],hd:[.5,.85],bd:[.72,1]}:{edge:[0,1],hd:[.4,.9],bd:[.72,1]};
+const menuEl=mk('full menu'),menu=['开始','回到开场'].map(t=>{const e=press(mk('m',`<div><div>${t}</div></div>`,menuEl));return{e,a:e.firstChild,b:e.firstChild.firstChild,m:new V(0,()=>1,7e-4)}});
+const cards=S1.map((d,i)=>{const e=mk('full card'),b=mk('full b','',e),win=[1,2,3,4].reduce((a,n)=>[...a,mk('win w'+n,'',a.at(-1)??b)],[]),w4=win[3],edge='<div class="eg"></div>',lt=mk('full lt','',w4),rt=mk('full rt',edge,w4),rb=mk('full rb',edge,w4);w4.insertAdjacentHTML('afterbegin',edge);e.style.zIndex=1;
+lt.innerHTML=edge+`<div class="p ic" style="background:${d[3]};color:${d[4]}"><i class="ti ${d[2]}" aria-hidden="true"></i></div><div class="p hd">${d[5]} BPM</div><div class="p nm">${d[0]}</div><div class="p de">${d[1]}</div><div class="p bd">${[['前奏','0:00'],['主歌','0:21'],['副歌','1:04'],['尾声','2:48']].map(x=>`<div><span>${x[0]}</span><span>${x[1]}</span></div>`).join('')}</div>`;
+rt.innerHTML+='<div class="p ct"><i class="ti ti-heart"></i><i class="ti ti-share"></i></div>';const q=s=>e.querySelector(s);
+return{i,e,b,win,lt,rt,rb,q,hit:press(mk('hit'),'打开 '+d[0]),c:new V,p:new V(0,()=>1,7e-4),z:new V(0,()=>1,.015),own,part:{ic:q('.ic'),nm:q('.nm'),de:q('.de'),ct:q('.ct')}}});
+const fly=mk('fly'),disc=press(mk('disc','<div class="hov"><div class="prs"><div class="rip"></div><div class="beat"><div class="ring"></div><div class="face"><i></i><i></i><i></i></div></div></div></div>',fly),'圆盘');
+
+function layout(){root.style.left='';const o=st.getBoundingClientRect().left;root.style.left=dot(o)-o+'px';W=st.clientWidth;h=st.clientHeight;menu.forEach((w,i)=>{w.y=dot(h/2-40+i*64);w.x=dot(W*.24);w.w=dot(W*.58);Object.assign(w.e.style,{left:w.x+'px',top:w.y+'px',width:w.w+'px'})});
+cards.forEach(w=>{const cw=Math.floor((W-48)/2),ch=88,x=16+(w.i%2)*(cw+16),y=56+(w.i>>1)*(ch+14);w.r=[y,W-x-cw,h-y-ch,x];Object.assign(w.hit.style,{left:x+'px',top:y+'px',width:cw+'px',height:ch+'px'});w.e.style.transformOrigin=w.b.style.transformOrigin=`${x+cw/2}px ${y+ch/2}px`;
+const get=()=>Object.fromEntries(Object.entries(w.part).map(([n,e])=>[n,[e.offsetLeft,e.offsetTop,e.offsetHeight]]));w.e.dataset.s='small';const a=get();w.e.dataset.s='full';const b=get();w.pose=Object.fromEntries(Object.keys(a).map(n=>[n,[a[n][0]-b[n][0],a[n][1]-b[n][1],a[n][2]/b[n][2]]]))})}
+layout();
+const px=(x,y)=>`${r(x)}px ${r(y)}px`,home=()=>place()[1];
+bind(X,fly,u=>({translate:px(u*W,0)}));bind(Y,fly,u=>({transform:`translateY(${r(u*h)}px)`}));bind(S,disc,u=>({scale:u}));
+{const top_=$('.top');bind(H,top_,u=>({translate:px(0,-42*(1-u))}))}
+// 菜单条跟着圆盘走，走的时候先收进圆盘。外面的盒子往左退，里面的字往右补，看上去就是从右边收短
+bind(X,menuEl,u=>({translate:px(u*W-home()[0],0)}));bind(Y,menuEl,u=>({transform:`translateY(${r(u*h-home()[1])}px)`}));
+menu.forEach(w=>{bind(w.m,w.a,u=>({translate:px(-w.w*(1-u),0)}));bind(w.m,w.b,u=>({translate:px(w.w*(1-u),0)}))});
+cards.forEach(w=>{const on=n=>u=>{const a=when(w.own)[n];return a?seg(u,...a):u},go=(el,f)=>bind(w.p,el,u=>{const[t,r,b,l]=w.r.map(v=>v*(1-u));return{translate:px(...f(t,r,b,l))}});
+bind(w.c,w.b,u=>({opacity:u,translate:px(36*(1-u),0)}));bind(w.z,w.b,u=>({scale:1-.05*u}));
+[(t,r,b,l)=>[l,t],(t,r,b,l)=>[-r-l,-b-t],(t,r,b)=>[0,t+b],(t,r,b,l)=>[l+r,-b-t]].forEach((f,i)=>go(w.win[i],f));
+// 里面的东西挂在窗口的角上：角走多少它就走多少，用的是同一条曲线，所以跑不出去。自己的那一点挪动另外算
+go(w.lt,(t,r,b)=>[0,t+b]);go(w.rt,(t,r,b,l)=>[-r-l,t+b]);go(w.rb,(t,r,b,l)=>[-r-l,0]);
+for(const el of w.e.querySelectorAll('.eg'))bind(w.p,el,u=>({opacity:r(1-on('edge')(u))}),{at:[0,.1,.2,.3,1]});
+for(const n in w.part)bind(w.p,w.part[n],u=>{const q=on(n)(u),[x,y,z]=w.pose[n];return{translate:px(x*(1-q),y*(1-q)),scale:Math.round(mix(z,1,q)*1e4)/1e4}},{at:even(20)});
+bind(w.p,w.q('.hd'),u=>{const q=on('hd')(u);return{opacity:r(q),translate:px(-14*(1-q),0)}},{at:even(20)});bind(w.p,w.q('.bd'),u=>{const q=on('bd')(u);return{opacity:r(q),translate:px(0,16*(1-q))}},{at:even(20)})});
+
+// ---------- 节拍 ----------
+// 照 osu 的圆盘：60 毫秒收一下，再慢慢放回去，同时往外荡一圈。停下的时候走完这一拍再停，不冻在半路
+const out='cubic-bezier(.22,1,.36,1)',kick='cubic-bezier(.33,1,.68,1)';
+const beats=calm?[]:[['.beat',[{scale:1,easing:kick},{scale:.97,offset:.1,easing:out},{scale:1}]],['.rip',[{scale:1,opacity:0},{scale:1,opacity:.4,offset:.1,easing:out},{scale:1.12,opacity:0}]],...[.85,1,.7].map((v,i)=>[`.face i:nth-child(${i+1})`,[{scale:'1 .45',easing:kick},{scale:`1 ${v}`,offset:[.1,.16,.22][i],easing:out},{scale:'1 .45'}]])].map(([s,f])=>{const a=disc.querySelector(s).animate(f,{duration:600,iterations:Infinity});a.startTime=0;return a});
+const tempo=()=>beats.forEach(a=>a.updatePlaybackRate((cur<0?100:S1[cur][5])/100/k));
+const play=v=>{if(v===playing)return;playing=v;for(const a of beats){a.effect.updateTiming({iterations:v?Infinity:(a.effect.getComputedTiming().currentIteration??0)+1});if(v){a.play();a.startTime=now()}}};
+
+// ---------- 点击归谁 ----------
+// 每样能点的东西登记一行：叫什么、和谁同级、现在在不在台上、那一刻露出几成、点了干什么、点了去哪一场。平时不跑，按下的那一刻才查。
+// 查的时候用事件自己的时间：主线程卡住时，人点的是卡住之前的画面。
+const CLEAR=.8,LAG=350,AGAIN=500,NEAR=24,book=new Map(),pct=v=>Math.round(cl(v)*100)+'%',here=()=>sc+'/'+cur;
+const can=(el,name,group,on,shown,act,more)=>book.set(el,{el,name,group,on,shown,act,...more}),inside=(q,x,y)=>x>=q.left&&x<=q.right&&y>=q.top&&y<=q.bottom;
+// 锁写在"场"上，管这一场里所有能点的东西。只在按下那一刻读，所以随时能改，改了谁也不用重画。
+// 0 不锁：还没露出来也算，连点两下就往前走两步。给位置固定、闭着眼都知道是什么的地方
+// 1 防手抖：挪过去点的，露出来就算；手没挪的第二下不算
+// 2 看清才算：露到八成才算
+const LOCKS=['不锁','防手抖','看清才算'],NEED=[-1,.001,CLEAR],lock=[...(ask.get('lock')??'0021')].map(Number);
+const say=(ok,t)=>{$('.say b').textContent=ok?'这一下归':'没算';$('.say span').textContent=t};
+let last=null,held=null,alarm=0,since=-1e9;
+// 圆盘这种一直在台上的，每一场意思不同。锁着的场，刚换过来 0.35 秒内还是上一场的意思，人是看着上一场的画面点的。
+// 要是这一场就是点它换过来的，挪过去再点，就是新的意思
+const word=(t,again)=>!lock[sc]||!again&&(t-since>=LAG||last?.it.stay)?sc:base;
+const covers=(w,x,y,t)=>{const o=st.getBoundingClientRect(),z=1-cl(w.p.at(t)),[a,b,c,d]=w.r.map(v=>v*z);return x>=o.left+d&&x<=o.right-b&&y>=o.top+a&&y<=o.bottom-c};
+const over=(it,x,y,end)=>{const q=end&&it.rest?it.rest():it.el.getBoundingClientRect();return it.round?Math.hypot(x-(q.left+q.right)/2,y-(q.top+q.bottom)/2)<=(q.right-q.left)/2:inside(q,x,y)};
+// 这一点上有谁，从上往下看。自己按位置算，不问浏览器：浏览器只认此刻谁在最上面，不知道人是看着哪一刻的画面点的。
+// 没露清楚的挡住，不漏到后面；锁着的场，刚盖上来不到 0.35 秒的窗，人还来不及反应，先看它底下
+function look(t,x,y,end){const L=cards[cur],lk=lock[sc],up=L&&covers(L,x,y,t),was=lk&&up&&covers(L,x,y,t-LAG),stage=inside(st.getBoundingClientRect(),x,y);
+const mine=it=>!!L&&it.card===L,list=it=>it.group==='歌'||!!it.card&&!mine(it),layer=it=>it.stay?4:mine(it)?3:it.card?2:1;let spare=null,why=!up?'这里没有能点的':G.at(t)<CLEAR?`这一页才展开 ${pct(L.p.at(t))}`:'这一页的空白处';
+for(const it of[...book.values()].filter(it=>it.on()&&!it.out===stage&&(mine(it)?up:!it.row&&!(list(it)&&(was||!lk&&up)))&&over(it,x,y,end)).sort((a,b)=>layer(b)-layer(a))){const s=it.shown(t),fresh=lk&&mine(it)&&!was;
+if(s>=NEED[lk]){if(!fresh)return{it};spare??={it}}else{why=s>.001?`「${it.name}」才露出 ${pct(s)}`:`「${it.name}」还没出来`;if(!fresh)break}}
+// 正在收的窗让开，底下的先算；底下没有别的，点它还露着的地方就是又要它
+const back=!spare&&sc===2&&cards.filter(w=>w.p.at(t)>.02&&covers(w,x,y,t)).sort((a,b)=>b.e.style.zIndex-a.e.style.zIndex)[0];
+return spare??(back?{it:book.get(back.hit)}:{why})}
+// 刚退场的同级，0.35 秒内按它刚才的位置算
+const left=(t,x,y)=>{if(last&&t-last.t<LAG)for(const[it,q]of last.sibs)if(!it.on()&&inside(q,x,y))return{it,q}};
+function pick(t,x,y){const again=!!last&&t-last.t<AGAIN&&Math.hypot(x-last.x,y-last.y)<NEAR,lk=lock[sc];
+let got=again&&last.it.stay?{it:last.it}:null;   // 手没挪，还算点在圆盘上，哪怕它已经飞走了
+// 东西还在路上时，先按它停稳以后的位置算，那儿没有，再看它现在飞到哪了
+const seek=()=>{const a=look(t,x,y,true);if(a.it)return a;const b=look(t,x,y);return b.it?b:a};
+if(!got&&lk)got=left(t,x,y);if(!got){got=seek();if(!got.it&&!lk)got=left(t,x,y)??got}
+return judge(got,t,again)}
+const judge=(got,t,again)=>{const{it}=got;if(!it||!again)return got;
+if(it.to?.(t,again)===last.from)return{why:'连点的第二下不走回头路，不然等于没点'};
+return lock[sc]&&it!==last.it?{why:`同一个地方连点两下，底下已经换成「${it.name}」`}:{...got,again}};
+function fire({it,again},t,x,y){const from=here(),prev=last,mid=G.at(t)<.98,s=it.shown(t),early=!lock[sc]&&s<CLEAR;
+const sibs=prev&&t-prev.t<LAG&&prev.sibs.some(s=>s[0]===it)?prev.sibs:it.group?[...book.values()].filter(o=>o.group===it.group).map(o=>[o,o.el.getBoundingClientRect()]):[];
+const note=it.act(t,again);if(from===here())return say(1,`「${it.name}」${note??'，已经在去的路上'}`);
+last={t,x,y,it,sibs,from};say(1,`「${it.name}」${early?`，才露出 ${pct(s)}。这一场不锁，照样算`:''}${mid&&prev&&prev.it!==it&&(prev.it.group&&prev.it.group===it.group||it.name==='返回')?`。「${prev.it.name}」没播完，从半路退回`:''}`)}
+// 键盘：焦点没挪，就是手没挪
+const byKey=(it,e)=>{const t=e.timeStamp,s=it.shown(t);if(!it.on())return;const got=s<NEED[lock[sc]]?{why:`「${it.name}」才露出 ${pct(s)}`}:judge({it},t,!!last&&t-last.t<AGAIN&&last.it===it&&it!==book.get($('.bk0')));got.it?fire(got,t,-1e5,-1e5):say(0,got.why)};
+root.addEventListener('pointerdown',e=>{if(e.button||!e.isPrimary)return;held=null;const g=pick(e.timeStamp,e.clientX,e.clientY);if(g.it){held={...g,q:g.q??g.it.el.getBoundingClientRect(),x:e.clientX,y:e.clientY};g.it.el.classList.add('dn')}else if(st.contains(e.target))say(0,g.why)});
+for(const n of['pointerup','pointercancel'])addEventListener(n,()=>held?.it.el.classList.remove('dn'));
+root.addEventListener('click',e=>{const h=held;held=null;if(h){if(inside(h.q,e.clientX,e.clientY)||Math.hypot(e.clientX-h.x,e.clientY-h.y)<NEAR)fire(h,e.timeStamp,e.clientX,e.clientY)}else if(!e.detail){const it=book.get(e.target.closest('[role=button],button'));if(it)byKey(it,e)}});
+root.addEventListener('keydown',e=>{const it=book.get(e.target);if(it&&(e.key==='Enter'||e.key===' ')){e.preventDefault();if(e.repeat)say(0,'按住不放，只算第一下');else byKey(it,e)}});
+// 返回键归整个台子，不管焦点在哪
+addEventListener('keydown',e=>{if(e.key==='Escape'&&sc&&!e.repeat)byKey(book.get($('.bk0')),e)});
+// 手形和悬停：整个台子只打一个标记。不锁、防手抖的场，一换过来就打上；"看清才算"的场，露到八成是哪一刻算得出来，定一个闹钟
+const wake=()=>{clearTimeout(alarm);const t=now(),cast=lock[sc]<2?[]:[...book.values()].filter(it=>it.on()&&!it.stay&&!it.out&&(sc<3||it.row)),clear=s=>cast.every(it=>it.shown(s)>=CLEAR),ok=clear(t);let a=t,z=t+1100*k;
+if(st.hasAttribute('data-ok')!==ok)st.toggleAttribute('data-ok',ok);if(!ok){while(z-a>8){const m=(a+z)/2;clear(m)?z=m:a=m}alarm=setTimeout(wake,z-t)}};
+
+// ---------- 换场 ----------
+// 东西自己飞走了，鼠标没动，浏览器不会重新认它指着谁，圆盘就一直是被指着的样子。它只在排版变了时才重认，所以快停稳时轻轻碰一下
+const tapEl=mk('tap');let calmDown=0,over_=0;const settle=()=>{clearTimeout(calmDown);clearTimeout(over_);calmDown=setTimeout(()=>{tapEl.style.width=tapEl.style.width?'':'1px'},420*k);
+over_=setTimeout(()=>{for(const v of springs)if(v.live)still(v)},Math.max(0,...springs.map(v=>v.live))-now()+20)};
+function go(n,i=-1){if(n===sc&&i===cur)return;turn++;const f=sc,t=now();base=word(t);since=t;Object.assign(G,{x0:0,v0:0,to:1,t0:t,k});sc=n;cur=n===3?i:-1;
+const[x,y,s]=place()[n],d=f===1&&n===0?90:0;X.go(x,d);Y.go(y,d);S.go(s,d);H.go(n?1:0,f===0?200:0);
+// 走的都比来的快：菜单条先收进圆盘，卡片先淡掉，给来的腾地方
+menu.forEach((w,j)=>n===1?w.m.go(1,(f===0?150:70)+j*50):w.m.go(0,0,30));set(menuEl,'inert',n!==1);
+cards.forEach((w,j)=>{const on=j===cur;if(on){w.e.style.zIndex=++zz;if(w.own!==own){w.own=own;for(const q of w.p.on){q.a.effect.setKeyframes(q.make());if(!w.p.live)Object.assign(q.e.style,q.f(w.p.to))}}}else if(w.e.style.zIndex!=='1'&&!w.p.to&&w.p.at(t)<.004)w.e.style.zIndex=1;
+n>1?w.c.go(1,f<2?110+j*40:0):w.c.go(0,0,24);w.p.go(on?1:0);w.z.go(n===3&&!on?1:0);if(w.e.classList.contains('now')!==on)w.e.classList.toggle('now',on);set(w.hit,'inert',n!==2);set(w.win[0],'inert',!(n===2||on));set(w.bd,'inert',!on)});
+for(const v of springs)if(v.n===turn)run(v,t);if(n===3)play(true);tempo();wake();settle();root.dataset.at=here();
+if(f===0&&n===1)disc.querySelector('.ring').animate([{scale:1,opacity:.7},{scale:1.4,opacity:0}],{duration:450*k,delay:200*k,easing:'ease-out'});$('.hl').style.translate=`${n*100}% 0`}
+
+// ---------- 登记 ----------
+// rest 是停稳以后在哪：东西还在路上，熟手已经点到它要去的地方了
+const spot=(x,y,w,h)=>{const o=st.getBoundingClientRect(),l=o.left+st.clientLeft+x,t=o.top+st.clientTop+y;return{left:l,top:t,right:l+w,bottom:t+h}};
+menu.forEach((w,i)=>can(w.e,['开始','回到开场'][i],'菜单',()=>sc===1,t=>w.m.at(t),[()=>go(2),()=>go(0)][i],{to:()=>['2/-1','0/-1'][i],rest:()=>spot(w.x,w.y,w.w,52)}));
+cards.forEach(w=>{const n=S1[w.i][0],c=t=>w.c.at(t);can(w.hit,n,'歌',()=>sc>1,c,()=>go(3,w.i),{to:()=>'3/'+w.i});w.bd=w.q('.bd');
+const h=press(w.q('.ti-heart'),'喜欢 '+n);can(h,n+'的喜欢','',()=>sc>1,c,()=>{const on=h.classList.toggle('on');h.setAttribute('aria-pressed',on);return on?'，加上了，别的都不受影响':'，去掉了，别的都不受影响'},{card:w});
+const rows=[...w.bd.children];rows.forEach(d=>can(press(d),'段落 '+d.firstChild.textContent,'',()=>cur===w.i,t=>seg(w.p.at(t),...when(w.own).bd),()=>{rows.forEach(o=>o.classList.toggle('at',o===d));return''},{row:true,card:w}))});
+const role=[()=>go(1),()=>go(2),()=>go(1),()=>{play(!playing);return playing?'，接着放':'，走完这一拍停下'}],yes=()=>true,full=()=>1;
+can(disc,'圆盘','',yes,t=>S.at(t)/.62,(t,again)=>role[word(t,again)](),{stay:true,round:true,to:(t,again)=>['1/-1','2/-1','1/-1'][word(t,again)],rest:()=>spot(X.to-100*S.to,Y.to-100*S.to,200*S.to,200*S.to)});
+can($('.bk0'),'返回','',yes,full,()=>sc?go(sc-1):'，已经在最前面',{out:true,to:()=>sc-1+'/-1'});can($('.re'),'从头来','',yes,full,()=>go(0),{out:true});
+
+$('.tb').insertAdjacentHTML('beforeend',[['','开场','菜单','选歌','歌曲'],['锁，点了换',...lock.map(v=>LOCKS[v])],['圆盘','正中','靠左','右下角','右下角'],['点圆盘','进菜单','进选歌','回菜单','放或停'],['顶栏','没有','固定','固定','固定'],['歌曲','没有','没有','卡片','整页']].map((w,i)=>w.map((c,j)=>`<span class="${i&&j?'':'h'}">${i===1&&j?`<button data-s="${j-1}">${c}</button>`:c}</span>`).join('')).join(''));
+for(const b of root.querySelectorAll('.tb button'))b.onclick=()=>{const s=b.dataset.s;lock[s]=(lock[s]+1)%3;b.textContent=LOCKS[lock[s]];wake()};
+$('.sl').onchange=e=>{k=e.target.checked?5:1;root.style.setProperty('--k',k);tempo()};$('.tl').onchange=e=>{own=e.target.checked};
+// 摆好，不带动画：第一次打开和窗口变大小时用
+const snap=()=>{layout();last=null;const[x,y,s]=place()[sc];X.to=x;Y.to=y;if(S.to)S.to=s;for(const v of springs){for(const q of v.on)q.a.effect.setKeyframes(q.make());still(v)}};
+menuEl.inert=true;cards.forEach(w=>w.hit.inert=w.win[0].inert=w.bd.inert=true);root.dataset.at='0/-1';
+snap();const at=ask.get('at');
+if(at){const[n,i=-1]=at.split('/');S.to=1;go(+n,+i);springs.forEach(still);since=-1e9;last=null}else{turn++;S.go(1,120);run(S,now());settle()}
+wake();new ResizeObserver(()=>{if(st.clientWidth!==W)snap()}).observe(st)})();
+</script>

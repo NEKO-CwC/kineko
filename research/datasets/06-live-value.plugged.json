@@ -1,0 +1,14 @@
+[
+{"elements":30,"method":"idle","what":"什么都不动","main_ms_per_frame":0.01,"main_min_ms_per_frame":0.01,"main_max_ms_per_frame":0.02,"script_ms_per_frame":0,"frames_presented":0,"frames_dropped":0,"reps":3},
+{"elements":30,"method":"composited","what":"提前算得出来的，交给合成线程","main_ms_per_frame":0.04,"main_min_ms_per_frame":0.03,"main_max_ms_per_frame":0.04,"script_ms_per_frame":0,"frames_presented":42,"frames_dropped":0,"reps":3},
+{"elements":30,"method":"write_each","what":"每帧逐个写 transform","main_ms_per_frame":1.16,"main_min_ms_per_frame":0.94,"main_max_ms_per_frame":1.2,"script_ms_per_frame":0.18,"frames_presented":42,"frames_dropped":0,"reps":3},
+{"elements":30,"method":"css_variable","what":"每帧改一个继承的变量，元素用 calc 接","main_ms_per_frame":1.18,"main_min_ms_per_frame":0.85,"main_max_ms_per_frame":1.24,"script_ms_per_frame":0.14,"frames_presented":42,"frames_dropped":0,"reps":3},
+{"elements":30,"method":"seek_animations","what":"每帧拨每条暂停动画的 currentTime","main_ms_per_frame":1.13,"main_min_ms_per_frame":0.86,"main_max_ms_per_frame":1.29,"script_ms_per_frame":0.21,"frames_presented":43,"frames_dropped":0,"reps":3},
+{"elements":30,"method":"scroll_timeline","what":"每帧改一次 scrollTop，元素绑滚动时间轴","main_ms_per_frame":1.3,"main_min_ms_per_frame":1.15,"main_max_ms_per_frame":1.34,"script_ms_per_frame":0.15,"frames_presented":42,"frames_dropped":0,"reps":3},
+{"elements":300,"method":"idle","what":"什么都不动","main_ms_per_frame":0.01,"main_min_ms_per_frame":0.01,"main_max_ms_per_frame":0.02,"script_ms_per_frame":0,"frames_presented":0,"frames_dropped":0,"reps":3},
+{"elements":300,"method":"composited","what":"提前算得出来的，交给合成线程","main_ms_per_frame":0.02,"main_min_ms_per_frame":0.01,"main_max_ms_per_frame":0.03,"script_ms_per_frame":0,"frames_presented":42,"frames_dropped":0,"reps":3},
+{"elements":300,"method":"write_each","what":"每帧逐个写 transform","main_ms_per_frame":1.65,"main_min_ms_per_frame":1.64,"main_max_ms_per_frame":2.67,"script_ms_per_frame":0.17,"frames_presented":42,"frames_dropped":0,"reps":3},
+{"elements":300,"method":"css_variable","what":"每帧改一个继承的变量，元素用 calc 接","main_ms_per_frame":1.49,"main_min_ms_per_frame":1.46,"main_max_ms_per_frame":2.17,"script_ms_per_frame":0.05,"frames_presented":42,"frames_dropped":0,"reps":3},
+{"elements":300,"method":"seek_animations","what":"每帧拨每条暂停动画的 currentTime","main_ms_per_frame":2.07,"main_min_ms_per_frame":1.82,"main_max_ms_per_frame":3.15,"script_ms_per_frame":0.52,"frames_presented":43,"frames_dropped":0,"reps":3},
+{"elements":300,"method":"scroll_timeline","what":"每帧改一次 scrollTop，元素绑滚动时间轴","main_ms_per_frame":2.6,"main_min_ms_per_frame":2.24,"main_max_ms_per_frame":2.85,"script_ms_per_frame":0.07,"frames_presented":42,"frames_dropped":0,"reps":3}
+]

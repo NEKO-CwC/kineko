@@ -1,0 +1,73 @@
+// 圆盘加四个按钮，接真的路由。四页各晚在一处：搭卡片、读本地、等网络、排文字。只要内容，不要样子
+import { createContext, memo, StrictMode, Suspense, use, useContext, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { createRoot } from 'react-dom/client'
+import { Panel, Spot, Stage, Thing, useStage } from '../../stage/react.jsx'
+
+const q = new URLSearchParams(location.search), lab = window.lab = { mounts: {}, live: {}, bubbled: 0, seen: {}, renders: {} }, count = (o, k, n = 1) => { o[k] = (o[k] ?? 0) + n }
+const wait = ms => new Promise(r => setTimeout(r, ms)), Lang = createContext('?'), PageName = createContext('没有页')
+
+// ---- 会飞的 ----
+// 圆盘：里面有输入框、一直在转的 CSS 动画、一个自己走的计时。换几次页它们都不该断
+function Disc() {
+  const lang = useContext(Lang), page = useContext(PageName), [n, tick] = useState(0); lab.seen.disc = { lang, page }; count(lab.renders, 'disc')
+  useEffect(() => { count(lab.mounts, 'disc'); count(lab.live, 'disc'); const t = setInterval(() => tick(n => n + 1), 100); return () => { clearInterval(t); count(lab.live, 'disc', -1) } }, [])
+  return <div className="disc" id="disc"><i className="spin" /><input id="name" placeholder="名字" /><small>{n}</small></div>
+}
+// 卡片：写在自己那页里。读那一页的 context，收那一页给的 props，点击冒泡到那一页
+function Card({ song, loud, tall }) {
+  const page = useContext(PageName), [liked, like] = useState(false); lab.seen[song.id] = { page, loud }
+  useEffect(() => { count(lab.live, 'card'); return () => count(lab.live, 'card', -1) }, [])
+  return <a className={'card -translate-x-0.5 transition-all' + (loud ? ' loud' : '')} href={'/songs/' + song.id} data-song={song.id}><i className="cover" />{tall && <i style={{ height: 120 }} />}<b>{song.title}</b><span>{song.by}</span><button onClick={e => { e.preventDefault(); like(!liked) }}>{liked ? '♥' : '♡'}</button></a>
+}
+
+// ---- 页 ----
+const N = +(q.get('n') ?? 500), songs = Array.from({ length: N }, (_, i) => ({ id: i + 1, title: `第 ${i + 1} 首`, by: '某某 ' + (i * 7 % 97) })), PAGES = [['/songs', '选歌'], ['/settings', '设置'], ['/online', '联机'], ['/about', '关于']]
+const Bar = ({ title }) => <header className="bar"><a href="/" id="home">返回</a><Spot of="disc" className="small" /><h1>{title}</h1><a href="/about" id="about">关于</a></header>
+function Home() {
+  const [open, set] = useState(q.has('open')); lab.menu = set
+  return <main className="home"><title>主页</title><div className="middle"><Spot of="disc" className="big" onClick={e => { if (!e.target.closest('input')) set(o => !o) }} /><Panel open={open} className="menu">{PAGES.map(([to, name]) => <a key={to} href={to} id={'to' + to.slice(1)}>{name}</a>)}</Panel></div></main>
+}
+function Songs() {
+  const [loud, set] = useState(false), [cut, drop] = useState(0), [tall, grow] = useState([]); lab.loud = set; lab.drop = drop; lab.tall = id => grow(l => l.includes(id) ? l.filter(x => x !== id) : [...l, id])
+  return <PageName value="选歌页"><main className="songs"><title>选歌</title><Bar title="选歌" /><ul onClick={() => { lab.bubbled++ }}>{songs.filter(s => s.id !== cut).map(s => <li key={s.id}><Thing id={'song-' + s.id}><Card song={s} loud={loud} tall={tall.includes(s.id)} /></Thing></li>)}</ul></main></PageName>
+}
+const Song = ({ id }) => <main className="song"><a href="/songs" id="back">返回</a><Spot of={'song-' + id} className="cover-big" onClick={() => { lab.hit = (lab.hit ?? 0) + 1 }}><div className="card"><i className="cover" /><b>第 {id} 首</b></div></Spot><Spot of="disc" className="corner" /><p>{'这首歌的说明。'.repeat(80)}</p></main>
+// 本地的内容：真的写进 IndexedDB 再读出来。来了以后上面多一条提示，把圆盘的位子往下顶
+const local = () => new Promise((ok, no) => { const r = indexedDB.open('stage', 1); r.onupgradeneeded = () => { const s = r.result.createObjectStore('set'); for (let i = 0; i < 400; i++) s.put({ name: '选项 ' + i, on: i % 3 === 0 }, i) }; r.onerror = no; r.onsuccess = () => { const g = r.result.transaction('set').objectStore('set').getAll(); g.onsuccess = () => { r.result.close(); ok(g.result) } } })
+function Settings() {
+  const [list, set] = useState(null); useEffect(() => { let on = true; (async () => { const l = await local(); await wait(+(q.get('disk') ?? 60)); if (on) set(l) })(); return () => { on = false } }, [])
+  return <main className="settings">{list && <p className="tip">上次改过 {list.filter(x => x.on).length} 项</p>}<Bar title="设置" />{list ? list.map(o => <label key={o.name}><input type="checkbox" defaultChecked={o.on} />{o.name}</label>) : '在读…'}</main>
+}
+// 网上的内容：整页先挂起，来了才有
+let rooms = null; const fetchRooms = () => rooms ??= fetch('/api/rooms').then(r => r.json())
+function Online() { const l = use(fetchRooms()); return <main className="online"><Bar title="联机" />{l.map(r => <section key={r.id}><b>{r.name}</b> {r.n} 人</section>)}</main> }
+const TEXT = Array.from({ length: +(q.get('p') ?? 400) }, (_, i) => `第 ${i + 1} 段。` + '这里是一段很长的说明，讲这个东西是怎么来的、谁做的、用了什么、接下来想做什么，字很多，排起来要花时间。'.repeat(2))
+const About = () => <main className="about"><Bar title="关于" />{TEXT.map((t, i) => <p key={i} id={'p-' + i}>{t}</p>)}</main>
+
+// 位子在一块会重新挂起的内容里
+let later = Promise.resolve(1); lab.hold = ms => { later = new Promise(r => setTimeout(r, ms)) }; const Late = () => { use(later); return <Spot of="disc" className="small" /> }
+function Again() { const [n, set] = useState(0); lab.again = ms => { later = new Promise(r => setTimeout(r, ms)); set(n => n + 1) }; return <main className="again"><title>又挂起</title><h1>{n}</h1><Suspense fallback={q.has('deep') ? <p aria-busy="true">等着</p> : '等着'}><Late key="a" n={n} /></Suspense></main> }
+const Find = ({ url }) => <main className="find"><title>{'找 ' + url.searchParams.get('q')}</title><a href="/find?q=b" id="b">b</a><input id="q" /><form action="/find"><input name="q" id="ask" /></form><b id="what">{url.searchParams.get('q')}</b><Spot of="disc" /></main>
+// 宽写成百分比、带外边距的卡片；一进来就要拿到焦点的输入框，第 3 张是在 effect 里拿
+const Asked = () => { const r = useRef(null); useEffect(() => r.current.focus(), []); return <input id="asked" ref={r} /> }
+const Thirds = ({ id }) => id ? <main className="thirds"><a href="/thirds" id="back">返回</a>{id === '3' ? <Asked /> : <input id="focus" autoFocus />}<Spot of={'third-' + id} className="cover-big" /></main> : <main className="thirds"><div className="row">{[1, 2, 3].map(i => <Thing key={i} id={'third-' + i}><a className="third" href={'/thirds/' + i} data-third={i}>第 {i} 张</a></Thing>)}</div></main>
+// 没写大小的图，叫它来才来
+const PIC = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="320" height="240"><rect width="320" height="240" fill="#28c"/></svg>'), Pic = () => { const [on, set] = useState(false); lab.pic = set; return <img id="pic" src={on ? PIC : undefined} /> }
+// 两个位子要同一样东西，第一个带 ref；一块没写排法的面板；一个不归舞台管的网址。用 GET 提交的表单在“找”那一页里
+function Two() { const [both, set] = useState(true); lab.both = set; return <main className="two"><Spot of="disc" className="small" ref={n => { lab.ref = n }} />{both && <Spot of="disc" className="corner" />}<Panel open className="bare"><p>面板</p></Panel><a href="/file.txt" id="file">文件</a></main> }
+const Bad = () => { if (!lab.fixed) throw new Error('这一页写坏了'); return <p id="fixed">好了</p> }
+// 先画“在读”，里面没有位子；叫它来才来。/slow/7 来了以后还要第 7 首的卡片
+function Slow({ song }) { const [on, set] = useState(false); lab.come = () => set(true); return on ? <main className="song"><Spot of="disc" className="corner" />{song && <Spot of={'song-' + song} className="cover-big"><div className="card" id="standin">替身</div></Spot>}</main> : <main aria-busy={q.has('busy') || undefined}>在读…</main> }
+// 整页挂起，叫它来才来。里面第 9 首的位子没写大小，也没有替身
+const gate = Promise.withResolvers(), Hang = () => { use(gate.promise); return <main><Spot of="disc" className="small" /><input id="hang" /><Spot of="song-9" /></main> }; lab.arrive = gate.resolve
+const Six = () => <main><a href="http://">写坏的链接</a>{[1, 2, 3, 4, 5, 6].map(i => <a key={i} href={'/six/' + i}>{i}</a>)}<Spot of="disc" className="small" /></main>
+const view = url => { const p = url.pathname, m = p.match(/^\/songs\/(\d+)$/); return p === '/' ? <Home /> : p === '/songs' ? <Songs /> : m ? <Song id={m[1]} /> : p === '/settings' ? <Settings /> : p === '/online' ? <Online /> : p === '/about' ? <About /> : p === '/again' ? <Again /> : p === '/find' ? <Find url={url} /> : p === '/bad' ? <Bad /> : p === '/file.txt' ? null : p.startsWith('/slow') ? <Slow song={p.slice(6)} /> : p === '/six' ? <Six /> : p === '/hang' ? <Hang /> : p === '/two' ? <Two /> : p === '/pic' ? <main><Spot of="pic" className="small" /></main> : p === '/pic/far' ? <main className="song"><Spot of="pic" className="corner" /></main> : p === '/thirds' ? <Thirds /> : p.startsWith('/thirds/') ? <Thirds id={p.slice(8)} /> : <main>没有这一页 <a href="/" id="out">回去</a></main> }
+// 每一页都有的顶栏：东西写在舞台上，每一页最前面留一个粘住的位子。外面留一条、舞台不占满一屏的版面
+const bar = q.has('bar'), inner = q.has('frame') ? { style: { height: '100%' } } : {}, page = url => { const v = view(url); return bar && v ? <><Spot of="bar" style={{ position: 'sticky', top: 0, zIndex: 1 }} />{v}</> : v }
+const Early = () => { const s = useStage(); useLayoutEffect(() => { const a = s.E.begin(); a.rule({ on: s.cell('disc', 'scale'), op: 'mul', inputs: [s.E.value('大一点', { initial: 1.1 })], fn: x => x }); return () => a.end() }, [s]); return null } // 写在圆盘前面：挂规则的时候圆盘还没来报到
+const Peek = () => { const s = useStage(); useLayoutEffect(() => { lab.stage = s }, [s]); return null }
+function App() { const [lang, set] = useState('中文'); lab.lang = set; const all = <Lang value={lang}><Stage {...inner} view={page} keep={+(q.get('keep') ?? 5)} ahead={!q.has('late')} kind={q.has('route') ? p => p.startsWith('/songs/') ? '一首歌' : p : undefined}><Peek />{q.has('early') && <Early />}<Thing id="disc" role="anchor"><Disc /></Thing>{q.has('pic') && <Thing id="pic"><Pic /></Thing>}{bar && <Thing id="bar" role="secondary"><nav className="top"><a href="/settings" id="topsettings">设置</a></nav></Thing>}</Stage></Lang>; return q.has('frame') ? <div className="frame"><b id="side">旁边</b>{all}</div> : all }
+if (q.has('guard')) navigation.addEventListener('navigate', e => { if (lab.no) e.preventDefault() }) // 使用者自己拦离开的，登记得比舞台早
+if (q.has('plain')) document.body.classList.add('plain')
+if (q.has('ease')) document.head.insertAdjacentHTML('beforeend', '<style>*{transition:all .5s}</style>')
+createRoot(document.querySelector('#root')).render(q.has('strict') ? <StrictMode><App /></StrictMode> : <App />); lab.forget = () => { rooms = null }

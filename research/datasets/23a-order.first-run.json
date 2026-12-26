@@ -1,0 +1,881 @@
+[
+ {
+  "part": "meta",
+  "date": "2026-12-24T22:18:07.808Z",
+  "node": "v22.17.1",
+  "cpu": "Apple M2",
+  "kernel_sha256": "1445499135c971e3a5bb3c46dbb37b5f62bd7635487aea3cbfd115682c196617",
+  "layouts": 10000,
+  "events": 39976,
+  "events_interrupting_motion": 29844,
+  "events_not_judged_for_order": 10,
+  "waiting_teams_ordered": 72854,
+  "plan_vs_trajectory_max_ms": 0.9737,
+  "group_gave_way": 9106,
+  "group_scattered": 8524,
+  "took_s": 65.2
+ },
+ {
+  "part": "check",
+  "rule": "leader",
+  "rule_zh": "带头的最先",
+  "judged": 29755,
+  "violations": 1,
+  "layouts_with_violation": 1,
+  "examples": [
+   {
+    "seed": 1526,
+    "event": 2,
+    "leader": "a0",
+    "departed_ms": 0
+   }
+  ]
+ },
+ {
+  "part": "check",
+  "rule": "now",
+  "rule_zh": "该马上动的马上动",
+  "judged": 377329,
+  "violations": 1,
+  "layouts_with_violation": 1,
+  "examples": [
+   {
+    "seed": 2629,
+    "event": 3,
+    "id": "s11",
+    "departed_ms": 0.5316732196672547
+   }
+  ]
+ },
+ {
+  "part": "check",
+  "rule": "order",
+  "rule_zh": "近的不比远的晚",
+  "judged": 72854,
+  "violations": 4,
+  "layouts_with_violation": 4,
+  "examples": [
+   {
+    "seed": 1108,
+    "event": 3,
+    "nearer": "s14",
+    "nearer_ms": 79.85991505485231,
+    "farther": "s2",
+    "farther_ms": 0
+   },
+   {
+    "seed": 6931,
+    "event": 1,
+    "nearer": "s5",
+    "nearer_ms": 97.7074334461588,
+    "farther": "s8",
+    "farther_ms": 0
+   },
+   {
+    "seed": 7924,
+    "event": 3,
+    "nearer": "s11",
+    "nearer_ms": 57.894105164065195,
+    "farther": "s10",
+    "farther_ms": 0
+   }
+  ]
+ },
+ {
+  "part": "check",
+  "rule": "cap",
+  "rule_zh": "最晚不超过上限",
+  "judged": 456546,
+  "violations": 0,
+  "layouts_with_violation": 0,
+  "examples": []
+ },
+ {
+  "part": "check",
+  "rule": "group",
+  "rule_zh": "一组同时",
+  "judged": 483171,
+  "violations": 3,
+  "layouts_with_violation": 3,
+  "examples": [
+   {
+    "seed": 1526,
+    "event": 2,
+    "id": "p2",
+    "own_properties_apart_ms": 0.625583994462886
+   },
+   {
+    "seed": 2839,
+    "event": 3,
+    "id": "s13",
+    "own_properties_apart_ms": 0.982732654335905
+   },
+   {
+    "seed": 8725,
+    "event": 2,
+    "id": "p2",
+    "own_properties_apart_ms": 0.2516293266126013
+   }
+  ]
+ },
+ {
+  "part": "check",
+  "rule": "scene",
+  "rule_zh": "全场的反应步调一致",
+  "judged": 239856,
+  "violations": 0,
+  "layouts_with_violation": 0,
+  "examples": []
+ },
+ {
+  "part": "check",
+  "rule": "position",
+  "rule_zh": "打断处位置接得上",
+  "judged": 1979172,
+  "violations": 0,
+  "layouts_with_violation": 0,
+  "examples": []
+ },
+ {
+  "part": "check",
+  "rule": "velocity",
+  "rule_zh": "打断处速度接得上",
+  "judged": 1979172,
+  "violations": 20,
+  "layouts_with_violation": 17,
+  "examples": [
+   {
+    "seed": 484,
+    "event": 1,
+    "id": "s8",
+    "prop": "y",
+    "dv": 0.009743864695337834
+   },
+   {
+    "seed": 1574,
+    "event": 1,
+    "id": "s6",
+    "prop": "a",
+    "dv": 0.00001382127430349378
+   },
+   {
+    "seed": 1752,
+    "event": 1,
+    "id": "c26",
+    "prop": "x",
+    "dv": 0.0022952188257931994
+   }
+  ]
+ },
+ {
+  "part": "check",
+  "rule": "once",
+  "rule_zh": "只响应新的一次，走法和预言一致",
+  "judged": 2141469,
+  "violations": 0,
+  "layouts_with_violation": 0,
+  "examples": []
+ },
+ {
+  "part": "check",
+  "rule": "stale",
+  "rule_zh": "没有一样还朝作废的终点走",
+  "judged": 290512,
+  "violations": 1,
+  "layouts_with_violation": 1,
+  "examples": [
+   {
+    "seed": 2629,
+    "event": 3,
+    "id": "s11",
+    "departed_ms": 0.5316732196672547
+   }
+  ]
+ },
+ {
+  "part": "check",
+  "rule": "settled",
+  "rule_zh": "到点全部停在终点",
+  "judged": 1360506,
+  "violations": 0,
+  "layouts_with_violation": 0,
+  "examples": []
+ },
+ {
+  "part": "check",
+  "rule": "covered",
+  "rule_zh": "停下后次要内容不压在下面",
+  "judged": 170387,
+  "violations": 0,
+  "layouts_with_violation": 0,
+  "examples": []
+ },
+ {
+  "part": "check",
+  "rule": "turn",
+  "rule_zh": "一起掉头时先出发的在前面",
+  "judged": 805098,
+  "violations": 0,
+  "layouts_with_violation": 0,
+  "examples": []
+ },
+ {
+  "part": "break",
+  "kind": "list_order",
+  "kind_zh": "延迟按列表次序给",
+  "layouts": 1000,
+  "layouts_changed": 844,
+  "layouts_caught": 828,
+  "changed_and_caught": 827,
+  "changed_but_missed": [
+   32,
+   65,
+   76,
+   110,
+   1315
+  ],
+  "caught_by": {
+   "order": 823,
+   "group": 94
+  }
+ },
+ {
+  "part": "break",
+  "kind": "keep_pending",
+  "kind_zh": "打断时不作废旧的",
+  "layouts": 1000,
+  "layouts_changed": 27,
+  "layouts_caught": 27,
+  "changed_and_caught": 27,
+  "changed_but_missed": [],
+  "caught_by": {
+   "leader": 2,
+   "order": 13,
+   "group": 27,
+   "once": 14,
+   "settled": 6,
+   "turn": 1
+  }
+ },
+ {
+  "part": "break",
+  "kind": "no_cap",
+  "kind_zh": "去掉上限",
+  "layouts": 1000,
+  "layouts_changed": 409,
+  "layouts_caught": 419,
+  "changed_and_caught": 409,
+  "changed_but_missed": [],
+  "caught_by": {
+   "cap": 419,
+   "settled": 151
+  }
+ },
+ {
+  "part": "break",
+  "kind": "torn_group",
+  "kind_zh": "一组各走各的",
+  "layouts": 1000,
+  "layouts_changed": 453,
+  "layouts_caught": 453,
+  "changed_and_caught": 453,
+  "changed_but_missed": [],
+  "caught_by": {
+   "now": 422,
+   "group": 435
+  }
+ },
+ {
+  "part": "break",
+  "kind": "result_as_base",
+  "kind_zh": "拿画面上的结果当新基准",
+  "layouts": 1000,
+  "layouts_changed": 775,
+  "layouts_caught": 829,
+  "changed_and_caught": 772,
+  "changed_but_missed": [
+   5092,
+   5124,
+   7590
+  ],
+  "caught_by": {
+   "leader": 106,
+   "now": 18,
+   "order": 413,
+   "cap": 7,
+   "group": 759,
+   "velocity": 3,
+   "once": 759,
+   "stale": 14,
+   "settled": 178,
+   "turn": 759
+  }
+ },
+ {
+  "part": "break",
+  "kind": "lose_speed",
+  "kind_zh": "打断时速度清零",
+  "layouts": 1000,
+  "layouts_changed": 982,
+  "layouts_caught": 1000,
+  "changed_and_caught": 982,
+  "changed_but_missed": [],
+  "caught_by": {
+   "leader": 856,
+   "now": 243,
+   "order": 2,
+   "cap": 3,
+   "group": 941,
+   "velocity": 1000,
+   "once": 953,
+   "stale": 243
+  }
+ },
+ {
+  "part": "break",
+  "kind": "leader_waits",
+  "kind_zh": "带头的也等 50 毫秒",
+  "layouts": 1000,
+  "layouts_changed": 968,
+  "layouts_caught": 968,
+  "changed_and_caught": 968,
+  "changed_but_missed": [],
+  "caught_by": {
+   "leader": 968,
+   "now": 968,
+   "group": 187,
+   "velocity": 1,
+   "stale": 875,
+   "turn": 420
+  }
+ },
+ {
+  "part": "break",
+  "kind": "moving_waits",
+  "kind_zh": "在动的也等波",
+  "layouts": 1000,
+  "layouts_changed": 996,
+  "layouts_caught": 996,
+  "changed_and_caught": 996,
+  "changed_but_missed": [],
+  "caught_by": {
+   "now": 996,
+   "group": 3,
+   "velocity": 5,
+   "stale": 985,
+   "turn": 905
+  }
+ },
+ {
+  "part": "break",
+  "kind": "own_scene",
+  "kind_zh": "全场的反应各自起步",
+  "layouts": 1000,
+  "layouts_changed": 842,
+  "layouts_caught": 842,
+  "changed_and_caught": 842,
+  "changed_but_missed": [],
+  "caught_by": {
+   "scene": 842
+  }
+ },
+ {
+  "part": "break",
+  "kind": "no_give",
+  "kind_zh": "不让位",
+  "layouts": 1000,
+  "layouts_changed": 835,
+  "layouts_caught": 816,
+  "changed_and_caught": 816,
+  "changed_but_missed": [
+   4,
+   17,
+   97,
+   105,
+   1259
+  ],
+  "caught_by": {
+   "covered": 816
+  }
+ },
+ {
+  "part": "compare",
+  "method": "together",
+  "method_zh": "全部同时",
+  "metric": "covered_px2_ms",
+  "n": 33080,
+  "mean": 3739289.85,
+  "median": 2535364.11,
+  "p95": 11389884.59,
+  "max": 33604043.58,
+  "nonzero_share": 0.9945
+ },
+ {
+  "part": "compare",
+  "method": "together",
+  "method_zh": "全部同时",
+  "metric": "covered_item_ms",
+  "n": 33080,
+  "mean": 396.08,
+  "median": 327.92,
+  "p95": 1011.55,
+  "max": 2696.18,
+  "nonzero_share": 0.9942
+ },
+ {
+  "part": "compare",
+  "method": "together",
+  "method_zh": "全部同时",
+  "metric": "stale_ms",
+  "n": 177498,
+  "mean": 13.74,
+  "median": 8,
+  "p95": 48,
+  "max": 72,
+  "nonzero_share": 0.8345
+ },
+ {
+  "part": "compare",
+  "method": "together",
+  "method_zh": "全部同时",
+  "metric": "stale_px",
+  "n": 177498,
+  "mean": 4.53,
+  "median": 0.41,
+  "p95": 26.69,
+  "max": 116.5,
+  "nonzero_share": 0.8199
+ },
+ {
+  "part": "compare",
+  "method": "together",
+  "method_zh": "全部同时",
+  "metric": "unheard_ms",
+  "n": 177498,
+  "mean": 0,
+  "median": 0,
+  "p95": 0,
+  "max": 0,
+  "nonzero_share": 0
+ },
+ {
+  "part": "compare",
+  "method": "together",
+  "method_zh": "全部同时",
+  "metric": "settle_ms",
+  "n": 10000,
+  "mean": 658.52,
+  "median": 668,
+  "p95": 708,
+  "max": 732,
+  "nonzero_share": 1
+ },
+ {
+  "part": "compare",
+  "method": "together",
+  "method_zh": "全部同时",
+  "metric": "first_ms",
+  "n": 39951,
+  "mean": 0,
+  "median": 0,
+  "p95": 0,
+  "max": 0,
+  "nonzero_share": 0
+ },
+ {
+  "part": "compare",
+  "method": "together",
+  "method_zh": "全部同时",
+  "metric": "last_ms",
+  "n": 39951,
+  "mean": 0,
+  "median": 0,
+  "p95": 0,
+  "max": 0,
+  "nonzero_share": 0
+ },
+ {
+  "part": "compare",
+  "method": "together",
+  "method_zh": "全部同时",
+  "metric": "neighbour_add_ms",
+  "n": 105721,
+  "mean": 0,
+  "median": 0,
+  "p95": 0,
+  "max": 0,
+  "nonzero_share": 0
+ },
+ {
+  "part": "compare",
+  "method": "together",
+  "method_zh": "全部同时",
+  "metric": "neighbour_drop_ms",
+  "n": 102453,
+  "mean": 0,
+  "median": 0,
+  "p95": 0,
+  "max": 0,
+  "nonzero_share": 0
+ },
+ {
+  "part": "compare",
+  "method": "list30",
+  "method_zh": "按列表次序，每个隔 30 毫秒",
+  "metric": "covered_px2_ms",
+  "n": 33080,
+  "mean": 4711629.29,
+  "median": 1713791.98,
+  "p95": 19870229.72,
+  "max": 117886664.66,
+  "nonzero_share": 0.8493
+ },
+ {
+  "part": "compare",
+  "method": "list30",
+  "method_zh": "按列表次序，每个隔 30 毫秒",
+  "metric": "covered_item_ms",
+  "n": 33080,
+  "mean": 483.98,
+  "median": 222.64,
+  "p95": 1887.94,
+  "max": 8846.41,
+  "nonzero_share": 0.8492
+ },
+ {
+  "part": "compare",
+  "method": "list30",
+  "method_zh": "按列表次序，每个隔 30 毫秒",
+  "metric": "stale_ms",
+  "n": 155572,
+  "mean": 156.19,
+  "median": 128,
+  "p95": 390,
+  "max": 750,
+  "nonzero_share": 0.9833
+ },
+ {
+  "part": "compare",
+  "method": "list30",
+  "method_zh": "按列表次序，每个隔 30 毫秒",
+  "metric": "stale_px",
+  "n": 155572,
+  "mean": 41.8,
+  "median": 8.64,
+  "p95": 212.51,
+  "max": 1168.41,
+  "nonzero_share": 0.9819
+ },
+ {
+  "part": "compare",
+  "method": "list30",
+  "method_zh": "按列表次序，每个隔 30 毫秒",
+  "metric": "unheard_ms",
+  "n": 155572,
+  "mean": 151.53,
+  "median": 120,
+  "p95": 390,
+  "max": 750,
+  "nonzero_share": 0.9078
+ },
+ {
+  "part": "compare",
+  "method": "list30",
+  "method_zh": "按列表次序，每个隔 30 毫秒",
+  "metric": "settle_ms",
+  "n": 10000,
+  "mean": 893.12,
+  "median": 884,
+  "p95": 1198,
+  "max": 1460,
+  "nonzero_share": 1
+ },
+ {
+  "part": "compare",
+  "method": "list30",
+  "method_zh": "按列表次序，每个隔 30 毫秒",
+  "metric": "first_ms",
+  "n": 39945,
+  "mean": 0.95,
+  "median": 0,
+  "p95": 0,
+  "max": 210,
+  "nonzero_share": 0.0259
+ },
+ {
+  "part": "compare",
+  "method": "list30",
+  "method_zh": "按列表次序，每个隔 30 毫秒",
+  "metric": "last_ms",
+  "n": 39945,
+  "mean": 305.74,
+  "median": 300,
+  "p95": 570,
+  "max": 870,
+  "nonzero_share": 0.9922
+ },
+ {
+  "part": "compare",
+  "method": "list30",
+  "method_zh": "按列表次序，每个隔 30 毫秒",
+  "metric": "neighbour_add_ms",
+  "n": 105721,
+  "mean": 14.92,
+  "median": 0,
+  "p95": 30,
+  "max": 30,
+  "nonzero_share": 0.4972
+ },
+ {
+  "part": "compare",
+  "method": "list30",
+  "method_zh": "按列表次序，每个隔 30 毫秒",
+  "metric": "neighbour_drop_ms",
+  "n": 102453,
+  "mean": 17.75,
+  "median": 30,
+  "p95": 30,
+  "max": 510,
+  "nonzero_share": 0.5105
+ },
+ {
+  "part": "compare",
+  "method": "wave_all",
+  "method_zh": "波，在动的也等",
+  "metric": "covered_px2_ms",
+  "n": 33080,
+  "mean": 3858271.76,
+  "median": 2359901.8,
+  "p95": 13147271.89,
+  "max": 48501221.73,
+  "nonzero_share": 0.9496
+ },
+ {
+  "part": "compare",
+  "method": "wave_all",
+  "method_zh": "波，在动的也等",
+  "metric": "covered_item_ms",
+  "n": 33080,
+  "mean": 407.37,
+  "median": 306.24,
+  "p95": 1179.04,
+  "max": 4038.66,
+  "nonzero_share": 0.9493
+ },
+ {
+  "part": "compare",
+  "method": "wave_all",
+  "method_zh": "波，在动的也等",
+  "metric": "stale_ms",
+  "n": 179674,
+  "mean": 89.75,
+  "median": 90,
+  "p95": 156,
+  "max": 180,
+  "nonzero_share": 0.9846
+ },
+ {
+  "part": "compare",
+  "method": "wave_all",
+  "method_zh": "波，在动的也等",
+  "metric": "stale_px",
+  "n": 179674,
+  "mean": 29.59,
+  "median": 6.47,
+  "p95": 149.21,
+  "max": 810.8,
+  "nonzero_share": 0.9833
+ },
+ {
+  "part": "compare",
+  "method": "wave_all",
+  "method_zh": "波，在动的也等",
+  "metric": "unheard_ms",
+  "n": 179674,
+  "mean": 82.9,
+  "median": 80.73,
+  "p95": 151.16,
+  "max": 160,
+  "nonzero_share": 0.9291
+ },
+ {
+  "part": "compare",
+  "method": "wave_all",
+  "method_zh": "波，在动的也等",
+  "metric": "settle_ms",
+  "n": 10000,
+  "mean": 751.96,
+  "median": 768,
+  "p95": 844,
+  "max": 888,
+  "nonzero_share": 1
+ },
+ {
+  "part": "compare",
+  "method": "wave_all",
+  "method_zh": "波，在动的也等",
+  "metric": "first_ms",
+  "n": 39865,
+  "mean": 5.24,
+  "median": 0,
+  "p95": 51.91,
+  "max": 160,
+  "nonzero_share": 0.0831
+ },
+ {
+  "part": "compare",
+  "method": "wave_all",
+  "method_zh": "波，在动的也等",
+  "metric": "last_ms",
+  "n": 39865,
+  "mean": 135.19,
+  "median": 146.4,
+  "p95": 160,
+  "max": 160,
+  "nonzero_share": 0.9865
+ },
+ {
+  "part": "compare",
+  "method": "wave_all",
+  "method_zh": "波，在动的也等",
+  "metric": "neighbour_add_ms",
+  "n": 105721,
+  "mean": 0.18,
+  "median": 0,
+  "p95": 0,
+  "max": 122.88,
+  "nonzero_share": 0.0266
+ },
+ {
+  "part": "compare",
+  "method": "wave_all",
+  "method_zh": "波，在动的也等",
+  "metric": "neighbour_drop_ms",
+  "n": 102453,
+  "mean": 1.4,
+  "median": 0,
+  "p95": 5.03,
+  "max": 160,
+  "nonzero_share": 0.0701
+ },
+ {
+  "part": "compare",
+  "method": "kineko",
+  "method_zh": "现在这版",
+  "metric": "covered_px2_ms",
+  "n": 33080,
+  "mean": 3006750.63,
+  "median": 1907524.44,
+  "p95": 9831418.05,
+  "max": 33670803.48,
+  "nonzero_share": 0.9544
+ },
+ {
+  "part": "compare",
+  "method": "kineko",
+  "method_zh": "现在这版",
+  "metric": "covered_item_ms",
+  "n": 33080,
+  "mean": 325.15,
+  "median": 254.19,
+  "p95": 898.61,
+  "max": 2696.18,
+  "nonzero_share": 0.9541
+ },
+ {
+  "part": "compare",
+  "method": "kineko",
+  "method_zh": "现在这版",
+  "metric": "stale_ms",
+  "n": 175664,
+  "mean": 13.95,
+  "median": 8,
+  "p95": 50,
+  "max": 72,
+  "nonzero_share": 0.8372
+ },
+ {
+  "part": "compare",
+  "method": "kineko",
+  "method_zh": "现在这版",
+  "metric": "stale_px",
+  "n": 175664,
+  "mean": 4.55,
+  "median": 0.42,
+  "p95": 26.78,
+  "max": 116.5,
+  "nonzero_share": 0.8223
+ },
+ {
+  "part": "compare",
+  "method": "kineko",
+  "method_zh": "现在这版",
+  "metric": "unheard_ms",
+  "n": 175664,
+  "mean": 0,
+  "median": 0,
+  "p95": 0,
+  "max": 0,
+  "nonzero_share": 0
+ },
+ {
+  "part": "compare",
+  "method": "kineko",
+  "method_zh": "现在这版",
+  "metric": "settle_ms",
+  "n": 10000,
+  "mean": 666,
+  "median": 671.55,
+  "p95": 760,
+  "max": 884,
+  "nonzero_share": 1
+ },
+ {
+  "part": "compare",
+  "method": "kineko",
+  "method_zh": "现在这版",
+  "metric": "first_ms",
+  "n": 39904,
+  "mean": 1.1,
+  "median": 0,
+  "p95": 0,
+  "max": 160,
+  "nonzero_share": 0.0168
+ },
+ {
+  "part": "compare",
+  "method": "kineko",
+  "method_zh": "现在这版",
+  "metric": "last_ms",
+  "n": 39904,
+  "mean": 69.28,
+  "median": 68.62,
+  "p95": 160,
+  "max": 160,
+  "nonzero_share": 0.5819
+ },
+ {
+  "part": "compare",
+  "method": "kineko",
+  "method_zh": "现在这版",
+  "metric": "neighbour_add_ms",
+  "n": 105721,
+  "mean": 0.09,
+  "median": 0,
+  "p95": 0,
+  "max": 122.88,
+  "nonzero_share": 0.0109
+ },
+ {
+  "part": "compare",
+  "method": "kineko",
+  "method_zh": "现在这版",
+  "metric": "neighbour_drop_ms",
+  "n": 102453,
+  "mean": 2.13,
+  "median": 0,
+  "p95": 0,
+  "max": 160,
+  "nonzero_share": 0.039
+ }
+]

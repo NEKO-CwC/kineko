@@ -1,0 +1,310 @@
+{
+ "date": "2026-12-24T12:57:10.840Z",
+ "machine": "MacBook Air M4, battery",
+ "chrome": 159,
+ "headless": true,
+ "rows": [
+  {
+   "mode": "旧次序",
+   "phase": "点开",
+   "n": 7,
+   "first_frame_ms": {
+    "median": 66.38,
+    "min": 41.27,
+    "max": 101.58
+   },
+   "longest_task_ms": {
+    "median": 82.58,
+    "min": 48.51,
+    "max": 103.24
+   },
+   "first_task_ms": {
+    "median": 82.58,
+    "min": 48.51,
+    "max": 103.24
+   },
+   "main_ms": {
+    "median": 88.48,
+    "min": 59.25,
+    "max": 192.86
+   },
+   "dropped": {
+    "median": 4,
+    "min": 2,
+    "max": 5
+   }
+  },
+  {
+   "mode": "旧次序",
+   "phase": "返回",
+   "n": 7,
+   "first_frame_ms": {
+    "median": 29.75,
+    "min": 11.54,
+    "max": 66.87
+   },
+   "longest_task_ms": {
+    "median": 12.34,
+    "min": 4.13,
+    "max": 59.28
+   },
+   "first_task_ms": {
+    "median": 6.82,
+    "min": 1.23,
+    "max": 59.28
+   },
+   "main_ms": {
+    "median": 30.74,
+    "min": 13.27,
+    "max": 90.09
+   },
+   "dropped": {
+    "median": 1,
+    "min": 0,
+    "max": 2
+   }
+  },
+  {
+   "mode": "旧次序",
+   "phase": "静止",
+   "n": 6,
+   "frames_at_rest": {
+    "median": 0,
+    "min": 0,
+    "max": 0
+   }
+  },
+  {
+   "mode": "旧次序",
+   "phase": "点下去的脚本",
+   "n": 14,
+   "script_ms": {
+    "median": 39.07,
+    "min": 0.46,
+    "max": 88.94
+   },
+   "content_ms": {
+    "median": 56.25,
+    "min": 32.38,
+    "max": 89.51
+   }
+  },
+  {
+   "mode": "新路没备",
+   "phase": "点开",
+   "n": 7,
+   "first_frame_ms": {
+    "median": 41.02,
+    "min": 16.51,
+    "max": 85.35
+   },
+   "longest_task_ms": {
+    "median": 33.34,
+    "min": 10.27,
+    "max": 77.07
+   },
+   "first_task_ms": {
+    "median": 33.34,
+    "min": 3.67,
+    "max": 77.07
+   },
+   "main_ms": {
+    "median": 86.53,
+    "min": 63.23,
+    "max": 222.88
+   },
+   "dropped": {
+    "median": 1,
+    "min": 0,
+    "max": 4
+   }
+  },
+  {
+   "mode": "新路没备",
+   "phase": "返回",
+   "n": 7,
+   "first_frame_ms": {
+    "median": 33.92,
+    "min": 8.97,
+    "max": 69.29
+   },
+   "longest_task_ms": {
+    "median": 26.45,
+    "min": 4.58,
+    "max": 62.99
+   },
+   "first_task_ms": {
+    "median": 26.45,
+    "min": 1.82,
+    "max": 62.99
+   },
+   "main_ms": {
+    "median": 36.43,
+    "min": 17.53,
+    "max": 87.78
+   },
+   "dropped": {
+    "median": 0,
+    "min": 0,
+    "max": 0
+   }
+  },
+  {
+   "mode": "新路没备",
+   "phase": "静止",
+   "n": 6,
+   "frames_at_rest": {
+    "median": 0,
+    "min": 0,
+    "max": 0
+   }
+  },
+  {
+   "mode": "新路没备",
+   "phase": "点下去的脚本",
+   "n": 14,
+   "script_ms": {
+    "median": 25.8,
+    "min": 1.03,
+    "max": 55.47
+   },
+   "content_ms": {
+    "median": 66.05,
+    "min": 31.62,
+    "max": 118.65
+   }
+  },
+  {
+   "mode": "新路备好",
+   "phase": "点开",
+   "n": 7,
+   "first_frame_ms": {
+    "median": 34.1,
+    "min": 11.49,
+    "max": 68.06
+   },
+   "longest_task_ms": {
+    "median": 30.46,
+    "min": 9.24,
+    "max": 66.37
+   },
+   "first_task_ms": {
+    "median": 30.46,
+    "min": 5.13,
+    "max": 66.37
+   },
+   "main_ms": {
+    "median": 47.54,
+    "min": 25.62,
+    "max": 82.24
+   },
+   "dropped": {
+    "median": 0,
+    "min": 0,
+    "max": 0
+   }
+  },
+  {
+   "mode": "新路备好",
+   "phase": "返回",
+   "n": 7,
+   "first_frame_ms": {
+    "median": 40.41,
+    "min": 11.2,
+    "max": 84.53
+   },
+   "longest_task_ms": {
+    "median": 24.11,
+    "min": 3.14,
+    "max": 77.05
+   },
+   "first_task_ms": {
+    "median": 23.24,
+    "min": 1.75,
+    "max": 77.05
+   },
+   "main_ms": {
+    "median": 57.19,
+    "min": 16.79,
+    "max": 105.13
+   },
+   "dropped": {
+    "median": 0,
+    "min": 0,
+    "max": 2
+   }
+  },
+  {
+   "mode": "新路备好",
+   "phase": "静止",
+   "n": 6,
+   "frames_at_rest": {
+    "median": 1,
+    "min": 0,
+    "max": 1
+   }
+  },
+  {
+   "mode": "新路备好",
+   "phase": "备",
+   "n": 6,
+   "main_ms": {
+    "median": 66.47,
+    "min": 32.18,
+    "max": 88.35
+   },
+   "longest_task_ms": {
+    "median": 10.61,
+    "min": 3.94,
+    "max": 14.73
+   }
+  },
+  {
+   "mode": "新路备好",
+   "phase": "点下去的脚本",
+   "n": 14,
+   "script_ms": {
+    "median": 22.34,
+    "min": 1.06,
+    "max": 73.87
+   },
+   "content_ms": {
+    "median": 20.53,
+    "min": 1.09,
+    "max": 54.38
+   }
+  },
+  {
+   "mode": "第一次点，没热过",
+   "phase": "点开",
+   "n": 6,
+   "traced": false,
+   "script_ms": {
+    "median": 31.1,
+    "min": 28.6,
+    "max": 37.3
+   },
+   "painted_ms": {
+    "median": 49,
+    "min": 47.4,
+    "max": 57.4
+   }
+  },
+  {
+   "mode": "第一次点，闲时空跑过",
+   "phase": "点开",
+   "n": 6,
+   "traced": false,
+   "script_ms": {
+    "median": 33.9,
+    "min": 25.7,
+    "max": 35.4
+   },
+   "painted_ms": {
+    "median": 120.8,
+    "min": 107.2,
+    "max": 127.2
+   }
+  }
+ ]
+}

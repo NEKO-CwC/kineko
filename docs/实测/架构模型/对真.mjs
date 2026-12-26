@@ -1,0 +1,16 @@
+// 模型里的浏览器是我们自己写的。把随机乱点里对历史做过的每一件事，在真的 Chrome 里照做一遍，条目、先后、场号、编号都得对得上
+import { open, sleep, cleanup } from '../浏览器.mjs'; import { 浏览器, 按步, rng, 路 } from './台.mjs';
+const b = await open({ '*': '<!doctype html><script>navigation.addEventListener("navigate",e=>{if(e.canIntercept&&e.navigationType!=="reload")e.intercept({handler:async()=>{}})})</script>' }, ['--window-size=500,400', '--disable-ipc-flooding-protection']);
+let 坏 = 0, 件 = 0; const 慢 = [];
+const 一轮 = async 种 => { const r = rng(种), 假 = new 浏览器(), t = new 按步(假), p = await b.page('/', 1, true); await p.run(`navigation.updateCurrentEntry({state:{场:'${假.现.state.场}'}});0`); const 编 = new Map();
+  for (let n = 0; n < 24; n++) { 假.录 = []; const x = r(), c = t.当前(); if (x < .5) { const 层 = t.谁压着().filter(s => t.开着(s)), s = 层[Math.floor(r() * 层.length)], l = t.门们(s); t.点(s, l[Math.floor(r() * l.length)]); } else if (x < .75) t.退(r() < .6 ? -1 : r() < .5 ? -2 : 1); else if (x < .85) t.跳(路(c.href) + '?tab=' + n, r() < .5); else if (x < .95) t.跳(['/', '/a', '/b', '/c'][Math.floor(r() * 4)], r() < .5); else { await p.cdp('Page.reload'); await sleep(250); t.刷新(); } t.走(r() < .5 ? .3 : 1);
+    for (const [做, a, 场] of 假.录) { 件++; const 用 = await p.run(做 === 'go' ? `(async()=>{const t=performance.now(),E=navigation.entries();await navigation.traverseTo(E[navigation.currentEntry.index+(${a})].key).committed;return performance.now()-t})()` : `(async()=>{const t=performance.now();await navigation.navigate(${JSON.stringify(a)},{history:'${做}',state:{场:'${场}'}}).committed;return performance.now()-t})()`); if (做 === 'go') 慢.push(用); }
+    const 真 = await p.run(`({i:navigation.currentEntry.index,l:navigation.entries().map(e=>[new URL(e.url).pathname+new URL(e.url).search,e.getState()?.场,e.key])})`), 要 = 假.条.map(e => [e.href, e.state.场]);
+    const 同 = 真.i === 假.i && 真.l.length === 要.length && 真.l.every(([h, s], k) => h === 要[k][0] && s === 要[k][1]), 编同 = 真.l.every(([, , k], j) => { const f = 假.条[j]?.key; if (!编.has(f)) 编.set(f, k); return 编.get(f) === k; }); if (!同 || !编同) { 坏++; console.log('对不上', 种, n, JSON.stringify(假.录), 真.i, 假.i, JSON.stringify(真.l.map(x => x.slice(0, 2))), JSON.stringify(要)); break; } }
+  await p.close(); };
+await Promise.all(Array.from({ length: 12 }, (_, k) => 一轮(100 + k)));
+慢.sort((a, b) => a - b); console.log(`  ${坏 ? '坏' : '过'}  12 轮、${件} 件事在真的 Chrome 里照做，${坏 ? 坏 + ' 轮对不上' : '条目、先后、场号、编号全对得上'}；往回走一步，浏览器要 ${慢[慢.length >> 1].toFixed(1)} 毫秒才认（中位数），最慢 ${慢.at(-1).toFixed(0)} 毫秒`);
+// 往回走的那一步还没落定，就又往前点：最后一次点的得算数。直接往前走，会被晚到的后退带走；等它落定再记，才对
+const 试 = async 等 => { const p = await b.page('/', 1, true); return p.run(`(async()=>{const S=()=>navigation.entries().map(e=>new URL(e.url).pathname).join(' ')+'，停在 '+location.pathname;await navigation.navigate('/x').committed;await navigation.navigate('/y').committed;const k=navigation.entries().at(-3).key,a=navigation.traverseTo(k);a.committed.catch(()=>{});a.finished.catch(()=>{});if(${等})await a.committed;const c=navigation.navigate('/new');c.finished.catch(()=>{});await c.committed;await new Promise(r=>setTimeout(r,300));return S()})()`); };
+const 直接 = await 试(false), 等着 = await 试(true); console.log(`  ${等着 === '/ /new，停在 /new' ? '过' : (坏++, '坏')}  退两步还没落定就往前点。等它落定再记：${等着}。不等，直接记：${直接}`);
+for (const c of cleanup) await c(); process.exit(坏 ? 1 : 0);

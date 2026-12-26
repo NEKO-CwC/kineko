@@ -1,0 +1,38 @@
+{
+  "name": "kineko",
+  "version": "0.0.1-alpha",
+  "description": "Page transitions for React: a card grows into its page and shrinks back, and every motion can be interrupted.",
+  "keywords": ["react", "page-transition", "shared-element-transition", "animation", "motion", "router"],
+  "license": "PolyForm-Noncommercial-1.0.0",
+  "repository": { "type": "git", "url": "git+https://github.com/NEKO-CwC/kineko.git" },
+  "type": "module",
+  "exports": {
+    ".": { "types": "./src/index.d.ts", "default": "./src/index.js" }
+  },
+  "types": "./src/index.d.ts",
+  "files": ["src"],
+  "sideEffects": ["./src/css.js"],
+  "publishConfig": { "access": "public", "tag": "alpha" },
+  "scripts": {
+    "test": "node docs/实测/骨架/全跑.mjs node_modules",
+    "test:docs": "node docs/实测/文档例子.mjs node_modules",
+    "test:types": "tsc -p docs/实测/类型"
+  },
+  "peerDependencies": { "react": ">=19.2", "react-dom": ">=19.2" },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.3.5",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "class-variance-authority": "^0.7.1",
+    "clsx": "^2.1.1",
+    "lucide-react": "^1.88.0",
+    "radix-ui": "^1.8.3",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "tailwind-merge": "^3.7.3",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.1"
+  }
+}

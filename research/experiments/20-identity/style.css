@@ -1,0 +1,22 @@
+* { box-sizing: border-box; }
+body { margin: 0; font: 14px/1.4 system-ui, sans-serif; background: #f6f5f3; color: #222; overflow: hidden; }
+nav { position: fixed; inset: 0 0 auto 0; height: 40px; display: flex; gap: 6px; padding: 6px 12px; background: #fff; border-bottom: 1px solid #ddd; z-index: 5; }
+main { position: absolute; inset: 40px 0 0 0; padding: 20px; }
+.hero { position: absolute; left: 40px; top: 60px; width: 240px; height: 240px; }
+.list { position: absolute; left: 360px; top: 20px; width: 560px; display: grid; gap: 8px; }
+[data-page=B] .list { left: 40px; top: 200px; width: 860px; grid-template-columns: 280px 280px; gap: 14px; }
+[data-page=C] .list { left: 200px; top: 60px; width: 860px; grid-template-columns: 280px 280px; }
+article { position: absolute; left: 40px; top: 20px; width: 600px; height: 160px; background: #fff; border-radius: 12px; padding: 16px; }
+.place { width: 280px; height: 52px; }
+.hero .place { width: 240px; height: 240px; }
+.yard { position: fixed; inset: 0; pointer-events: none; z-index: 3; overflow: clip; }
+.box { position: absolute; width: 280px; height: 52px; pointer-events: auto; will-change: translate, opacity; }
+.place > .box { position: relative; }
+.box.anchor { width: 240px; height: 240px; will-change: translate, scale, opacity; }
+.card { height: 52px; display: flex; gap: 8px; align-items: center; padding: 0 12px; background: #fff; border: 1px solid #ddd; border-radius: 10px; }
+.disc { width: 240px; height: 240px; border-radius: 50%; background: #4b3fa7; color: #fff; display: grid; place-content: center; justify-items: center; gap: 8px; }
+.disc input { width: 120px; }
+.card input { width: 120px; }
+.corner { position: absolute; right: 20px; top: 20px; width: 240px; height: 240px; scale: .3; transform-origin: 100% 0; }
+.spin { width: 24px; height: 24px; background: #ffd34d; animation: spin 2s linear infinite; }
+@keyframes spin { to { rotate: 1turn; } }

@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>连着掉头 · 我们，自己逐帧画</title>
+<link rel="icon" href="data:,">
+<script src="/hud.js"></script>
+<link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="bar.css">
+</head>
+<body>
+<div id="root"></div>
+<form id="bar"><b>连着掉头 · 我们，自己逐帧画</b><input name="n" type="number" min="0" value="1000" aria-label="个数，改了按回车"><span>个方块</span></form>
+<script type="module">
+import './app.js'
+const n = new URLSearchParams(location.search).get('n') ?? 1000, $ = q => document.querySelector(q); $('#bar input').value = n
+window.start('turn', 'ours-loop', +n)
+// 引擎眼下在干什么，交给悬浮窗一起显示
+window.__hudExtra = () => { const k = window.api.kernel; if (!k) return; let comp = 0, loop = 0; for (const g of k.R.groups.values()) if (g.path === 'loop' ? !g.done : [...g.slots].some(s => s.anim)) g.path === 'loop' ? loop++ : comp++; const t = performance.now() - 2000, sent = k.E.log.filter(x => x.t > t && x.to && x.from !== x.to).length; const n = x => x.toLocaleString(); return [['我们的引擎', `管 ${n(k.E.elements.size)} 个，浏览器放 ${n(comp)}，自己画 ${n(loop)}`], ['两秒内交接', `${n(sent)} 次`]] }
+</script>
+</body>
+</html>

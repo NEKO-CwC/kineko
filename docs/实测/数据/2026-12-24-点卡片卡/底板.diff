@@ -1,0 +1,84 @@
+--- <仓库>/docs/实测/骨架/engine/window.js	2026-12-23 20:59:52
++++ 副本/底板/骨架/engine/window.js	2026-12-24 00:50:00
+@@ -3,7 +3,8 @@
+ import { CLEAR, freeze, ground, measure, partsOf, range, units } from './measure.js';
+ 
+ export const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+-// 每一页都住在一扇窗里：四层盒子，一层管一个圆角，动的时候全部只做平移。停稳以后身上什么都不留，就是一页普通的网页。
++// 每一页都住在一扇窗里：四层盒子只管裁直边，全部只做平移；圆角和边框归底下垫的一块板。停稳以后身上什么都不留，就是一页普通的网页。
++// 圆角不能靠裁：裁成圆的，浏览器要给每一层开一张整屏大的画布，窗口每长大一截还全部重做。4K、160 帧的屏上点一张卡片就掉帧（2026-12-24）
+ const even = Array.from({ length: 21 }, (_, i) => i / 20);
+ // 一页有两根弹簧：p 是它自己来了几成，q 是它被后来的一页请走了几成。两根各写各的盒子，互不相干
+ export class Win {
+@@ -12,7 +13,7 @@
+   get moving() { return this.anims.length > 0 || !!this.queued; }
+   get shifting() { return this.away.length > 0 || !!this.awayQueued; }
+   done() { this.p.x0 = this.p.to; this.p.v0 = 0; if (this.moving || this.extra.length) this.clear(); this.aside(false); this.from = this.ins = null; }
+-  clear() { if (this.door) delete this.door.dataset.still; clearTimeout(this.timer); this.queued?.(); this.queued = null; this.sunk = false; for (const a of this.anims) a.cancel(); for (const e of this.extra) e.remove(); this.anims = []; this.extra = []; for (const b of [...this.boxes, this.frame]) b.style.borderRadius = b.style.overflow = b.style.inset = ''; }
++  clear() { if (this.door) delete this.door.dataset.still; clearTimeout(this.timer); this.queued?.(); this.queued = null; this.sunk = false; for (const a of this.anims) a.cancel(); for (const e of this.extra) e.remove(); this.anims = []; this.extra = []; this.unlift?.(); this.unlift = null; for (const b of [...this.boxes, this.frame]) b.style.overflow = b.style.inset = ''; }
+   add(parent, css, node = document.createElement('div')) { node.style.cssText += css; parent.append(node); this.extra.push(node); return node; }
+ 
+   // 起步。停着的，从第一张画面出来的那一刻算起。正在动的，等到下一帧快要画的时候才掉头：在那之前主线程要是忙，屏幕上还在照原路走，从点下去那一刻算就会一下子跳回来
+@@ -20,6 +21,13 @@
+     this.end = Infinity; clearTimeout(this.timer);
+     turn([this.p], [to], () => { const lay = (l, p, fine) => { if (!l.length) return []; const D = p.land(fine), easing = p.curve(D); return l.map(([el, f]) => [el, f, D, easing]); }, q = new Spring(0); q.go(1, 0); const all = [...lay(jobs, this.p, fine), ...lay(own, q, 4e-4)]; return [all, Math.max(...all.map(j => j[2]))]; }, (anims, queued) => { this.anims = anims; this.queued = queued; }, (at, D) => { this.end = at + D; this.timer = setTimeout(() => this.stage.settled(this), at + D + 24 - performance.now()); }, framed);
+   }
++  // 铺满整页的底色，路上由底板代它露面：它自己是方的，会盖住圆角。从外往里一层层找，停稳了原样还回去。交回看上去的颜色
++  lift() {
++    const v = this.el.getBoundingClientRect(), list = []; let last = this.page;
++    for (let e = this.page; e;) { const cs = getComputedStyle(e); if (cs.backgroundColor !== CLEAR && cs.backgroundImage === 'none') { list.push([e, e.style.backgroundColor, e.style.transition]); last = e; } e = [...e.children].find(k => { const r = k.getBoundingClientRect(); return r.left <= v.left + 1 && r.top <= v.top + 1 && r.right >= v.right - 1 && r.bottom >= v.bottom - 1; }); }
++    const color = ground(last); for (const [e] of list) { e.style.transition = 'none'; e.style.backgroundColor = 'transparent'; }
++    this.unlift = () => { for (const [e, c, t] of list) { e.style.backgroundColor = c; e.style.transition = t; } }; return color;
++  }
+   // 按需加载的页面，正文来得比窗口晚：来了就从当下重新排一遍，该飞过去的照样飞过去
+   filled() { this.whole = true; if (!this.bare) return; this.bare = false; requestAnimationFrame(() => { const u = this.p.at(document.timeline.currentTime), going = this.moving && this.p.to && this.from; if (going) this.clear(); this.stage.place(this.scene); if (going) this.start(1, this.from, u); this.stage.seat(); }); }      // 圆盘的空位也是这时候才有的，趁动画撤掉的这一下量
+ 
+@@ -27,8 +35,9 @@
+   start(to, S, late = 0) {
+     this.kind = 'card'; if (!to) this.stage.sink(this); this.from = S; this.bare = !this.whole; const between = this.scene.page.between ?? {}, spare = this.bare && S.copy.cloneNode(true); this.door.dataset.still = '';      // 被窗口盖着的门先别放过渡：悬停的底色在底下慢慢褪，没人看得见，却要一直重画
+     if (getComputedStyle(this.page).backgroundColor === CLEAR) this.page.style.background = ground(this.el);      // 页面没铺满时，露出来的是应用的底色，不是底下那一页
+-    const st = this.el.getBoundingClientRect(), W = st.width, H = st.height, F = measure(this.page, st.left, st.top, 1, partsOf(this.page, this.scene.landing?.slot));
+-    const l = dot(S.r.left - st.left), t = dot(S.r.top - st.top), r = W - dot(S.r.right - st.left), b = H - dot(S.r.bottom - st.top), out = Math.ceil(Math.max(...S.radius) * .3);
++    const paper = this.lift(), st = this.el.getBoundingClientRect(), W = st.width, H = st.height, F = measure(this.page, st.left, st.top, 1, partsOf(this.page, this.scene.landing?.slot));
++    const l = dot(S.r.left - st.left), t = dot(S.r.top - st.top), r = W - dot(S.r.right - st.left), b = H - dot(S.r.bottom - st.top), up = v => Math.ceil(v * devicePixelRatio) / devicePixelRatio, out = up(Math.max(...S.radius) * .3);      // 都凑到整数个屏幕像素，不然 1.5 倍屏上整扇窗差半个像素，字是糊的
++   
+     // 走到头时往外多一点点（out），圆角正好落在屏幕外面，不用另外收。盒子自己也要跟着大一圈，不然一边往外挪，对面就少盖一条
+     // 四条边离屏幕边多远。半路换了目标的，从眼下的位置接着走，不从新目标重算
+     const D = [t, r, b, l], u0 = this.p.at(performance.now()), was = this.ins?.(u0), A = was && to && u0 < .98 ? was.map(v => v / (1 - u0)) : D, Z = was && !to && u0 > .02 ? D.map((v, i) => v + (was[i] - v) / u0) : [0, 0, 0, 0];
+@@ -37,23 +46,24 @@
+     const at2 = [0, 1], jobs = [], job = (el, f, at = at2) => jobs.push([el, at.map(u => ({ offset: u, ...f(u) }))]), px = (x, y) => ({ translate: `${r3(x)}px ${r3(y)}px` });
+     const own = [], act = (el, f, at = at2) => (late ? own : jobs).push([el, at.map(u => ({ offset: u, ...f(u) }))]);      // 里面的东西
+     [['TopLeft', ([t, , , l]) => px(l, t)], ['BottomRight', ([t, r, b, l]) => px(-r - l, -b - t)], ['TopRight', ([t, , b]) => px(0, t + b)], ['BottomLeft', ([t, r, b, l]) => px(l + r, -b - t)]].forEach(([c, f], i) => { const box = this.boxes[i]; box.style.overflow = 'clip';      // 不用 hidden：那种盒子没有滚动条，代码和键盘焦点还是能把它滚走
+-      box.style[`border${c}Radius`] = S.radius[[0, 2, 1, 3][i]] + 'px'; job(box, u => f(edge(u))); });
+-    job(this.frame, u => { const [, , B, L] = edge(u), [T, , , l] = ins(u); return px(l - L + out, T + B + out); });
++       job(box, u => f(edge(u))); });
++    const glide = u => { const [, , B, L] = edge(u), [T, , , l] = ins(u); return px(l - L + out, T + B + out); }; job(this.frame, glide);
+ 
++    // 底板：中间一块和四条边按比例拉长，四个角只平移，圆角画在角上，谁也不用裁。w4 贴着窗口的左边和下边走，所以左下角不用动
++    const w4 = this.boxes[3], BW = W + 2 * out, BH = H + 2 * out, m = up(Math.max(2, ...S.radius) + 1), k7 = v => Math.max(0, Math.round(v * 1e7) / 1e7), over = u => { const [, r, , l] = edge(u); return -r - l; }, down = u => { const [t, , b] = edge(u); return t + b; };
++    const nine = (lap, names, host, css, fade, before = null) => { for (const n of names) {
++      const i = m - lap, w = BW - 2 * i, h = BH - 2 * i, sx = u => k7((BW + over(u) - 2 * i) / w), sy = u => k7((BH - down(u) - 2 * i) / h), [box, f] = { tl: [`left:0;top:0;width:${m}px;height:${m}px`, u => px(0, down(u))], tr: [`right:0;top:0;width:${m}px;height:${m}px`, u => px(over(u), down(u))], br: [`right:0;bottom:0;width:${m}px;height:${m}px`, u => px(over(u), 0)], bl: [`left:0;bottom:0;width:${m}px;height:${m}px`, null], top: [`left:${i}px;top:0;width:${w}px;height:${m}px;transform-origin:0 0`, u => ({ ...px(0, down(u)), scale: `${sx(u)} 1` })], bottom: [`left:${i}px;bottom:0;width:${w}px;height:${m}px;transform-origin:0 0`, u => ({ scale: `${sx(u)} 1` })], left: [`left:0;bottom:${i}px;width:${m}px;height:${h}px;transform-origin:0 100%`, u => ({ scale: `1 ${sy(u)}` })], right: [`right:0;bottom:${i}px;width:${m}px;height:${h}px;transform-origin:0 100%`, u => ({ ...px(over(u), 0), scale: `1 ${sy(u)}` })], mid: [`left:0;bottom:${i}px;width:${BW}px;height:${h}px;transform-origin:0 100%`, u => ({ scale: `${k7((BW + over(u)) / BW)} ${sy(u)}` })] }[n];
++      const e = document.createElement('div'), c = css(n); if (c === null) continue; e.style.cssText = `position:absolute;inset:auto;box-sizing:border-box;pointer-events:none;${box};${c}`; e.dataset.piece = n; host.insertBefore(e, before); this.extra.push(e); if (f || fade) job(e, u => ({ ...f?.(u), ...(fade && { opacity: fade(u) }) }));
++    } }, CORNER = { tl: ['top-left', 0], tr: ['top-right', 1], br: ['bottom-right', 2], bl: ['bottom-left', 3] }, round = n => (CORNER[n] ? `border-${CORNER[n][0]}-radius:${S.radius[CORNER[n][1]]}px;` : ''), plate = (host, color, before) => nine(1, ['mid', 'top', 'bottom', 'tl', 'tr', 'br', 'bl'], host, n => `background:${color};${round(n)}`, null, before);      // 同一个颜色的几块互相压着一个像素，中间不会漏缝
++    plate(w4, paper, this.frame);
++
+     // 旧样子：铺满窗口的底色，上面是那张卡片的复制品
+     const fx = S.r.left - st.left - l, fy = S.r.top - st.top - t;      // 卡片不在整像素上时差的那一点，不带上第一帧会挪
+-    const old = this.add(this.frame, `position:absolute;inset:${-out}px;pointer-events:none`), base = this.add(old, `position:absolute;inset:0;background:${S.ground}`), c = this.add(old, '', S.copy); old.dataset.still = ''; if (spare) S.copy = spare;
++    const base = this.add(w4, 'position:absolute;inset:0;pointer-events:none'), hold = this.add(w4, `position:absolute;inset:0 ${2 * out}px ${2 * out}px 0;pointer-events:none`), old = this.add(hold, `position:absolute;inset:${-out}px;pointer-events:none`), c = this.add(old, '', S.copy); plate(base, S.ground); job(hold, glide); old.dataset.still = ''; if (spare) S.copy = spare;
+     c.style.cssText += `;position:absolute;margin:0;box-sizing:border-box;left:${out + fx}px;top:${out + fy}px;width:${S.w}px;height:${S.h}px;overflow:visible;background-color:transparent;border-color:transparent;box-shadow:none;border-radius:0;translate:none;rotate:none;transform:none;scale:${S.z};transform-origin:0 0`;
+     this.fixed = freeze(c, S.styles); job(base, u => ({ opacity: u ? 0 : 1 }), [0, .2, 1]);      // 旧底色盖在新零件上面，所以要在旧零件开始淡出之前就走完，不然两份叠到一半会发白
+-    // 边框跟着窗口的边走：四根细条，各带一个圆角
+-    if (S.border.some(b => b[0])) {
+-      const w4 = this.boxes[3], R = S.radius, [T, Ri, B, L] = S.border, side = (n, b) => (b[0] ? `border-${n}:${b[0]}px ${b[1]} ${b[2]};` : ''), thick = i => Math.max(R[i], 2) + 'px';
+-      const strip = (css, move) => { const h = this.add(w4, 'position:absolute;inset:0;pointer-events:none'); this.add(h, 'position:absolute;box-sizing:border-box;' + css); job(h, u => ({ ...move(edge(u)), opacity: 1 - u })); };
+-      strip(`left:0;top:0;width:100%;height:${thick(0)};border-top-left-radius:${R[0]}px;${side('top', T)}${side('left', L)}`, ([t, , b]) => px(0, t + b));
+-      strip(`right:0;top:0;height:100%;width:${thick(1)};border-top-right-radius:${R[1]}px;${side('top', T)}${side('right', Ri)}`, ([t, r, b, l]) => px(-r - l, t + b));
+-      strip(`right:0;bottom:0;width:100%;height:${thick(2)};border-bottom-right-radius:${R[2]}px;${side('bottom', B)}${side('right', Ri)}`, ([, r, , l]) => px(-r - l, 0));
+-      strip(`left:0;bottom:0;height:100%;width:${thick(3)};border-bottom-left-radius:${R[3]}px;${side('bottom', B)}${side('left', L)}`, () => px(0, 0));
+-    }
++    // 边框跟着窗口的边走，直的到角就停。半透明的叠两层会变深，所以几块刚好挨着，不压
++    if (S.border.some(b => b[0])) { const [T, Ri, B, L] = S.border, side = (n, b) => (b[0] ? `border-${n}:${b[0]}px ${b[1]} ${b[2]};` : ''), of = { top: [['top', T]], bottom: [['bottom', B]], left: [['left', L]], right: [['right', Ri]], tl: [['top', T], ['left', L]], tr: [['top', T], ['right', Ri]], br: [['bottom', B], ['right', Ri]], bl: [['bottom', B], ['left', L]] }; nine(0, Object.keys(of), w4, n => (of[n].some(([, b]) => b[0]) ? of[n].map(([k, b]) => side(k, b)).join('') + round(n) : null), u => 1 - u); }
+ 
+     // 两边都有的东西：旧的那份和新的那份叠着走同一条路。离哪个角近，就挂在哪个角上
+     const inCopy = new Map([...c.querySelectorAll('[data-part]')].map(e => [e.dataset.part, e])); let both = [];

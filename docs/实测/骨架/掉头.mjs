@@ -1,0 +1,42 @@
+// node 掉头.mjs <node_modules>
+// 动画走到一半被打断：返回、再打开、点别的卡片、去别的页、内容晚到。打断的那一刻画面不能变：前后各截一张，按 24×24 像素取平均后比较，浏览器重新描字造成的边缘差别会互相抵消。
+// 截图之前把时钟和动画一起停住，画面不会自己移动。LIB 指定引擎，ONLY 按名字筛选，SHOT 保存没过的截图
+import fs from 'node:fs'; import path from 'node:path'; import { cleanup, open, sleep, tap } from '../浏览器.mjs'; import { project } from '../装包.mjs';
+const nm = process.argv[2], lib = process.env.LIB, only = process.env.ONLY, out = process.env.SHOT ?? '/tmp/kineko-turn', DPR = +(process.env.DPR ?? 1); fs.rmSync(out, { recursive: true, force: true }); fs.mkdirSync(out, { recursive: true });
+const apps = Object.fromEntries(await Promise.all(Object.entries({ follow: '跟得上.jsx', half: '半路变.jsx', small: '小应用.jsx' }).map(async ([k, app]) => { const a = await project(nm, { app: '骨架/' + app, lib, base: `/${k}/`, files: { 'main.jsx': fs.readFileSync(path.join(import.meta.dirname, app), 'utf8').replace(/<Stage(?=\s)/, `<Stage base="/${k}"`) }, inject: `<script>globalThis.BASE='/${k}'</script>` }); a.clean(); return [k, a]; })));
+const b = await open({ '/blank': '<!doctype html>', '*': (q, r) => (apps[new URL(q.url, 'http://x').pathname.split('/')[1]] ?? apps.small).serve(q, r) }, ['--window-size=1200,900', `--force-device-scale-factor=${DPR}`]);
+const CALM = `(async()=>{let n=0;for(let i=0;i<240&&n<3;i++){n=globalThis.kineko?.stage.top?.win.el&&![...kineko.stage.scenes.values()].some(s=>s.win.moving||s.win.shifting||s.wait)&&!kineko.stage.pending&&!kineko.stage.flying.length?n+1:0;await new Promise(r=>setTimeout(r,16))}return n>=3})()`;
+// 停住时钟：引擎读到的时间不再前进，已有和随后创建的动画都停在这一刻
+const FREEZE = `{const real=performance.now.bind(performance),tl=document.timeline,own=Object.getOwnPropertyDescriptor(AnimationTimeline.prototype,'currentTime'),st=Object.getOwnPropertyDescriptor(Animation.prototype,'startTime'),at=new WeakMap();let now=null;
+performance.now=()=>now??real();Object.defineProperty(tl,'currentTime',{get:()=>now??own.get.call(tl)});Object.defineProperty(Animation.prototype,'startTime',{get(){return at.get(this)??st.get.call(this)},set(v){if(now===null||this.timeline!==tl)return st.set.call(this,v);at.set(this,v);this.pause();this.currentTime=now-v}});
+const play=Animation.prototype.play;Animation.prototype.play=function(){if(now===null||this.timeline!==tl)return play.call(this);at.set(this,now);this.pause();this.currentTime=0};
+const top=()=>[...kineko.stage.scenes.values()].filter(s=>s.win.moving).sort((a,b)=>b.z-a.z)[0].win;
+window.stop=u=>{const S=kineko.stage,w=top(),T=w.anims[0].effect.getTiming().duration,up=w.p.to===1,t0=w.p.t0;let lo=0,hi=T;for(let i=0;i<40;i++){const m=(lo+hi)/2,v=w.p.at(t0+m);(up?v<u:v>u)?lo=m:hi=m}now=t0+lo;for(const s of S.scenes.values()){clearTimeout(s.win.timer);clearTimeout(s.win.awayTimer)}clearTimeout(S.landing);for(const a of document.getAnimations())if(a.timeline===tl){const s=st.get.call(a);if(s===null)continue;at.set(a,s);a.pause();a.currentTime=now-s}return w.p.at(now)};
+window.hush=()=>{const S=kineko.stage;for(const s of S.scenes.values()){clearTimeout(s.win.timer);clearTimeout(s.win.awayTimer)}clearTimeout(S.landing)}}
+kineko.beat.on.forEach(a=>{a.pause();a.currentTime=0});kineko.stage.idle=()=>{};document.head.append(Object.assign(document.createElement('style'),{textContent:'*{transition:none!important;caret-color:transparent!important}'}));0`;
+const cmp = await b.page('/blank', 1, true), diff = (x, y) => cmp.run(`(async()=>{const im=async s=>{const i=new Image();i.src='data:image/png;base64,'+s;await i.decode();const c=new OffscreenCanvas(i.width,i.height),g=c.getContext('2d');g.drawImage(i,0,0);return g.getImageData(0,0,i.width,i.height)};const [a,b]=await Promise.all([im(${JSON.stringify(x)}),im(${JSON.stringify(y)})]),W=a.width,H=a.height,B=24*${DPR};let n=0,most=0,box=[1e9,1e9,0,0];for(let y=0;y+B<=H;y+=B)for(let x=0;x+B<=W;x+=B){let d=0;for(let c=0;c<3;c++){let t=0;for(let j=0;j<B;j++)for(let i=0;i<B;i++){const p=((y+j)*W+x+i)*4+c;t+=a.data[p]-b.data[p]}d=Math.max(d,Math.abs(t/B/B))}if(d>most)most=Math.round(d);if(d>5){n++;box=[Math.min(box[0],x),Math.min(box[1],y),Math.max(box[2],x),Math.max(box[3],y)]}}return{n,most,box:box.map(v=>Math.round(v/${DPR}))}})()`);
+const kinds = ['左图右字→左图右字', '左图右字→上图下字', '上图下字→上图下字', '上图下字→左图右字', '字在图上→字在图上', '图铺满卡片的顶→上图下字', '图在右边→图在上面'], q = m => '/half/list?mode=' + encodeURIComponent(m), BACK = 'history.back()', FWD = 'history.forward()';
+const hit = s => `document.querySelector(${JSON.stringify(s)}).closest('[data-k-door]').querySelector('.k-hit').click()`, link = s => `document.querySelector(${JSON.stringify(s)}).click()`, turns = [['返回', BACK], ['又打开', FWD], ['再返回', BACK]], at4 = [.12, .3, .5, .75], C1 = hit('[data-testid=c1]'), MOON = hit('[data-testid=moon]');
+// 名字、地址、打开的动作、停在哪几个进度、接着做什么。settle：先停稳，动画从返回开始算
+const cases = [
+  ...kinds.flatMap((k, i) => [[`${k}，纯色`, `/follow/list?k=${i}`, C1, at4, turns], [`${k}，照片`, `/follow/list?k=${i}&img`, C1, at4, turns]]),
+  ['图先到，纯色', '/follow/list?k=1&first', C1, at4, turns], ['图先到，照片', '/follow/list?k=1&first&img', C1, at4, turns],
+  ...['', '外框', '卡片外框', '外框会裁', '大图', '长页'].map(m => [m || '平常的一页', q(m), hit('[data-testid=c]'), at4, turns]), ['小应用', '/small/songs', MOON, at4, turns],
+  ['停稳后返回，途中再点这张卡片', '/follow/list?k=1', C1, [.7, .4, .15], [['再点', hit('.k-win:not([inert]) [data-testid=c1]')], ['返回', BACK]], { settle: true }],
+  ['停稳后返回，途中再点这张卡片，照片', '/follow/list?k=1&img', C1, [.7, .4, .15], [['再点', hit('.k-win:not([inert]) [data-testid=c1]')], ['返回', BACK]], { settle: true }],
+  ['返回途中滚了列表，再打开', '/follow/list?k=1', hit('[data-testid=c3]'), [.6, .3], [['打开', FWD], ['返回', BACK]], { settle: true, wheel: 60 }],
+  ['卡片里的元素自带 transition', '/follow/list?k=1&ease', C1, [.3, .6], turns, { ease: true }], ['卡片里的元素自带 transition，照片', '/follow/list?k=1&img&ease', C1, [.3, .6], turns, { ease: true }],
+  ['开到一半去别的页', '/small/songs', MOON, [.3, .6], [['去关于', link('header a[href$="/about"]')], ['返回', BACK]]], ['开到一半点另一张', '/small/songs', MOON, [.15, .3], [['点另一张', hit('[data-testid=rain]')], ['返回', BACK]]],
+  ['主视觉带路', '/small/menu', hit('[data-testid=to-list]'), [.3, .6], turns], ['整页切换', '/small/menu', link('header a[href$="/about"]'), [.3, .6], turns],
+  ['内容晚到，到了以后返回', '/small/songs?wait=700', MOON, [.3, .6], [['内容到了', '0', 1100], ['返回', BACK], ['又打开', FWD]], { lazy: true }],
+].filter(([k]) => !only || only.split(',').some(o => k.includes(o)));
+let bad = 0, noise = 0; const lines = [], todo = [...cases]; await Promise.all(Array.from({ length: 5 }, async () => { for (let c; (c = todo.shift());) {
+  const [name, url, start, at, acts, { settle, wheel, ease, lazy } = {}] = c, wrong = [], p = await b.page('/blank', 1, true); await p.cdp('Page.enable'); await p.cdp('Emulation.setDeviceMetricsOverride', { width: 1200, height: 800, deviceScaleFactor: 0, mobile: false });
+  const grab = async () => (await p.cdp('Page.captureScreenshot', { format: 'png' })).result.data;
+  for (const u of at) {
+    await p.cdp('Page.navigate', { url: `http://127.0.0.1:${b.port}${url}` }); await sleep(250); if (lazy) await sleep(900); await p.run(CALM); await p.run(FREEZE); if (ease) await p.run(`document.head.lastElementChild.remove()`); if (settle) { await p.run(start + ';0'); await sleep(60); await p.run(CALM); }
+    await p.run(`kineko.pace.slow=40;${settle ? BACK : start};0`); await sleep(120); await p.run(`stop(${u})`); if (wheel) await p.cdp('Input.dispatchMouseEvent', { type: 'mouseWheel', x: 1100, y: 600, deltaX: 0, deltaY: wheel }); await sleep(wheel ? 250 : 60); let was = await grab();
+    for (const [what, act, ms = 100] of acts) { await p.run(act + ';0'); await sleep(ms); await p.run('hush()'); await sleep(30); const now = await grab(), d = await diff(was, now), jump = d.n > 24 || d.most > 14; if (!jump) noise = Math.max(noise, d.most); if (jump) { wrong.push(`走到 ${u} ${what}：${d.n} 块变了，最多差 ${d.most}，在 ${d.box}`); const f = `${out}/${name}-${u}-${what}`; fs.writeFileSync(f + '-1前.png', Buffer.from(was, 'base64')); fs.writeFileSync(f + '-2后.png', Buffer.from(now, 'base64')); } was = now; }
+  }
+  await p.close(); if (wrong.length) bad++; lines.push([cases.indexOf(c), `${wrong.length ? '坏' : '过'}  ${name}${wrong.length ? '\n     ' + wrong.join('\n     ') : `：${at.length} 个进度，${acts.map(a => a[0]).join('、')}，画面都接得上`}`]); } }));
+for (const [, l] of lines.sort((a, b) => a[0] - b[0])) console.log('  ' + l); console.log(bad ? `${bad} 条没过` : `全过，差得最多的一块差 ${noise}`); for (const f of cleanup) await f(); process.exit(bad ? 1 : 0);

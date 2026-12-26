@@ -1,0 +1,22 @@
+// node 复现.mjs <node_modules> <哪份代码的目录> <存图目录>：照他说的走。放慢 5 倍，点开一张，没开完就点垃圾桶。每一帧记下每样东西在哪、多大、多透明；前后各截几张
+import fs from 'node:fs'; import path from 'node:path'; import { pathToFileURL } from 'node:url';
+const [, , nm, home, out] = process.argv, { cleanup, open, sleep, tap } = await import(pathToFileURL(path.join(home, '浏览器.mjs'))), { project } = await import(pathToFileURL(path.join(home, '装包.mjs')));
+const W = +(process.env.W ?? 2560), H = +(process.env.H ?? 1271), DPR = +(process.env.DPR ?? 1.5), SLOW = +(process.env.SLOW ?? 5), AT = +(process.env.AT ?? .55), ACT = process.env.ACT ?? '[aria-label=从歌单里删掉]', CARD = process.env.CARD ?? 'moon', FROM = process.env.FROM ?? '/songs';
+fs.mkdirSync(out, { recursive: true });
+const app = await project(nm, { app: '骨架/小应用.jsx', lib: '骨架/react.jsx' }), b = await open({ '*': app.serve }, [`--window-size=${W},${H + 100}`, `--force-device-scale-factor=${DPR}`]);
+const p = await b.page(FROM, 1, true); await p.cdp('Page.enable'); await p.cdp('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: process.env.SCHEME ?? 'dark' }] }); await p.cdp('Emulation.setDeviceMetricsOverride', { width: W, height: H, deviceScaleFactor: 0, mobile: false }); await p.cdp('Page.reload'); await sleep(1600);
+const shot = async n => fs.writeFileSync(`${out}/${n}.png`, Buffer.from((await p.cdp('Page.captureScreenshot', { format: 'png' })).result.data, 'base64'));
+const mid = s => p.run(`(()=>{const e=kineko.stage.top.win.page.querySelector(${JSON.stringify(s)})??document.querySelector(${JSON.stringify(s)}),r=e.getBoundingClientRect();return[r.left+r.width/2,r.top+r.height/2]})()`);
+// 每一帧：窗口的左上角、整页那边每个零件看得见的那份在哪、多大、多透明；是哪个节点（换了节点编号会变）
+await p.run(`window.ids=new WeakMap();window.nid=0;window.rec=[];(function f(){const S=kineko.stage,s=S.top,w=s.win;if(s.page.path==='/songs/:id'){const t=performance.now(),row={t,u:+w.p.at(t).toFixed(4),n:w.anims.length,win:[w.boxes[0].getBoundingClientRect().left,w.boxes[0].getBoundingClientRect().top].map(v=>+v.toFixed(1)),e:{}};const see=(k,e)=>{if(!e)return;let o=1;for(let x=e;x&&x!==w.el;x=x.parentElement)o*=+getComputedStyle(x).opacity;const r=e.getBoundingClientRect();if(!ids.has(e))ids.set(e,++nid);row.e[k]=[ids.get(e),+r.left.toFixed(1),+r.top.toFixed(1),+r.width.toFixed(1),+o.toFixed(3)]};const slot=s.landing?.slot;for(const n of ['cover','name','note','like'])see('新'+n,slot?.querySelector('[data-part='+n+']'));for(const n of ['cover','name','note','like'])see('旧'+n,w.extra.map(x=>x.querySelector?.('[data-part='+n+']')).find(Boolean));see('垃圾桶',w.page.querySelector('[aria-label=从歌单里删掉]'));see('放',[...w.page.querySelectorAll('button')].find(b=>/放|停/.test(b.textContent)));see('输入框',w.page.querySelector('input'));rec.push(row)}requestAnimationFrame(f)})();0`);
+await p.run(`kineko.pace.slow=${SLOW};0`); await shot('0-点之前');
+await tap(p, ...await mid(`[data-testid=${CARD}]`)); await p.run('window.t0=performance.now();0');
+const until = u => p.run(`(async()=>{while(kineko.stage.top.win.p.at(performance.now())<${u})await new Promise(r=>requestAnimationFrame(r))})()`);
+await until(AT); await shot('1-删之前'); const at = await mid(ACT); await p.run('window.tDel=performance.now();0'); await tap(p, ...at); await shot('2-刚删'); for (const [i, ms] of [[3, 200], [4, 400], [5, 700], [6, 1200]]) { await sleep(ms - (i > 3 ? [200, 400, 700, 1200][i - 4] : 0)); await shot(`${i}-删后`); }
+await sleep(SLOW * 700); await shot('7-停稳');
+const { rec, tDel, bad } = await p.run('({rec,tDel})'); fs.writeFileSync(`${out}/每帧.json`, JSON.stringify({ rec, tDel }));
+// 换手的那一刻前后各五帧
+const k = rec.findIndex(r => r.t > tDel), keys = ['新cover', '新name', '新note', '旧name', '放', '输入框'];
+const chg = rec.findIndex((r, i) => i && rec[i - 1].e.新cover && r.e.新cover?.[0] !== rec[i - 1].e.新cover[0]); console.log('点删除在第', k, '帧，零件换成别的节点在第', chg, '帧，共', rec.length, '帧，窗口动画', rec[Math.max(0, chg - 1)]?.n, '→', rec[chg]?.n);
+const row = r => `u=${r.u} 窗左上 ${r.win} | ` + keys.map(x => `${x} ${r.e[x] ? `#${r.e[x][0]} (${r.e[x][1]},${r.e[x][2]}) 宽${r.e[x][3]} 透${r.e[x][4]}` : '无'}`).join(' | '); const c = chg > 0 ? chg : k; for (let i = Math.max(0, c - 4); i < Math.min(rec.length, c + 8); i++) console.log(i === c ? '→' : ' ', i, row(rec[i])); for (const i of [c + 20, c + 40, c + 80, rec.length - 1]) if (rec[i]) console.log(' ', i, row(rec[i]));
+for (const c of cleanup) await c(); app.clean(); process.exit();

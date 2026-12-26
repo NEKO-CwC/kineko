@@ -1,0 +1,594 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LumenOS · 居家面板</title>
+<style>
+  :root {
+    --ink: #1a2230;
+    --muted: #5d687a;
+    --card: rgba(255, 255, 255, 0.88);
+    --line: rgba(26, 34, 48, 0.1);
+    --accent: #c96f2d;
+    --accent-soft: rgba(201, 111, 45, 0.13);
+    --room-lit: #fde8c8;
+  }
+  body.scene-work {
+    --accent: #2d66b8;
+    --accent-soft: rgba(45, 102, 184, 0.12);
+    --room-lit: #d8e9ff;
+  }
+  body.scene-cinema {
+    --accent: #52489c;
+    --accent-soft: rgba(82, 72, 156, 0.14);
+    --room-lit: #e0dcf8;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", sans-serif;
+    color: var(--ink);
+    background: #f4f1ea;
+    min-height: 100vh;
+    line-height: 1.45;
+  }
+  button { font: inherit; color: inherit; cursor: pointer; background: none; border: none; }
+  button > * { pointer-events: none; }
+
+  .backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    background:
+      radial-gradient(circle at 15% 15%, rgba(252, 211, 162, 0.52), transparent 50%),
+      radial-gradient(circle at 86% 84%, rgba(212, 224, 214, 0.5), transparent 52%),
+      linear-gradient(160deg, #f7f3eb 0%, #ede9e0 100%);
+  }
+  .backdrop.scene-work {
+    background:
+      radial-gradient(circle at 18% 18%, rgba(186, 214, 248, 0.56), transparent 52%),
+      radial-gradient(circle at 84% 80%, rgba(214, 232, 238, 0.52), transparent 52%),
+      linear-gradient(160deg, #eff4f9 0%, #e4ebf2 100%);
+  }
+  .backdrop.scene-cinema {
+    background:
+      radial-gradient(circle at 18% 18%, rgba(196, 190, 235, 0.52), transparent 52%),
+      radial-gradient(circle at 84% 82%, rgba(188, 198, 222, 0.5), transparent 52%),
+      linear-gradient(160deg, #e7e8f1 0%, #dadde9 100%);
+  }
+
+  .shell {
+    position: relative;
+    z-index: 1;
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 24px 28px;
+    display: grid;
+    grid-template-columns: 214px 1fr;
+    gap: 20px;
+    align-items: start;
+  }
+
+  .rail {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .rail-brand {
+    padding: 16px 18px;
+    border-radius: 18px;
+    background: var(--card);
+    border: 1px solid var(--line);
+    margin-bottom: 6px;
+  }
+  .rail-brand strong { font-size: 18px; letter-spacing: 0.04em; display: block; }
+  .rail-brand span { font-size: 12px; color: var(--muted); }
+  .rail-label {
+    font-size: 12px;
+    color: var(--muted);
+    padding: 8px 6px 2px;
+  }
+  .rail-btn {
+    padding: 13px 16px;
+    border-radius: 14px;
+    background: var(--card);
+    border: 1px solid var(--line);
+    text-align: left;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 14px;
+  }
+  .rail-btn:hover { border-color: rgba(26, 34, 48, 0.28); }
+  .rail-btn.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+    font-weight: 600;
+  }
+  .rail-btn small { font-size: 12px; opacity: 0.78; }
+
+  .workspace { display: flex; flex-direction: column; gap: 16px; }
+  .room-bar { display: flex; align-items: center; gap: 10px; }
+  .tab {
+    padding: 8px 16px;
+    border-radius: 999px;
+    background: var(--card);
+    border: 1px solid var(--line);
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .tab:hover { color: var(--ink); border-color: rgba(26, 34, 48, 0.25); }
+  .tab.active {
+    background: var(--accent-soft);
+    border-color: var(--accent);
+    color: var(--accent);
+    font-weight: 600;
+  }
+
+  .bento {
+    display: grid;
+    grid-template-columns: 1.32fr 1fr;
+    grid-template-rows: 266px 242px 98px;
+    gap: 16px;
+    grid-template-areas:
+      "floor climate"
+      "devices devices"
+      "power tip";
+  }
+  .shell.climate-first .bento {
+    grid-template-columns: 1fr 1.25fr;
+    grid-template-rows: 242px 266px 98px;
+    grid-template-areas:
+      "climate devices"
+      "floor devices"
+      "tip power";
+  }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 20px;
+    padding: 18px 20px;
+  }
+  .floor-card { grid-area: floor; display: flex; flex-direction: column; gap: 10px; }
+  .climate-card { grid-area: climate; display: flex; flex-direction: column; justify-content: space-between; }
+  .devices-card { grid-area: devices; display: flex; flex-direction: column; gap: 14px; }
+  .power-card { grid-area: power; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+  .tip-card { grid-area: tip; display: flex; flex-direction: column; justify-content: center; gap: 4px; }
+
+  .card-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .card-top h2 { font-size: 15px; font-weight: 600; }
+  .sub-tag { font-size: 12px; color: var(--muted); }
+
+  .floor-svg { width: 100%; flex: 1; display: block; }
+  .room-zone { cursor: pointer; }
+  .room-bg { fill: #f1f3f6; stroke: #b8c0cc; stroke-width: 1.5; }
+  .room-zone.lit .room-bg { fill: var(--room-lit); }
+  .room-zone.focused .room-bg { stroke: var(--accent); stroke-width: 2.5; }
+  .room-txt { font-size: 13px; font-weight: 600; fill: #263042; pointer-events: none; }
+  .room-sub { font-size: 11px; fill: #626d7f; pointer-events: none; }
+  .furn { fill: none; stroke: #8d97a6; stroke-width: 1.2; pointer-events: none; }
+
+  .temp-row { display: flex; align-items: center; justify-content: space-between; }
+  .temp-num { font-size: 46px; font-weight: 600; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+  .step-group { display: flex; gap: 8px; }
+  .step-btn {
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    border: 1px solid var(--line);
+    background: #fff;
+    font-size: 20px;
+    font-weight: 600;
+  }
+  .step-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .env-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .env-box {
+    padding: 10px 12px;
+    border-radius: 12px;
+    background: rgba(26, 34, 48, 0.04);
+  }
+  .env-box span { display: block; font-size: 11px; color: var(--muted); }
+  .env-box strong { font-size: 14px; }
+
+  .mini-btn {
+    padding: 5px 11px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    font-size: 12px;
+    color: var(--muted);
+    background: #fff;
+  }
+  .mini-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+  .dev-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    flex: 1;
+    align-content: start;
+  }
+  .shell.climate-first .dev-grid { grid-template-columns: repeat(2, 1fr); }
+  .dev-item:not([hidden]) {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .dev-item {
+    padding: 12px 14px;
+    border-radius: 14px;
+    border: 1px solid var(--line);
+    background: rgba(26, 34, 48, 0.03);
+    text-align: left;
+  }
+  .dev-item:hover { border-color: rgba(26, 34, 48, 0.25); }
+  .dev-item.on {
+    background: var(--accent-soft);
+    border-color: var(--accent);
+  }
+  .dev-top { display: flex; align-items: center; justify-content: space-between; width: 100%; }
+  .dev-name { font-size: 14px; font-weight: 600; }
+  .dev-state { font-size: 11px; color: var(--muted); }
+  .dev-item.on .dev-state { color: var(--accent); font-weight: 600; }
+  .dev-meta { font-size: 12px; color: var(--muted); }
+
+  .power-num strong { font-size: 24px; display: block; font-variant-numeric: tabular-nums; }
+  .power-num span { font-size: 12px; color: var(--muted); }
+  .mini-bars { display: flex; align-items: flex-end; gap: 6px; height: 48px; }
+  .mini-bars i { width: 10px; border-radius: 4px; background: var(--accent); opacity: 0.72; display: block; }
+  .tip-card span { font-size: 12px; color: var(--accent); font-weight: 600; }
+  .tip-card p { font-size: 13px; color: var(--muted); }
+
+  .auto-modal {
+    position: fixed;
+    top: 146px;
+    left: max(24px, calc(50% - 250px));
+    width: min(500px, calc(100vw - 48px));
+    z-index: 20;
+    background: #ffffff;
+    border: 1px solid rgba(26, 34, 48, 0.14);
+    border-radius: 22px;
+    box-shadow: 0 28px 70px rgba(18, 28, 45, 0.22);
+    padding: 24px;
+  }
+  .modal-body { display: flex; flex-direction: column; gap: 16px; }
+  .rule-list { display: flex; flex-direction: column; gap: 10px; }
+  .rule-row {
+    padding: 14px 16px;
+    border-radius: 14px;
+    border: 1px solid var(--line);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    text-align: left;
+  }
+  .rule-row.on { background: var(--accent-soft); border-color: var(--accent); }
+  .rule-row strong { display: block; font-size: 14px; }
+  .rule-row span { font-size: 12px; color: var(--muted); }
+  .rule-pill {
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    background: rgba(26, 34, 48, 0.07);
+    color: var(--muted);
+  }
+  .rule-row.on .rule-pill { background: var(--accent); color: #fff; }
+  .modal-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-top: 6px;
+  }
+  .done-btn {
+    padding: 9px 18px;
+    border-radius: 12px;
+    background: var(--ink);
+    color: #fff;
+    font-size: 13px;
+    font-weight: 600;
+  }
+</style>
+</head>
+<body class="scene-morning">
+  <div data-role="backdrop" class="backdrop scene-morning" id="backdrop"></div>
+
+  <div class="shell" id="shell">
+    <aside class="rail">
+      <div class="rail-brand">
+        <strong>LumenOS</strong>
+        <span>128㎡ 住宅 · 晴 21°C</span>
+      </div>
+      <div class="rail-label">居家场景</div>
+      <button data-role="control" data-group="scenes" class="rail-btn active" data-scene="morning">
+        <span>清晨唤醒</span><small>柔光</small>
+      </button>
+      <button data-role="control" data-group="scenes" class="rail-btn" data-scene="work">
+        <span>专注办公</span><small>明净</small>
+      </button>
+      <button data-role="control" data-group="scenes" class="rail-btn" data-scene="cinema">
+        <span>夜间影院</span><small>低照</small>
+      </button>
+
+      <div class="rail-label">布局与定时</div>
+      <button data-role="control" data-group="rail-actions" class="rail-btn" id="swap-btn">
+        <span>温控优先排布</span><small>切换</small>
+      </button>
+      <button data-role="control" data-group="rail-actions" class="rail-btn" id="open-auto">
+        <span>自动化定时</span><small id="auto-count">2 条开启</small>
+      </button>
+    </aside>
+
+    <div class="workspace">
+      <nav class="room-bar">
+        <button data-role="control" data-group="rooms" class="tab active" data-room="all">全部空间</button>
+        <button data-role="control" data-group="rooms" class="tab" data-room="living">客厅</button>
+        <button data-role="control" data-group="rooms" class="tab" data-room="study">书房</button>
+        <button data-role="control" data-group="rooms" class="tab" data-room="bed">卧室</button>
+      </nav>
+
+      <main class="bento">
+        <section data-role="anchor" class="card floor-card" id="floorplan">
+          <div class="card-top">
+            <h2>空间平面</h2>
+            <span class="sub-tag" id="floor-status">清晨唤醒 · 3 台运行中</span>
+          </div>
+          <svg class="floor-svg" viewBox="0 0 460 186" aria-label="户型平面图">
+            <rect x="8" y="8" width="444" height="170" rx="12" fill="#e6eaef"/>
+            <g class="room-zone lit" data-zone="living">
+              <rect class="room-bg" x="16" y="16" width="206" height="154" rx="8"/>
+              <rect class="furn" x="34" y="96" width="96" height="32" rx="6"/>
+              <rect class="furn" x="50" y="64" width="64" height="18" rx="4"/>
+              <text class="room-txt" x="32" y="42">客厅</text>
+              <text class="room-sub" x="32" y="58" id="sub-living">2 / 2 开启</text>
+            </g>
+            <g class="room-zone lit" data-zone="study">
+              <rect class="room-bg" x="230" y="16" width="102" height="154" rx="8"/>
+              <rect class="furn" x="246" y="114" width="70" height="24" rx="4"/>
+              <circle class="furn" cx="281" cy="96" r="10"/>
+              <text class="room-txt" x="246" y="42">书房</text>
+              <text class="room-sub" x="246" y="58" id="sub-study">1 / 2 开启</text>
+            </g>
+            <g class="room-zone" data-zone="bed">
+              <rect class="room-bg" x="340" y="16" width="104" height="154" rx="8"/>
+              <rect class="furn" x="356" y="92" width="72" height="58" rx="6"/>
+              <rect class="furn" x="364" y="100" width="24" height="14" rx="3"/>
+              <rect class="furn" x="396" y="100" width="24" height="14" rx="3"/>
+              <text class="room-txt" x="356" y="42">卧室</text>
+              <text class="room-sub" x="356" y="58" id="sub-bed">0 / 2 开启</text>
+            </g>
+          </svg>
+        </section>
+
+        <section data-role="primary" class="card climate-card" id="climate-card">
+          <div class="card-top">
+            <h2>室内环境</h2>
+            <span class="sub-tag" id="climate-mode">自然通风 · 舒适</span>
+          </div>
+          <div class="temp-row">
+            <div class="temp-num" id="temp-val">22°C</div>
+            <div class="step-group">
+              <button class="step-btn" id="temp-down" aria-label="降温">−</button>
+              <button class="step-btn" id="temp-up" aria-label="升温">+</button>
+            </div>
+          </div>
+          <div class="env-grid">
+            <div class="env-box"><span>相对湿度</span><strong id="hum-val">48%</strong></div>
+            <div class="env-box"><span>空气质量</span><strong id="aqi-val">PM2.5 11 · 优</strong></div>
+          </div>
+        </section>
+
+        <section data-role="primary" class="card devices-card" id="devices-card">
+          <div class="card-top">
+            <div>
+              <h2>房间设备</h2>
+            </div>
+            <div class="room-bar">
+              <span class="sub-tag" id="dev-count">3 / 6 开启</span>
+              <button class="mini-btn" id="sort-btn">开启项置顶</button>
+            </div>
+          </div>
+          <div class="dev-grid" id="dev-grid">
+            <button class="dev-item on" id="dev-0" data-id="0">
+              <span class="dev-top"><span class="dev-name">客厅主灯</span><span class="dev-state">已开启</span></span>
+              <span class="dev-meta">客厅 · 45W</span>
+            </button>
+            <button class="dev-item on" id="dev-1" data-id="1">
+              <span class="dev-top"><span class="dev-name">客厅新风</span><span class="dev-state">已开启</span></span>
+              <span class="dev-meta">客厅 · 32W</span>
+            </button>
+            <button class="dev-item" id="dev-2" data-id="2">
+              <span class="dev-top"><span class="dev-name">书房台灯</span><span class="dev-state">待机</span></span>
+              <span class="dev-meta">书房 · 18W</span>
+            </button>
+            <button class="dev-item on" id="dev-3" data-id="3">
+              <span class="dev-top"><span class="dev-name">书房百叶帘</span><span class="dev-state">已开启</span></span>
+              <span class="dev-meta">书房 · 12W</span>
+            </button>
+            <button class="dev-item" id="dev-4" data-id="4">
+              <span class="dev-top"><span class="dev-name">卧室床头灯</span><span class="dev-state">待机</span></span>
+              <span class="dev-meta">卧室 · 14W</span>
+            </button>
+            <button class="dev-item" id="dev-5" data-id="5">
+              <span class="dev-top"><span class="dev-name">卧室加湿器</span><span class="dev-state">待机</span></span>
+              <span class="dev-meta">卧室 · 26W</span>
+            </button>
+          </div>
+        </section>
+
+        <div data-role="secondary" data-group="metrics" class="card power-card" id="metric-power">
+          <div class="power-num">
+            <span>全屋实时功耗</span>
+            <strong id="power-val">89 W</strong>
+          </div>
+          <div class="mini-bars" id="power-bars">
+            <i style="height:44%"></i><i style="height:60%"></i><i style="height:52%"></i><i style="height:68%"></i><i style="height:58%"></i>
+          </div>
+        </div>
+
+        <div data-role="secondary" data-group="metrics" class="card tip-card" id="metric-tip">
+          <span>节能建议</span>
+          <p id="tip-text">当前处于清晨模式，室外温度适宜，新风以低噪档运行。</p>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <section data-role="primary" data-over hidden class="auto-modal" id="auto-modal">
+    <div class="modal-body">
+      <div class="card-top">
+        <h2>自动化定时规则</h2>
+        <span class="sub-tag">点击规则切换启停</span>
+      </div>
+      <div class="rule-list">
+        <button class="rule-row on" data-rule="0">
+          <div><strong>07:30 · 日出渐亮</strong><span>客厅主灯与书房百叶帘自动打开</span></div>
+          <span class="rule-pill">已启用</span>
+        </button>
+        <button class="rule-row on" data-rule="1">
+          <div><strong>19:00 · 归家新风</strong><span>全屋新风切换高风量 20 分钟</span></div>
+          <span class="rule-pill">已启用</span>
+        </button>
+        <button class="rule-row" data-rule="2">
+          <div><strong>23:30 · 夜间省电</strong><span>关闭客厅照明，室温自动下调至 20°C</span></div>
+          <span class="rule-pill">未启用</span>
+        </button>
+      </div>
+      <div class="modal-foot">
+        <span class="sub-tag" id="modal-summary">当前已启用 2 / 3 条定时规则</span>
+        <button class="done-btn" id="close-auto">完成</button>
+      </div>
+    </div>
+  </section>
+
+  <script type="module">
+    import { stage } from '../23-stage/stage.js'
+
+    const SCENES = {
+      morning: { name: '清晨唤醒', temp: 22, hum: '48%', mode: '自然通风 · 舒适', on: [0, 1, 3], tip: '当前处于清晨模式，室外温度适宜，新风以低噪档运行。' },
+      work:    { name: '专注办公', temp: 23, hum: '45%', mode: '恒温除湿 · 静音', on: [1, 2, 3], tip: '书房台灯与百叶帘已联动，减少屏幕眩光。' },
+      cinema:  { name: '夜间影院', temp: 21, hum: '52%', mode: '低噪恒温 · 柔湿', on: [1, 4, 5], tip: '主照明已关闭，卧室加湿器与暖光氛围灯开启。' }
+    }
+    const DEVICES = [
+      { id: 0, room: 'living', watts: 45 },
+      { id: 1, room: 'living', watts: 32 },
+      { id: 2, room: 'study',  watts: 18 },
+      { id: 3, room: 'study',  watts: 12 },
+      { id: 4, room: 'bed',    watts: 14 },
+      { id: 5, room: 'bed',    watts: 26 }
+    ]
+
+    const state = {
+      scene: 'morning',
+      room: 'all',
+      temp: 22,
+      climateFirst: false,
+      modal: false,
+      on: new Set([0, 1, 3]),
+      rules: [true, true, false]
+    }
+
+    const $ = id => document.getElementById(id)
+    const sceneBtns = [...document.querySelectorAll('[data-scene]')]
+    const roomTabs = [...document.querySelectorAll('[data-room]')]
+    const zones = [...document.querySelectorAll('[data-zone]')]
+    const devEls = [...document.querySelectorAll('[data-id]')]
+    const ruleEls = [...document.querySelectorAll('[data-rule]')]
+    const pBars = [...document.querySelectorAll('#power-bars i')]
+
+    function sync() {
+      const sc = SCENES[state.scene]
+      document.body.className = `scene-${state.scene}`
+      $('backdrop').className = `backdrop scene-${state.scene}`
+      $('shell').classList.toggle('climate-first', state.climateFirst)
+      $('swap-btn').classList.toggle('active', state.climateFirst)
+      $('swap-btn').querySelector('span').textContent = state.climateFirst ? '恢复默认排布' : '温控优先排布'
+      $('open-auto').classList.toggle('active', state.modal)
+      $('auto-modal').hidden = !state.modal
+
+      sceneBtns.forEach(b => b.classList.toggle('active', b.dataset.scene === state.scene))
+      roomTabs.forEach(b => b.classList.toggle('active', b.dataset.room === state.room))
+
+      let totalW = 0
+      const roomOn = { living: 0, study: 0, bed: 0 }
+      devEls.forEach(el => {
+        const d = DEVICES[Number(el.dataset.id)]
+        const active = state.on.has(d.id)
+        el.classList.toggle('on', active)
+        el.querySelector('.dev-state').textContent = active ? '已开启' : '待机'
+        el.hidden = state.room !== 'all' && d.room !== state.room
+        if (active) { totalW += d.watts; roomOn[d.room]++ }
+      })
+
+      zones.forEach(g => {
+        const z = g.dataset.zone
+        g.classList.toggle('lit', roomOn[z] > 0)
+        g.classList.toggle('focused', state.room === z)
+        $(`sub-${z}`).textContent = `${roomOn[z]} / 2 开启`
+      })
+
+      $('floor-status').textContent = `${sc.name} · ${state.on.size} 台运行中`
+      $('dev-count').textContent = `${state.on.size} / 6 开启`
+      $('temp-val').textContent = `${state.temp}°C`
+      $('hum-val').textContent = sc.hum
+      $('climate-mode').textContent = state.temp <= 20 ? '节能降温 · 静音' : sc.mode
+      $('power-val').textContent = `${totalW} W`
+      $('tip-text').textContent = totalW > 100 ? '当前开启设备较多，可点击右上角快速整理或切换场景。' : sc.tip
+
+      const ratio = Math.min(1, totalW / 147)
+      ;[0.65, 0.9, 0.78, 1, 0.85].forEach((k, i) => {
+        pBars[i].style.height = `${Math.max(14, Math.round(ratio * k * 100))}%`
+      })
+
+      const enabled = state.rules.filter(Boolean).length
+      $('auto-count').textContent = `${enabled} 条开启`
+      $('modal-summary').textContent = `当前已启用 ${enabled} / 3 条定时规则`
+      ruleEls.forEach((el, i) => {
+        el.classList.toggle('on', state.rules[i])
+        el.querySelector('.rule-pill').textContent = state.rules[i] ? '已启用' : '未启用'
+      })
+    }
+
+    sceneBtns.forEach(b => {
+      b.onclick = e => stage.change(() => {
+        state.scene = b.dataset.scene
+        state.temp = SCENES[state.scene].temp
+        state.on = new Set(SCENES[state.scene].on)
+        sync()
+      }, { by: e })
+    })
+    roomTabs.forEach(b => {
+      b.onclick = e => stage.change(() => { state.room = b.dataset.room; sync() }, { by: e })
+    })
+    zones.forEach(g => {
+      g.onclick = e => stage.change(() => {
+        state.room = state.room === g.dataset.zone ? 'all' : g.dataset.zone
+        sync()
+      }, { by: e })
+    })
+    devEls.forEach(el => {
+      el.onclick = e => stage.change(() => {
+        const id = Number(el.dataset.id)
+        state.on.has(id) ? state.on.delete(id) : state.on.add(id)
+        sync()
+      }, { by: e })
+    })
+    $('sort-btn').onclick = e => stage.change(() => {
+      const grid = $('dev-grid')
+      const sorted = [...grid.children].sort((a, b) => Number(state.on.has(Number(b.dataset.id))) - Number(state.on.has(Number(a.dataset.id))))
+      sorted.forEach(node => grid.appendChild(node))
+    }, { by: e })
+    $('temp-down').onclick = e => stage.change(() => { state.temp = Math.max(16, state.temp - 1); sync() }, { by: e })
+    $('temp-up').onclick = e => stage.change(() => { state.temp = Math.min(28, state.temp + 1); sync() }, { by: e })
+    $('swap-btn').onclick = e => stage.change(() => { state.climateFirst = !state.climateFirst; sync() }, { by: e })
+    $('open-auto').onclick = e => stage.change(() => { state.modal = !state.modal; sync() }, { by: e })
+    $('close-auto').onclick = e => stage.change(() => { state.modal = false; sync() }, { by: e })
+    ruleEls.forEach((el, i) => {
+      el.onclick = e => stage.change(() => { state.rules[i] = !state.rules[i]; sync() }, { by: e })
+    })
+  </script>
+</body>
+</html>

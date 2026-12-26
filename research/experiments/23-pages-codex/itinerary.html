@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>洱海两日 · 山海手帐</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;color:#173f42;font:16px/1.5 system-ui,sans-serif}
+#ground{position:fixed;inset:0;z-index:-1;background:#f6f6ef}
+header{position:relative;isolation:isolate;background:#ffedc7;height:244px;padding-top:46px}
+svg{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
+header div,nav,main,footer{width:min(1120px,92%);margin:auto}
+h1{font:700 54px/1.3 serif;letter-spacing:.08em;margin:9px 0}
+nav{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:26px 0}
+nav b{margin-right:auto}
+button{font:inherit;color:inherit;cursor:pointer;border:1px solid #bdccc3;border-radius:12px;padding:10px 16px;background:#fff}
+main{display:grid;gap:20px;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));align-items:start}
+main>*{background:#deebe4;padding:20px;border-radius:20px}
+main section+section{background:#f7e6cf}
+aside{background:#e5e8f0}
+h2{margin:0 0 16px;font-size:20px}
+main div{display:grid;gap:12px}
+main div:has(:nth-child(4)) button{padding:9px 14px;font-size:16px}
+main div:has(:nth-child(4)) small{display:inline;margin-left:1em}
+main div:not(:has(button)):after{content:"暂无地点";padding:16px}
+main button{border:0;padding:16px 20px;text-align:left;font-size:18px;font-weight:650}
+main button:before{content:"↗";float:right;color:#6c8581}
+small{display:block;color:#59706c;font:14px/1.6 system-ui,sans-serif}
+footer{padding-top:22px;color:#59706c}
+#edit{position:fixed;z-index:5;inset:0;margin:auto;width:min(430px,94%);height:fit-content;background:#fffdf6;padding:30px;border-radius:20px;box-shadow:0 0 0 100vmax #102e3e66}
+#edit button:disabled{background:#184e49;color:white;opacity:1;cursor:default}
+#close{float:right}
+@media(max-width:740px){svg{opacity:.32}nav b{width:100%}}
+</style>
+</head>
+<body>
+<div data-role="backdrop" id="ground"></div>
+<header data-role="anchor">
+  <svg viewBox="0 0 1280 244" preserveAspectRatio="none" aria-hidden="true">
+    <circle cx="955" cy="101" r="71" fill="#ff996a"/>
+    <path fill="#a2c6b9" d="M296 218L630 84 700 119 844 61 1010 143 1190 42 1280 73V244H296Z"/>
+    <path fill="#477f7c" d="M310 212L621 145 689 170 808 130 902 164 1125 95 1280 136V244H310Z"/>
+    <path fill="#84c7c5" d="M0 227Q200 220 440 182H1280V244H0Z"/>
+    <path fill="#fff6d9" d="M1054 193h-39l39-60zm6 0v-46l24 46z"/>
+    <path fill="#204951" d="M1006 198h85l-14 10h-57z"/>
+    <path stroke="#ffedc7" stroke-width="3" d="M815 202h125m-76 12h93m81 6h71m-582-15h150m465 15h90"/>
+  </svg>
+  <div>山海手帐　/　云南 · 大理
+    <h1>洱海两日</h1>
+    2026 年 5 月 16 日 — 17 日
+  </div>
+</header>
+
+<div id="plan">
+  <nav>
+    <b data-role="secondary" id="count">已安排 4 个地点</b>
+    <button data-role="control" data-group="tools" id="swap">⇄　对调两天</button>
+    <button data-role="control" data-group="tools" id="toggle">收起备选</button>
+  </nav>
+  <main>
+    <section data-role="primary">
+      <h2>周六　05.16</h2>
+      <div id="sat">
+        <button data-role="control" data-tip="日出前到码头，沿湖边步道向北走。">龙龛码头<small>看日出 · 1 小时</small></button>
+        <button data-role="control" data-tip="从南门进，沿叶榆路走到北门菜市场。">大理古城<small>老街 · 2 小时</small></button>
+      </div>
+    </section>
+    <section data-role="primary">
+      <h2>周日　05.17</h2>
+      <div id="sun">
+        <button data-role="control" data-tip="先逛四方街，再沿田埂走到转角楼。">喜洲古镇<small>白族民居 · 2 小时</small></button>
+        <button data-role="control" data-tip="留出傍晚的时间，在东岸等苍山落日。">双廊<small>湖畔散步 · 2 小时</small></button>
+      </div>
+    </section>
+    <aside data-role="secondary" id="spare">
+      <h2>备选地点</h2>
+      <div id="pool">
+        <button data-role="control" data-tip="在村口租一辆单车，沿生态廊道向南骑。">才村<small>骑行 · 1 小时</small></button>
+        <button data-role="control" data-tip="从村头的扎染作坊开始，预留晾晒时间。">周城<small>扎染体验 · 2 小时</small></button>
+      </div>
+    </aside>
+  </main>
+  <footer data-role="secondary">点开地点查看旅行笔记，或把它移到另一天。</footer>
+</div>
+
+<section data-role="primary" data-over hidden id="edit" role="dialog" aria-modal="true" aria-labelledby="name">
+  <button data-role="control" id="close">关闭</button>
+  <h2 id="name"></h2>
+  <p id="tip"></p>
+  <p>安排到</p>
+  <button data-role="control" value="sat">周六</button>
+  <button data-role="control" value="sun">周日</button>
+  <button data-role="control" value="pool">备选</button>
+</section>
+
+<script type="module">
+import { stage } from '../23-stage/stage.js'
+const $ = id => document.getElementById(id)
+const sat = $('sat'), sun = $('sun'), spare = $('spare')
+let card
+
+function close() {
+  $('edit').hidden = true
+  $('plan').inert = false
+  card.focus()
+}
+
+document.onclick = e => {
+  const b = e.target.closest('button')
+  if (!b) return
+
+  stage.change(() => {
+    if (b.id === 'swap') {
+      const first = [...sat.children]
+      sat.append(...sun.children)
+      sun.append(...first)
+    } else if (b.id === 'toggle') {
+      spare.hidden = !spare.hidden
+    } else if (b.dataset.tip) {
+      card = b
+      $('name').textContent = b.firstChild.data
+      $('tip').textContent = b.dataset.tip
+      for (const x of document.querySelectorAll('#edit [value]'))
+        x.disabled = x.value === b.parentElement.id
+      $('edit').hidden = false
+      $('plan').inert = true
+      $('close').focus()
+    } else {
+      if (b.value) $(b.value).append(card)
+      if (b.value === 'pool') spare.hidden = false
+      close()
+    }
+    $('toggle').textContent = spare.hidden ? '展开备选' : '收起备选'
+    $('count').textContent = '已安排 ' + (sat.childElementCount + sun.childElementCount) + ' 个地点'
+  }, { by: e })
+}
+
+document.onkeydown = e => {
+  if (e.key === 'Escape' && !$('edit').hidden)
+    stage.change(close, { by: e })
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,13 @@
+*{box-sizing:border-box}body{margin:0;font:14px/1.5 system-ui;color:#222;background:#fafafa}a{color:inherit}
+.disc{width:240px;height:240px;border-radius:50%;background:#ff00aa;display:grid;place-items:center;align-content:center;gap:8px;color:#fff}.disc input{width:90px}.spin{width:20px;height:20px;border:2px solid #ffd0ee;border-right-color:transparent;border-radius:50%;animation:spin 3s linear infinite}@keyframes spin{to{rotate:360deg}}
+.home{height:100%;display:grid;place-items:center}.middle{display:flex;gap:40px;align-items:center}.big{width:360px;height:360px}.menu{display:grid;gap:12px}.menu a{display:block;width:260px;padding:18px;background:#345;color:#fff;text-decoration:none}
+.bar{display:flex;gap:16px;align-items:center;padding:16px;background:#fff}.small{width:64px;height:64px}.corner{position:absolute;right:24px;top:24px;width:96px;height:96px}
+.songs ul{--tint:#d5e4f3;color:#235;letter-spacing:.02em;list-style:none;margin:0;padding:16px;display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.card{display:grid;gap:4px;padding:12px;background:var(--tint,#dde8f5);text-decoration:none;border-radius:8px}.card .cover{height:90px;background:#58a}.card.loud{background:#ffe9b0}.card button{justify-self:end}
+.\-translate-x-0\.5{translate:-2px 0}.transition-all{transition:all .15s}
+.song{padding:32px;position:relative;letter-spacing:.2em;color:#a33}.cover-big{width:560px;height:360px}.song>p{max-width:640px}
+.settings label{display:block;padding:6px 16px}.tip{margin:0;padding:24px;background:#fff3c4}.online section{padding:12px 16px}.about p{margin:0;padding:6px 16px}
+.frame{display:grid;grid-template-columns:180px 1fr;height:80vh;margin:30px 0 0}.top{width:600px;height:40px;background:#cfd8e3}
+.row{display:flex;width:900px;margin:40px;background:#eee}.third{width:30%;height:120px;margin-left:3%;background:#cde;display:grid;place-items:center}
+/* 量的时候：圆盘是一整块粉的，第 6 张卡片是一整块绿的，逐帧截图里好找。里面的东西照样活着，只是看不见。别处不许有偏红的字，会混进去 */
+.plain .song{color:#555}
+.plain .disc *,.plain [data-song="6"] *{visibility:hidden}.plain [data-song="6"]{background:#00b400}

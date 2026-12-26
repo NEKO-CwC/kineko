@@ -1,0 +1,15 @@
+// 小影院在他两台机器的窗口大小下各走一遍：平常速度，逐帧看有没有跳、有没有报错、停稳和重新打开是不是一样
+import { cleanup, click, open, sleep } from '../../../浏览器.mjs';
+const base = process.env.BASE, [, , W, H, D] = process.argv.map(Number), b = await open({}, [`--window-size=${W},${H}`]), errs = []; b.events.add(d => { if (d.method === 'Runtime.exceptionThrown') errs.push(d.params.exceptionDetails.exception?.description?.slice(0, 200)); });
+const p = await b.page('/'); await p.cdp('Page.enable'); await p.cdp('Runtime.enable'); await p.cdp('Emulation.setDeviceMetricsOverride', { width: W, height: H, deviceScaleFactor: D, mobile: false });
+await p.cdp('Page.navigate', { url: base + '/cinema/' }); await sleep(1800);
+const VIS = "e.checkVisibility({visibilityProperty:true})&&!e.closest('[inert]')", box = js => p.run(`(()=>{const r=(${js}).getBoundingClientRect();return[r.left+Math.min(300,r.width/2),r.top+r.height/2]})()`);
+// 标题、收藏按钮、海报，逐帧量眼睛看到的位置，找一帧里跳得最远的
+await p.run(`window.rec=()=>{window.log=[];const t0=performance.now();(function f(t){const s=[...kineko.stage.scenes.values()].find(s=>s.win.moving&&s.win.kind==='card'&&s.win.from),o={};if(s)for(const m of s.win.mind.values())if(m?.f?.el){const a=m.f.el.getBoundingClientRect(),b=m.se.getBoundingClientRect(),oa=+getComputedStyle(m.f.el).opacity,ob=+getComputedStyle(m.se).opacity;o[m.name]=[oa>.05?[a.left,a.top]:null,ob>.05?[b.left,b.top]:null]}log.push([t-t0,o]);if(t-t0<1400)requestAnimationFrame(f)})(t0)};window.worst=()=>{const v={};let gap=0;for(let i=1;i<log.length;i++){gap=Math.max(gap,log[i][0]-log[i-1][0]);for(const n in log[i][1])for(const k of [0,1]){const a=log[i-1][1][n]?.[k],c=log[i][1][n][k];if(a&&c)v[n]=Math.max(v[n]??0,Math.round(Math.hypot(a[0]-c[0],a[1]-c[1])))}}return{一帧里最多走:v,最长一格毫秒:Math.round(gap)}}`);
+const o = {}; await click(p, W / 2, H / 2); await sleep(1500);
+for (const i of [0, 1, 3]) { await p.run('rec()'); await click(p, ...(await box(`[...document.querySelectorAll('[data-k-door]')].filter(e=>${VIS})[${i}]`))); await sleep(1500); o['第' + (i + 1) + '张去'] = await p.run('worst()'); await p.run('rec()'); await p.run('history.back()'); await sleep(1500); o['第' + (i + 1) + '张回'] = await p.run('worst()'); }
+// 影片页最底下还有两张卡片，连着点三层，再一路退回来
+await click(p, ...(await box(`[...document.querySelectorAll('[data-k-door]')].filter(e=>${VIS})[0]`))); await sleep(1300); const path = [await p.run('location.pathname')];
+for (let i = 0; i < 2; i++) { await p.run(`[...document.querySelectorAll('.k-page')].filter(e=>${VIS}).at(-1).scrollTop=1e5`); await sleep(400); await click(p, ...(await box(`[...document.querySelectorAll('.k-page [data-k-door]')].filter(e=>${VIS}).at(-1)`))); await sleep(1300); path.push(await p.run('location.pathname')); }
+for (let i = 0; i < 3; i++) { await p.run('history.back()'); await sleep(1300); path.push(await p.run('location.pathname')); }
+console.log(W + '×' + H + '@' + D, JSON.stringify(o, null, 0)); console.log('连着进三层再退回来', path.map(decodeURI).join(' → ')); console.log('报错', errs); for (const f of cleanup) await f(); process.exit();

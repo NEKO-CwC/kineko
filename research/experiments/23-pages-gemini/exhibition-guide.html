@@ -1,0 +1,496 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FORMA · 当代器物展导览</title>
+<style>
+  :root {
+    --ink: #221e1a;
+    --muted: #695f55;
+    --card: rgba(252, 249, 244, 0.86);
+    --sheet: #fbf8f3;
+    --line: rgba(34, 30, 26, 0.13);
+    --accent: #a64b2a;
+    --accent-soft: rgba(166, 75, 42, 0.12);
+    --plinth: #e7dfd4;
+  }
+  body.hall-1 { --accent: #3d6b5e; --accent-soft: rgba(61, 107, 94, 0.12); }
+  body.hall-2 { --accent: #475a7d; --accent-soft: rgba(71, 90, 125, 0.12); }
+  body.dim {
+    --ink: #f2ece3;
+    --muted: #b0a79b;
+    --card: rgba(28, 25, 22, 0.84);
+    --sheet: #201d1a;
+    --line: rgba(242, 236, 227, 0.14);
+    --plinth: #2d2924;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", sans-serif;
+    color: var(--ink);
+    background: #efe8de;
+    min-height: 100vh;
+    line-height: 1.55;
+  }
+  button { font: inherit; color: inherit; cursor: pointer; background: none; border: none; }
+  button > * { pointer-events: none; }
+
+  .backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    background:
+      radial-gradient(circle at 50% 12%, rgba(212, 162, 128, 0.3), transparent 54%),
+      linear-gradient(180deg, #f3ece2 0%, #e7ddd0 100%);
+  }
+  .backdrop.hall-1 {
+    background:
+      radial-gradient(circle at 50% 12%, rgba(140, 178, 166, 0.3), transparent 54%),
+      linear-gradient(180deg, #ecf1ee 0%, #dfe7e2 100%);
+  }
+  .backdrop.hall-2 {
+    background:
+      radial-gradient(circle at 50% 12%, rgba(154, 170, 198, 0.3), transparent 54%),
+      linear-gradient(180deg, #eef0f5 0%, #e2e5ee 100%);
+  }
+  .backdrop.dim {
+    background:
+      radial-gradient(circle at 50% 22%, rgba(214, 174, 126, 0.18), transparent 48%),
+      linear-gradient(180deg, #181513 0%, #0f0d0b 100%);
+  }
+
+  .page {
+    position: relative;
+    z-index: 1;
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 24px 32px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  .masthead {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--line);
+  }
+  .title-lockup { display: flex; align-items: baseline; gap: 14px; }
+  .title-lockup strong {
+    font-family: Georgia, "Songti SC", "Noto Serif SC", serif;
+    font-size: 22px;
+    letter-spacing: 0.18em;
+  }
+  .title-lockup span { font-size: 13px; color: var(--muted); }
+  .tool-row { display: flex; gap: 10px; }
+  .ctrl-btn {
+    padding: 8px 15px;
+    border-radius: 6px;
+    border: 1px solid var(--line);
+    background: var(--card);
+    font-size: 13px;
+  }
+  .ctrl-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .ctrl-btn.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+  .gallery-grid {
+    display: grid;
+    grid-template-columns: 1.38fr 1fr;
+    grid-template-rows: 306px 162px 104px;
+    gap: 18px;
+    grid-template-areas:
+      "anchor anchor"
+      "essay essay"
+      "strip meta";
+  }
+  .page.catalog .gallery-grid {
+    grid-template-columns: 468px 1fr;
+    grid-template-rows: 96px 362px 104px;
+    grid-template-areas:
+      "anchor strip"
+      "anchor essay"
+      "meta essay";
+  }
+
+  .art-frame {
+    grid-area: anchor;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 18px 24px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .frame-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 12px;
+    color: var(--muted);
+    letter-spacing: 0.08em;
+  }
+  .art-svg { width: 100%; flex: 1; display: block; }
+  .piece { display: none; }
+  .piece.active { display: inline; }
+  .plinth-fill { fill: var(--plinth); }
+
+  .essay-card {
+    grid-area: essay;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 20px 26px;
+    display: grid;
+    grid-template-columns: 270px 1fr;
+    gap: 24px;
+    align-items: center;
+  }
+  .page.catalog .essay-card {
+    grid-template-columns: 1fr;
+    align-content: space-between;
+    padding: 28px 30px;
+  }
+  .work-head h1 {
+    font-family: Georgia, "Songti SC", "Noto Serif SC", serif;
+    font-size: 26px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+  }
+  .work-meta { font-size: 13px; color: var(--muted); margin-top: 6px; }
+  .fav-btn {
+    margin-top: 12px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .fav-btn.saved { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); font-weight: 600; }
+  .work-copy p { font-size: 14px; line-height: 1.75; }
+  .work-copy small { display: block; margin-top: 10px; font-size: 12px; color: var(--muted); }
+
+  .exhibit-strip {
+    grid-area: strip;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+  }
+  .work-tab {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 14px 16px;
+    text-align: left;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .work-tab:hover { border-color: var(--accent); }
+  .work-tab.active {
+    background: var(--accent-soft);
+    border-color: var(--accent);
+  }
+  .work-tab span { font-size: 11px; color: var(--muted); letter-spacing: 0.08em; }
+  .work-tab strong { font-size: 14px; font-weight: 600; }
+
+  .meta-strip {
+    grid-area: meta;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+  .info-card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 14px 16px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 4px;
+  }
+  .info-card span { font-size: 11px; color: var(--muted); letter-spacing: 0.06em; }
+  .info-card strong { font-size: 13px; font-weight: 600; }
+
+  .tour-sheet {
+    position: fixed;
+    left: max(24px, calc(50% - 460px));
+    width: min(920px, calc(100vw - 48px));
+    bottom: 24px;
+    z-index: 20;
+    background: var(--sheet);
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    box-shadow: 0 24px 64px rgba(15, 12, 10, 0.32);
+    padding: 22px 26px;
+  }
+  .sheet-inner { display: flex; flex-direction: column; gap: 18px; }
+  .sheet-head { display: flex; align-items: center; justify-content: space-between; }
+  .sheet-head h2 {
+    font-family: Georgia, "Songti SC", "Noto Serif SC", serif;
+    font-size: 18px;
+  }
+  .sheet-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  .choice-label { font-size: 12px; color: var(--muted); margin-bottom: 8px; }
+  .choice-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .choice {
+    padding: 10px 8px;
+    border-radius: 8px;
+    border: 1px solid var(--line);
+    font-size: 13px;
+  }
+  .choice.active { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); font-weight: 600; }
+  .sheet-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-top: 10px;
+    border-top: 1px solid var(--line);
+  }
+  .sheet-foot p { font-size: 13px; color: var(--muted); }
+  .confirm-btn {
+    padding: 10px 20px;
+    border-radius: 8px;
+    background: var(--accent);
+    color: #fff;
+    font-size: 13px;
+    font-weight: 600;
+  }
+</style>
+</head>
+<body class="hall-0">
+  <div data-role="backdrop" class="backdrop hall-0" id="backdrop"></div>
+
+  <div class="page" id="page">
+    <header class="masthead">
+      <div class="title-lockup">
+        <strong>FORMA</strong>
+        <span>2026 当代器物展 · 策展导览</span>
+      </div>
+      <div class="tool-row">
+        <button data-role="control" data-group="tools" class="ctrl-btn" id="layout-btn">对照视图</button>
+        <button data-role="control" data-group="tools" class="ctrl-btn" id="light-btn">展厅暗光</button>
+        <button data-role="control" data-group="tools" class="ctrl-btn" id="book-btn">预约与讲解</button>
+      </div>
+    </header>
+
+    <main class="gallery-grid">
+      <figure data-role="anchor" class="art-frame" id="art-frame">
+        <div class="frame-top">
+          <span id="plate-no">PLATE 01 / 03</span>
+          <span id="hall-tag">第一展厅 · 陶土</span>
+        </div>
+        <svg class="art-svg" viewBox="0 0 460 220" aria-hidden="true">
+          <rect class="plinth-fill" x="110" y="182" width="240" height="24" rx="4"/>
+          <ellipse cx="230" cy="182" rx="74" ry="8" fill="#000" opacity="0.12"/>
+
+          <g class="piece active" data-piece="0">
+            <path d="M188 74 C160 80 156 120 182 128" fill="none" stroke="#9e4728" stroke-width="7" stroke-linecap="round"/>
+            <path d="M272 74 C300 80 304 120 278 128" fill="none" stroke="#9e4728" stroke-width="7" stroke-linecap="round"/>
+            <path d="M198 42 L262 42 L254 64 C284 86 286 146 254 180 L206 180 C174 146 176 86 206 64 Z" fill="#c25e39"/>
+            <path d="M196 42 L264 42 L264 50 L196 50 Z" fill="#8f3d20"/>
+            <line x1="184" y1="112" x2="276" y2="112" stroke="#e8b896" stroke-width="2" opacity="0.7"/>
+            <line x1="188" y1="126" x2="272" y2="126" stroke="#80341a" stroke-width="2" opacity="0.6"/>
+          </g>
+
+          <g class="piece" data-piece="1">
+            <line x1="168" y1="142" x2="156" y2="180" stroke="#365c52" stroke-width="8" stroke-linecap="round"/>
+            <line x1="230" y1="148" x2="230" y2="180" stroke="#2c4a42" stroke-width="8" stroke-linecap="round"/>
+            <line x1="292" y1="142" x2="304" y2="180" stroke="#365c52" stroke-width="8" stroke-linecap="round"/>
+            <path d="M126 104 L334 104 C324 142 284 156 230 156 C176 156 136 142 126 104 Z" fill="#4f7c70"/>
+            <ellipse cx="230" cy="104" rx="104" ry="20" fill="#7aa698" stroke="#35594f" stroke-width="2"/>
+            <ellipse cx="230" cy="104" rx="68" ry="12" fill="none" stroke="#c8e0d6" stroke-width="1.5"/>
+            <ellipse cx="230" cy="104" rx="34" ry="6" fill="none" stroke="#c8e0d6" stroke-width="1.5"/>
+          </g>
+
+          <g class="piece" data-piece="2">
+            <rect x="132" y="42" width="60" height="140" rx="2" fill="#d9cfc0" stroke="#536687" stroke-width="2"/>
+            <rect x="200" y="34" width="60" height="148" rx="2" fill="#e5ddd0" stroke="#536687" stroke-width="2"/>
+            <rect x="268" y="42" width="60" height="140" rx="2" fill="#d9cfc0" stroke="#536687" stroke-width="2"/>
+            <rect x="134" y="106" width="56" height="54" fill="#51678f" opacity="0.55"/>
+            <rect x="202" y="74" width="56" height="72" fill="#3f5478" opacity="0.65"/>
+            <rect x="270" y="114" width="56" height="46" fill="#51678f" opacity="0.48"/>
+            <line x1="152" y1="42" x2="152" y2="182" stroke="#7c8799" stroke-width="1" opacity="0.45"/>
+            <line x1="220" y1="34" x2="220" y2="182" stroke="#7c8799" stroke-width="1" opacity="0.45"/>
+            <line x1="240" y1="34" x2="240" y2="182" stroke="#7c8799" stroke-width="1" opacity="0.45"/>
+            <line x1="298" y1="42" x2="298" y2="182" stroke="#7c8799" stroke-width="1" opacity="0.45"/>
+          </g>
+        </svg>
+      </figure>
+
+      <article data-role="primary" class="essay-card" id="essay-card">
+        <div class="work-head">
+          <h1 id="work-title">赤陶双耳瓶</h1>
+          <p class="work-meta" id="work-meta">许静 · 2023 · 粗粒红陶 · 高 42 cm</p>
+          <button class="fav-btn" id="fav-btn">收藏展品</button>
+        </div>
+        <div class="work-copy">
+          <p id="work-desc">器身未经施釉，保留拉坯时指节留下的细密旋纹。双耳从肩部外弧收束，在侧光下形成清晰的结构阴影。</p>
+          <small id="work-note">工艺记录：1180℃ 柴窑还原烧成，胎体含 14% 粗砂。</small>
+        </div>
+      </article>
+
+      <div class="exhibit-strip">
+        <button data-role="control" data-group="exhibits" class="work-tab active" data-work="0">
+          <span>01 · 陶土</span><strong>赤陶双耳瓶</strong>
+        </button>
+        <button data-role="control" data-group="exhibits" class="work-tab" data-work="1">
+          <span>02 · 金属</span><strong>折光青铜盘</strong>
+        </button>
+        <button data-role="control" data-group="exhibits" class="work-tab" data-work="2">
+          <span>03 · 织物</span><strong>经纬麻布屏</strong>
+        </button>
+      </div>
+
+      <div class="meta-strip">
+        <div data-role="secondary" data-group="guide-info" class="info-card" id="info-room">
+          <span>展柜位置</span>
+          <strong id="room-val">二层东翼 · A3 展台</strong>
+        </div>
+        <div data-role="secondary" data-group="guide-info" class="info-card" id="info-visit">
+          <span>导览与收藏</span>
+          <strong id="visit-val">未预约 · 已收藏 0 / 3</strong>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <section data-role="primary" data-over hidden class="tour-sheet" id="tour-sheet">
+    <div class="sheet-inner">
+      <div class="sheet-head">
+        <h2>预约人工导览与语音讲解</h2>
+        <button class="ctrl-btn" id="close-sheet">关闭</button>
+      </div>
+      <div class="sheet-cols">
+        <div>
+          <div class="choice-label">选择今日导览场次</div>
+          <div class="choice-row">
+            <button class="choice active" data-slot="14:00 场">14:00 场</button>
+            <button class="choice" data-slot="15:30 场">15:30 场</button>
+            <button class="choice" data-slot="17:00 场">17:00 场</button>
+          </div>
+        </div>
+        <div>
+          <div class="choice-label">选择语音讲解语种</div>
+          <div class="choice-row">
+            <button class="choice active" data-lang="中文导览">中文导览</button>
+            <button class="choice" data-lang="English">English</button>
+            <button class="choice" data-lang="口述影像">口述影像</button>
+          </div>
+        </div>
+      </div>
+      <div class="sheet-foot">
+        <p id="book-summary">已选 14:00 场 · 中文导览（每场限 18 人）</p>
+        <button class="confirm-btn" id="confirm-book">确认预约</button>
+      </div>
+    </div>
+  </section>
+
+  <script type="module">
+    import { stage } from '../23-stage/stage.js'
+
+    const WORKS = [
+      {
+        plate: 'PLATE 01 / 03', hall: '第一展厅 · 陶土', room: '二层东翼 · A3 展台',
+        title: '赤陶双耳瓶', meta: '许静 · 2023 · 粗粒红陶 · 高 42 cm',
+        desc: '器身未经施釉，保留拉坯时指节留下的细密旋纹。双耳从肩部外弧收束，在侧光下形成清晰的结构阴影。',
+        note: '工艺记录：1180℃ 柴窑还原烧成，胎体含 14% 粗砂。'
+      },
+      {
+        plate: 'PLATE 02 / 03', hall: '第二展厅 · 金属', room: '二层中庭 · B1 展柜',
+        title: '折光青铜盘', meta: '周明远 · 2024 · 锡青铜 · 径 38 cm',
+        desc: '宽沿浅盘以三足凌空承托，内壁车削出三道同心水波槽，展厅顶灯落入盘心时会产生柔和漫反射。',
+        note: '工艺记录：失蜡法一体铸造，表面经天然矿物做旧。'
+      },
+      {
+        plate: 'PLATE 03 / 03', hall: '第三展厅 · 织物', room: '二层西翼 · C4 隔间',
+        title: '经纬麻布屏', meta: '林素 · 2025 · 手织亚麻、蓝靛 · 宽 165 cm',
+        desc: '三扇半透麻布折屏以木榫相连，植物蓝靛分段浸染出高低错落的色面，穿行其间可见光线随纱孔流动。',
+        note: '工艺记录：传统木机平纹手织，九次蓝草冷染定色。'
+      }
+    ]
+
+    const state = {
+      work: 0,
+      catalog: false,
+      dim: false,
+      sheet: false,
+      slot: '14:00 场',
+      lang: '中文导览',
+      booked: '',
+      saved: new Set()
+    }
+
+    const $ = id => document.getElementById(id)
+    const workTabs = [...document.querySelectorAll('[data-work]')]
+    const pieces = [...document.querySelectorAll('[data-piece]')]
+    const slotBtns = [...document.querySelectorAll('[data-slot]')]
+    const langBtns = [...document.querySelectorAll('[data-lang]')]
+
+    function sync() {
+      const w = WORKS[state.work]
+      const hall = `hall-${state.work}`
+      document.body.className = state.dim ? `${hall} dim` : hall
+      $('backdrop').className = state.dim ? `backdrop ${hall} dim` : `backdrop ${hall}`
+      $('page').classList.toggle('catalog', state.catalog)
+      $('layout-btn').textContent = state.catalog ? '画册视图' : '对照视图'
+      $('layout-btn').classList.toggle('active', state.catalog)
+      $('light-btn').textContent = state.dim ? '自然采光' : '展厅暗光'
+      $('light-btn').classList.toggle('active', state.dim)
+      $('book-btn').classList.toggle('active', state.sheet)
+      $('tour-sheet').hidden = !state.sheet
+
+      workTabs.forEach((b, i) => b.classList.toggle('active', i === state.work))
+      pieces.forEach((g, i) => g.classList.toggle('active', i === state.work))
+
+      $('plate-no').textContent = w.plate
+      $('hall-tag').textContent = w.hall
+      $('work-title').textContent = w.title
+      $('work-meta').textContent = w.meta
+      $('work-desc').textContent = w.desc
+      $('work-note').textContent = w.note
+      $('room-val').textContent = w.room
+
+      const isSaved = state.saved.has(state.work)
+      $('fav-btn').classList.toggle('saved', isSaved)
+      $('fav-btn').textContent = isSaved ? '已加入收藏' : '收藏展品'
+
+      slotBtns.forEach(b => b.classList.toggle('active', b.dataset.slot === state.slot))
+      langBtns.forEach(b => b.classList.toggle('active', b.dataset.lang === state.lang))
+      $('book-summary').textContent = state.booked
+        ? `已预约 ${state.booked}，请提前 10 分钟至一层服务台领机`
+        : `已选 ${state.slot} · ${state.lang}（每场限 18 人）`
+      $('visit-val').textContent = `${state.booked || '未预约'} · 已收藏 ${state.saved.size} / 3`
+    }
+
+    workTabs.forEach((b, i) => {
+      b.onclick = e => stage.change(() => { state.work = i; sync() }, { by: e })
+    })
+    $('layout-btn').onclick = e => stage.change(() => { state.catalog = !state.catalog; sync() }, { by: e })
+    $('light-btn').onclick = e => stage.change(() => { state.dim = !state.dim; sync() }, { by: e })
+    $('book-btn').onclick = e => stage.change(() => { state.sheet = !state.sheet; sync() }, { by: e })
+    $('close-sheet').onclick = e => stage.change(() => { state.sheet = false; sync() }, { by: e })
+    $('fav-btn').onclick = e => stage.change(() => {
+      state.saved.has(state.work) ? state.saved.delete(state.work) : state.saved.add(state.work)
+      sync()
+    }, { by: e })
+    slotBtns.forEach(b => {
+      b.onclick = e => stage.change(() => { state.slot = b.dataset.slot; state.booked = ''; sync() }, { by: e })
+    })
+    langBtns.forEach(b => {
+      b.onclick = e => stage.change(() => { state.lang = b.dataset.lang; state.booked = ''; sync() }, { by: e })
+    })
+    $('confirm-book').onclick = e => stage.change(() => {
+      state.booked = `${state.slot} ${state.lang}`
+      state.sheet = false
+      sync()
+    }, { by: e })
+  </script>
+</body>
+</html>

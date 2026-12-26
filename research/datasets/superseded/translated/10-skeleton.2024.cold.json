@@ -1,0 +1,93 @@
+{
+ "date": "2026-12-24T12:24:48.984Z",
+ "machine": "MacBook Air M4, battery",
+ "chrome": 159,
+ "headless": true,
+ "rows": [
+  {
+   "mode": "新路没备",
+   "phase": "点开",
+   "n": 11,
+   "first_frame_ms": {
+    "median": 91.77,
+    "min": 9.96,
+    "max": 2026.02
+   },
+   "longest_task_ms": {
+    "median": 179.52,
+    "min": 23.93,
+    "max": 1767.91
+   },
+   "first_task_ms": {
+    "median": 87.57,
+    "min": 10.65,
+    "max": 1767.91
+   },
+   "main_ms": {
+    "median": 331.67,
+    "min": 89.78,
+    "max": 2171.23
+   },
+   "dropped": {
+    "median": 10,
+    "min": 0,
+    "max": 145
+   }
+  },
+  {
+   "mode": "新路没备",
+   "phase": "返回",
+   "n": 11,
+   "first_frame_ms": {
+    "median": 65.13,
+    "min": 11.59,
+    "max": 497.65
+   },
+   "longest_task_ms": {
+    "median": 103.89,
+    "min": 8.32,
+    "max": 490.22
+   },
+   "first_task_ms": {
+    "median": 60.67,
+    "min": 8.32,
+    "max": 490.22
+   },
+   "main_ms": {
+    "median": 125.57,
+    "min": 14.19,
+    "max": 500.7
+   },
+   "dropped": {
+    "median": 2,
+    "min": 0,
+    "max": 5
+   }
+  },
+  {
+   "mode": "新路没备",
+   "phase": "静止",
+   "n": 6,
+   "frames_at_rest": {
+    "median": 0,
+    "min": 0,
+    "max": 0
+   }
+  },
+  {
+   "mode": "新路没备",
+   "phase": "点下去的脚本",
+   "n": 22,
+   "script_ms": {
+    "median": 67.55,
+    "min": 3.96,
+    "max": 529.86
+   },
+   "content_ms": {
+    "median": 182.6,
+    "min": 41.91,
+    "max": 2089.35
+   }
+  }
+ ]
+}

@@ -1,0 +1,22 @@
+@@ -97,9 +97,9 @@
+     // 半路改了道，后面那段是外推出来的，永远走不到。靠哪边走、会不会撞上、什么时候放得下，一律按从卡片到整页本来的那条路判断，不然走到一半会变卦
+     const plain = late ? [() => W, () => H] : [u => W - (l + r) * (1 - u), u => H - (t + b) * (1 - u)], cw = plain[0](0), ch = plain[1](0);
+     const inCopy = new Map([...c.querySelectorAll('[data-part]')].map(e => [e.dataset.part, e])); let both = [];
+-    const pair = (name, f) => {
++    const pair = (name, f, as) => {
+       const s = S.parts.get(name), se = inCopy.get(name); if (!s || !se || !s.w || !f.w) return null;
+-      const kept = this.mind.get(name), k = s.size / f.size * S.z, line = between[name], q = u => (line ? seg(u, ...line) : u), P = [f.x + f.side * f.w, f.y], Q = [fx + (s.x + f.side * s.w) * S.z, fy + s.y * S.z], right = kept?.right ?? (Q[0] > cw / 2 && P[0] > W / 2), low = kept?.low ?? (Q[1] > ch / 2 && P[1] > H / 2);
++      const kept = this.mind.get(name), k = s.size / f.size * S.z, line = as ?? between[name], q = u => (line ? seg(u, ...line) : u), P = [f.x + f.side * f.w, f.y], Q = [fx + (s.x + f.side * s.w) * S.z, fy + s.y * S.z], right = kept?.right ?? (Q[0] > cw / 2 && P[0] > W / 2), low = kept?.low ?? (Q[1] > ch / 2 && P[1] > H / 2);
+       const goal = (u, vw = vwide, vh = vtall) => [right ? vw(u) - mix(cw - Q[0], W - P[0], q(u)) : mix(Q[0], P[0], q(u)), low ? vh(u) - mix(ch - Q[1], H - P[1], q(u)) : mix(Q[1], P[1], q(u))];
+       const rect = (u, ...v) => { const [x, y] = goal(u, ...v), g = mix(k, 1, q(u)); return [x - f.side * f.w * g, y, f.w * g, f.h * g]; };      // 新的那份这一刻占哪
+       return { name, kept, right, low, f, s, se, k, q, line, P, goal, rect };
+@@ -112,7 +112,8 @@
+     // 两头都不挨着、路上却会撞到一起的，小的那个不走路：原地淡出，到位再淡入。自己写了时间轴的听他的
+     const lap = (a, b) => Math.max(0, Math.min(a[0] + a[2], b[0] + b[2]) - Math.max(a[0], b[0])) * Math.max(0, Math.min(a[1] + a[3], b[1] + b[3]) - Math.max(a[1], b[1])) / (Math.min(a[2] * a[3], b[2] * b[3]) || 1);
+     const hit = (a, b, us) => us.some(u => lap(a.rect(u, ...plain), b.rect(u, ...plain)) > .1);
+-    for (const a of both) a.cross = a.kept ? a.kept.cross : !a.line && both.some(b => a !== b && a.f.w * a.f.h < b.f.w * b.f.h && !hit(a, b, at2) && hit(a, b, even));
++    for (const [i, a] of both.entries()) { if (between[a.name]) continue; const b = both.find(b => b !== a && between[b.name] && a.f.w * a.f.h < b.f.w * b.f.h && !hit(a, b, at2) && hit(a, b, even)); if (!b) continue; const c = pair(a.name, a.f, between[b.name]); if (!hit(c, b, even)) both[i] = c; }
++    for (const a of both) a.cross = a.kept ? a.kept.cross : !between[a.name] && both.some(b => a !== b && a.f.w * a.f.h < b.f.w * b.f.h && !hit(a, b, at2) && hit(a, b, even));
+     for (const m of both) this.mind.set(m.name, m); both = both.filter(m => !m.cross);
+     // 让 m 上的 ref 这一点落在 local(goal(u))，同时缩放到 size。自己原来写的 translate 和 scale 留着，叠在上面
+     const put = (m, ref, size, local) => { const [bx = '0px', by = '0px'] = m.translate === 'none' ? [] : m.translate.split(' '), bs = m.scale === 'none' ? [1] : m.scale.split(' ').map(Number); return u => { const [x, y] = local(u), g = size(u); return { translate: `calc(${bx} + ${r3(x - m.px - g * (ref[0] - m.px))}px) calc(${by} + ${r3(y - m.py - g * (ref[1] - m.py))}px)`, scale: bs.map(v => Math.round(v * g * 1e5) / 1e5).join(' ') }; }; };

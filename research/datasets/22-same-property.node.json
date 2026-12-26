@@ -1,0 +1,44 @@
+[
+ {
+  "part": "node",
+  "condition": 1,
+  "scenes": 200,
+  "points": 63408,
+  "kernel_vs_oracle_median_px": 0,
+  "kernel_vs_oracle_p99_px": 0.0001,
+  "kernel_vs_oracle_max_px": 0.0005,
+  "points_over_hundredth_px": 0,
+  "keyframes_points": 81792,
+  "keyframes_vs_oracle_p99_px": 0.0876,
+  "keyframes_vs_oracle_max_px": 0.102,
+  "kernel": "26b1367211e5"
+ },
+ {
+  "part": "node",
+  "condition": 3,
+  "scenes": 200,
+  "points": 63408,
+  "kernel_vs_oracle_median_px": 0,
+  "kernel_vs_oracle_p99_px": 0.0001,
+  "kernel_vs_oracle_max_px": 0.0005,
+  "points_over_hundredth_px": 0,
+  "keyframes_points": 0,
+  "keyframes_vs_oracle_p99_px": null,
+  "keyframes_vs_oracle_max_px": null,
+  "kernel": "26b1367211e5"
+ },
+ {
+  "part": "node",
+  "condition": 5,
+  "scenes": 200,
+  "points": 63684,
+  "kernel_vs_oracle_median_px": 0,
+  "kernel_vs_oracle_p99_px": 0.0001,
+  "kernel_vs_oracle_max_px": 0.0022,
+  "points_over_hundredth_px": 0,
+  "keyframes_points": 55008,
+  "keyframes_vs_oracle_p99_px": 0.0874,
+  "keyframes_vs_oracle_max_px": 0.1012,
+  "kernel": "26b1367211e5"
+ }
+]

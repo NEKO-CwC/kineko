@@ -1,0 +1,1283 @@
+[
+ {
+  "part": "page",
+  "page": "energy.html",
+  "date": "2026-12-24T22:59:48.607Z",
+  "handwritten": {
+   "time": 0,
+   "curve": 0,
+   "animation": 0,
+   "coordinate": 0
+  },
+  "handwritten_total": 0,
+  "handwritten_list": [],
+  "layout_positions": 3,
+  "layout_positions_list": [
+   {
+    "file": "energy.html",
+    "line": 11,
+    "text": "inset:0"
+   },
+   {
+    "file": "energy.html",
+    "line": 29,
+    "text": "inset:calc(100% + 10px) 0 auto"
+   },
+   {
+    "file": "energy.html",
+    "line": 31,
+    "text": "inset:auto 0 0"
+   }
+  ],
+  "roles": {
+   "anchor": 1,
+   "primary": 2,
+   "secondary": 4,
+   "control": 13,
+   "backdrop": 1
+  },
+  "over": 1,
+  "groups": 1,
+  "clickable_with_effect": 9,
+  "changes_measured": 9,
+  "clicks_started_in_loop": 0,
+  "departures_measured": 39,
+  "order_pairs": 28,
+  "order_violations": 0,
+  "not_at_once": 0,
+  "over_cap": 0,
+  "latest_ms": 160.75,
+  "plan_gap_max_ms": 0.76,
+  "interrupts": 20,
+  "interrupts_in_motion": 19,
+  "jump_max_px": 0,
+  "vanished_while_visible": 0,
+  "moved_into_appearing_container": 0,
+  "worst_jumps": [
+   {
+    "t": 18349.80000001192,
+    "worst": 1.2710574864626038e-13,
+    "who": "~14"
+   },
+   {
+    "t": 13467.800000011921,
+    "worst": 1.1368683772161603e-13,
+    "who": "#detail"
+   },
+   {
+    "t": 13986.699999988079,
+    "worst": 1.1368683772161603e-13,
+    "who": "#detail"
+   },
+   {
+    "t": 14064.5,
+    "worst": 1.1368683772161603e-13,
+    "who": "~16"
+   }
+  ],
+  "drawn_vs_engine_max_px": 0.1,
+  "drawn_vs_engine_who": "~14 comp 155",
+  "drawn_samples": 3558,
+  "errors": []
+ },
+ {
+  "part": "click",
+  "page": "energy.html",
+  "clicked": "BUTTON:↘ 家庭用电:0",
+  "leader": "~2",
+  "items": 20,
+  "measured": 0,
+  "order_pairs": 0,
+  "order_violations": 0,
+  "not_at_once": 0,
+  "over_cap": 0,
+  "latest_ms": null,
+  "plan_gap_max_ms": null,
+  "gave_way": 0,
+  "departures": []
+ },
+ {
+  "part": "click",
+  "page": "energy.html",
+  "clicked": "BUTTON:☼ 屋顶发电:1",
+  "leader": "~3",
+  "items": 20,
+  "measured": 7,
+  "order_pairs": 6,
+  "order_violations": 0,
+  "not_at_once": 0,
+  "over_cap": 0,
+  "latest_ms": 160.25,
+  "plan_gap_max_ms": 0.76,
+  "gave_way": 0,
+  "departures": [
+   {
+    "id": "~9",
+    "planned_ms": 83.950281984377,
+    "measured_ms": 84.13,
+    "spread_ms": 0.42,
+    "frames": 4
+   },
+   {
+    "id": "~10",
+    "planned_ms": 98.3684496695827,
+    "measured_ms": 98.4,
+    "spread_ms": 0.24,
+    "frames": 3
+   },
+   {
+    "id": "~11",
+    "planned_ms": 105.38392741648657,
+    "measured_ms": 105.53,
+    "spread_ms": 0.95,
+    "frames": 3
+   },
+   {
+    "id": "~12",
+    "planned_ms": 120.23094977317172,
+    "measured_ms": 120.99,
+    "spread_ms": 4.16,
+    "frames": 4
+   },
+   {
+    "id": "~13",
+    "planned_ms": 130.6644316872782,
+    "measured_ms": 130.94,
+    "spread_ms": 0.66,
+    "frames": 4
+   },
+   {
+    "id": "~14",
+    "planned_ms": 145.38288154015214,
+    "measured_ms": 145.99,
+    "spread_ms": 0.58,
+    "frames": 3
+   },
+   {
+    "id": "~15",
+    "planned_ms": 160,
+    "measured_ms": 160.25,
+    "spread_ms": 0.15,
+    "frames": 3
+   }
+  ]
+ },
+ {
+  "part": "click",
+  "page": "energy.html",
+  "clicked": "BUTTON:8 — 14 日:2",
+  "leader": "~4",
+  "items": 20,
+  "measured": 7,
+  "order_pairs": 6,
+  "order_violations": 0,
+  "not_at_once": 0,
+  "over_cap": 0,
+  "latest_ms": 160.75,
+  "plan_gap_max_ms": 0.75,
+  "gave_way": 0,
+  "departures": [
+   {
+    "id": "~9",
+    "planned_ms": 160,
+    "measured_ms": 160.75,
+    "spread_ms": 0.59,
+    "frames": 2
+   },
+   {
+    "id": "~10",
+    "planned_ms": 137.3197950806167,
+    "measured_ms": 137.51,
+    "spread_ms": 0.77,
+    "frames": 3
+   },
+   {
+    "id": "~11",
+    "planned_ms": 130.19249733420904,
+    "measured_ms": 130.34,
+    "spread_ms": 0.46,
+    "frames": 3
+   },
+   {
+    "id": "~12",
+    "planned_ms": 114.1355683951076,
+    "measured_ms": 114.16,
+    "spread_ms": 1.19,
+    "frames": 3
+   },
+   {
+    "id": "~13",
+    "planned_ms": 119.59445909337946,
+    "measured_ms": 119.8,
+    "spread_ms": 0.7,
+    "frames": 3
+   },
+   {
+    "id": "~14",
+    "planned_ms": 105.8149333801176,
+    "measured_ms": 105.84,
+    "spread_ms": 1.21,
+    "frames": 3
+   },
+   {
+    "id": "~15",
+    "planned_ms": 98.11154892393358,
+    "measured_ms": 98.29,
+    "spread_ms": 0.68,
+    "frames": 3
+   }
+  ]
+ },
+ {
+  "part": "click",
+  "page": "energy.html",
+  "clicked": "BUTTON:15 — 21 日:3",
+  "leader": "~5",
+  "items": 20,
+  "measured": 7,
+  "order_pairs": 6,
+  "order_violations": 0,
+  "not_at_once": 0,
+  "over_cap": 0,
+  "latest_ms": 160.22,
+  "plan_gap_max_ms": 0.25,
+  "gave_way": 0,
+  "departures": [
+   {
+    "id": "~9",
+    "planned_ms": 160,
+    "measured_ms": 160.22,
+    "spread_ms": 0.7,
+    "frames": 3
+   },
+   {
+    "id": "~10",
+    "planned_ms": 149.81094392747627,
+    "measured_ms": 150,
+    "spread_ms": 0.2,
+    "frames": 3
+   },
+   {
+    "id": "~11",
+    "planned_ms": 130.54463234037308,
+    "measured_ms": 130.75,
+    "spread_ms": 0.43,
+    "frames": 3
+   },
+   {
+    "id": "~12",
+    "planned_ms": 128.91510704262708,
+    "measured_ms": 129.17,
+    "spread_ms": 0.59,
+    "frames": 3
+   },
+   {
+    "id": "~13",
+    "planned_ms": 112.29491563696598,
+    "measured_ms": 112.52,
+    "spread_ms": 0.1,
+    "frames": 2
+   },
+   {
+    "id": "~14",
+    "planned_ms": 115.4244639759031,
+    "measured_ms": 115.59,
+    "spread_ms": 1.05,
+    "frames": 3
+   },
+   {
+    "id": "~15",
+    "planned_ms": 105.98904201769923,
+    "measured_ms": 106.17,
+    "spread_ms": 0.03,
+    "frames": 2
+   }
+  ]
+ },
+ {
+  "part": "click",
+  "page": "energy.html",
+  "clicked": "BUTTON#sort:从高到低排列:4",
+  "leader": "#sort",
+  "items": 19,
+  "measured": 6,
+  "order_pairs": 5,
+  "order_violations": 0,
+  "not_at_once": 0,
+  "over_cap": 0,
+  "latest_ms": 160.01,
+  "plan_gap_max_ms": 0.21,
+  "gave_way": 0,
+  "departures": [
+   {
+    "id": "~15",
+    "planned_ms": 63.80790740744684,
+    "measured_ms": 63.82,
+    "spread_ms": 0.05,
+    "frames": 4
+   },
+   {
+    "id": "~12",
+    "planned_ms": 103.18342053762674,
+    "measured_ms": 103.39,
+    "spread_ms": 0.99,
+    "frames": 4
+   },
+   {
+    "id": "~14",
+    "planned_ms": 75.46654093956504,
+    "measured_ms": 75.47,
+    "spread_ms": 0.06,
+    "frames": 4
+   },
+   {
+    "id": "~11",
+    "planned_ms": 122.99916079617245,
+    "measured_ms": 123.04,
+    "spread_ms": 0.1,
+    "frames": 3
+   },
+   {
+    "id": "~9",
+    "planned_ms": 160,
+    "measured_ms": 160.01,
+    "spread_ms": 0.04,
+    "frames": 3
+   },
+   {
+    "id": "~13",
+    "planned_ms": 96.0604822153114,
+    "measured_ms": 96.1,
+    "spread_ms": 0.1,
+    "frames": 4
+   }
+  ]
+ },
+ {
+  "part": "click",
+  "page": "energy.html",
+  "clicked": "BUTTON#sort:恢复日期顺序:4",
+  "leader": "#sort",
+  "items": 19,
+  "measured": 6,
+  "order_pairs": 5,
+  "order_violations": 0,
+  "not_at_once": 0,
+  "over_cap": 0,
+  "latest_ms": 160.02,
+  "plan_gap_max_ms": 0.21,
+  "gave_way": 0,
+  "departures": [
+   {
+    "id": "~9",
+    "planned_ms": 84.12806008516021,
+    "measured_ms": 84.14,
+    "spread_ms": 0.08,
+    "frames": 3
+   },
+   {
+    "id": "~11",
+    "planned_ms": 91.5628221868686,
+    "measured_ms": 91.62,
+    "spread_ms": 0.33,
+    "frames": 3
+   },
+   {
+    "id": "~12",
+    "planned_ms": 123.21938995839297,
+    "measured_ms": 123.43,
+    "spread_ms": 0.03,
+    "frames": 2
+   },
+   {
+    "id": "~13",
+    "planned_ms": 85.08713347588028,
+    "measured_ms": 85.14,
+    "spread_ms": 0.25,
+    "frames": 3
+   },
+   {
+    "id": "~14",
+    "planned_ms": 106.2308164120836,
+    "measured_ms": 106.37,
+    "spread_ms": 0.12,
+    "frames": 2
+   },
+   {
+    "id": "~15",
+    "planned_ms": 160,
+    "measured_ms": 160.02,
+    "spread_ms": 0.04,
+    "frames": 3
+   }
+  ]
+ },
+ {
+  "part": "click",
+  "page": "energy.html",
+  "clicked": "BUTTON:11:5",
+  "leader": "#plot",
+  "items": 13,
+  "measured": 2,
+  "order_pairs": 0,
+  "order_violations": 0,
+  "not_at_once": 0,
+  "over_cap": 0,
+  "latest_ms": 75.6,
+  "plan_gap_max_ms": 0.05,
+  "gave_way": 1,
+  "departures": [
+   {
+    "id": "~16",
+    "planned_ms": 0,
+    "measured_ms": 0.05,
+    "spread_ms": 0.01,
+    "frames": 4
+   },
+   {
+    "id": "#detail",
+    "planned_ms": 75.56770833333333,
+    "measured_ms": 75.6,
+    "spread_ms": 0.11,
+    "frames": 5
+   }
+  ]
+ },
+ {
+  "part": "click",
+  "page": "energy.html",
+  "clicked": "BUTTON#close:关闭明细:12",
+  "leader": "#detail",
+  "items": 13,
+  "measured": 2,
+  "order_pairs": 0,
+  "order_violations": 0,
+  "not_at_once": 0,
+  "over_cap": 0,
+  "latest_ms": 125.93,
+  "plan_gap_max_ms": 0.04,
+  "gave_way": 0,
+  "departures": [
+   {
+    "id": "~16",
+    "planned_ms": 125.90102489623898,
+    "measured_ms": 125.93,
+    "spread_ms": 0.06,
+    "frames": 3
+   },
+   {
+    "id": "#detail",
+    "planned_ms": 0,
+    "measured_ms": 0.04,
+    "spread_ms": 0.11,
+    "frames": 3
+   }
+  ]
+ },
+ {
+  "part": "click",
+  "page": "energy.html",
+  "clicked": "BUTTON:20:6",
+  "leader": "#plot",
+  "items": 13,
+  "measured": 2,
+  "order_pairs": 0,
+  "order_violations": 0,
+  "not_at_once": 0,
+  "over_cap": 0,
+  "latest_ms": 75.58,
+  "plan_gap_max_ms": 0.06,
+  "gave_way": 1,
+  "departures": [
+   {
+    "id": "~16",
+    "planned_ms": 0,
+    "measured_ms": 0.06,
+    "spread_ms": 0.08,
+    "frames": 3
+   },
+   {
+    "id": "#detail",
+    "planned_ms": 75.56770833333333,
+    "measured_ms": 75.58,
+    "spread_ms": 0.02,
+    "frames": 3
+   }
+  ]
+ },
+ {
+  "part": "page",
+  "page": "itinerary.html",
+  "date": "2026-12-24T23:00:09.767Z",
+  "handwritten": {
+   "time": 0,
+   "curve": 0,
+   "animation": 0,
+   "coordinate": 0
+  },
+  "handwritten_total": 0,
+  "handwritten_list": [],
+  "layout_positions": 3,
+  "layout_positions_list": [
+   {
+    "file": "itinerary.html",
+    "line": 10,
+    "text": "inset:0"
+   },
+   {
+    "file": "itinerary.html",
+    "line": 12,
+    "text": "inset:0"
+   },
+   {
+    "file": "itinerary.html",
+    "line": 31,
+    "text": "inset:0"
+   }
+  ],
+  "roles": {
+   "anchor": 1,
+   "primary": 3,
+   "secondary": 3,
+   "control": 12,
+   "backdrop": 1
+  },
+  "over": 1,
+  "groups": 1,
+  "clickable_with_effect": 10,
+  "changes_measured": 10,
+  "clicks_started_in_loop": 0,
+  "departures_measured": 23,
+  "order_pairs": 7,
+  "order_violations": 0,
+  "not_at_once": 0,
+  "over_cap": 0,
+  "latest_ms": 98.46,
+  "plan_gap_max_ms": 0.95,
+  "interrupts": 20,
+  "interrupts_in_motion": 18,
+  "jump_max_px": 13.62,
+  "vanished_while_visible": 0,
+  "moved_into_appearing_container": 2,
+  "worst_jumps": [
+   {
+    "t": 21135.19999998808,
+    "who": "~4",
+    "into": true,
+    "d": 389.9544892826687
+   },
+   {
+    "t": 22309.69999998808,
+    "who": "~7",
+    "into": true,
+    "d": 269.1978057765198
+   },
+   {
+    "t": 22659.799999952316,
+    "worst": 13.619932412207403,
+    "who": "~6"
+   },
+   {
+    "t": 21135.19999998808,
+    "worst": 1.3182867064642778e-7,
+    "who": "~6"
+   }
+  ],
+  "drawn_vs_engine_max_px": 0.09,
+  "drawn_vs_engine_who": "~7 comp 522",
+  "drawn_samples": 5589,
+  "errors": []
+ },
+ {
+  "part": "click",
+  "page": "itinerary.html",
+  "clicked": "BUTTON#swap:⇄ 对调两天:0",
+  "leader": "#swap",
+  "items": 14,
+  "measured": 0,
+  "order_pairs": 0,
+  "order_violations": 0,
+  "not_at_once": 0,
+  "over_cap": 0,
+  "latest_ms": null,
+  "plan_gap_max_ms": null,
+  "gave_way": 0,
+  "departures": []
+ },
+ {
+  "part": "click",
+  "page": "itinerary.html",
+  "clicked": "BUTTON#toggle:收起备选:1",
+  "leader": "#toggle",
+  "items": 14,
+  "measured": 2,
+  "order_pairs": 1,
+  "order_violations": 0,
+  "not_at_once": 0,
+  "over_cap": 0,
+  "latest_ms": 98.46,
+  "plan_gap_max_ms": 0.04,
+  "gave_way": 0,
+  "departures": [
+   {
+    "id": "~5",
+    "planned_ms": 98.42214477157349,
+    "measured_ms": 98.46,
+    "spread_ms": 0.08,
+    "frames": 5
+   },
+   {
+    "id": "#spare",
+    "planned_ms": 57.09095579470121,
+    "measured_ms": 57.11,
+    "spread_ms": 0.09,
+    "frames": 6
+   }
+  ]
+ },
+ {
+  "part": "click",
+  "page": "itinerary.html",
+  "clicked": "BUTTON#toggle:展开备选:1",
+  "leader": "#toggle",
+  "items": 14,
+  "measured": 2,
+  "order_pairs": 1,
+  "order_violations": 0,
+  "not_at_once": 0,
+  "over_cap": 0,
+  "latest_ms": 58.39,
+  "plan_gap_max_ms": 0.22,
+  "gave_way": 0,
+  "departures": [
+   {
+    "id": "~5",
+    "planned_ms": 58.166666666666664,
+    "measured_ms": 58.39,
+    "spread_ms": 1.13,
+    "frames": 4
+   },
+   {
+    "id": "#spare",
+    "planned_ms": 58.166666666666664,
+    "measured_ms": 58.19,
+    "spread_ms": 0.03,
+    "frames": 4
+   }
+  ]
+ },
+ {
+  "part": "click",
+  "page": "itinerary.html",
+  "clicked": "BUTTON:喜洲古镇白族民居 · 2 小时:2",
+  "leader": "~2",
+  "items": 10,
+  "measured": 2,
+  "order_pairs": 0,
+  "order_violations": 0,
+  "not_at_once": 0,
+  "over_cap": 0,
+  "latest_ms": 77.54,
+  "plan_gap_max_ms": 0.44,
+  "gave_way": 1,
+  "departures": [
+   {
+    "id": "#spare",
+    "planned_ms": 0,
+    "measured_ms": 0.44,
+    "spread_ms": 4.96,
+    "frames": 5
+   },
+   {
+    "id": "#edit",
+    "planned_ms": 77.5,
+    "measured_ms": 77.54,
+    "spread_ms": 0.14,
+    "frames": 6
+   }
+  ]
+ },
+ {
+  "part": "click",
+  "page": "itinerary.html",
+  "clicked": "BUTTON#close:关闭:8",
+  "leader": "#edit",
+  "items": 10,
+  "measured": 2,
+  "order_pairs": 0,
+  "order_violations": 0,
+  "not_at_once": 0,
+  "over_cap": 0,
+  "latest_ms": 89.19,
+  "plan_gap_max_ms": 0.69,
+  "gave_way": 0,
+  "departures": [
+   {
+    "id": "#spare",
+    "planned_ms": 88.50000114322415,
+    "measured_ms": 89.19,
+    "spread_ms": 0.91,
+    "frames": 4
+   },
+   {
+    "id": "#edit",
+    "planned_ms": 0,
+    "measured_ms": 0.06,
+    "spread_ms": 0.13,
+    "frames": 5
+   }
+  ]
+ },
+ {
+  "part": "click",
+  "page": "itinerary.html",
+  "clicked": "BUTTON:双廊湖畔散步 · 2 小时:3",
+  "leader": "~2",
+  "items": 10,
+  "measured": 2,
+  "order_pairs": 0,
+  "order_violations": 0,
+  "not_at_once": 0,
+  "over_cap": 0,
+  "latest_ms": 77.52,
+  "plan_gap_max_ms": 0.54,
+  "gave_way": 1,
+  "departures": [
+   {
+    "id": "#spare",
+    "planned_ms": 0,
+    "measured_ms": 0.54,
+    "spread_ms": 5.32,
+    "frames": 7
+   },
+   {
+    "id": "#edit",
+    "planned_ms": 77.5,
+    "measured_ms": 77.52,
+    "spread_ms": 0.09,
+    "frames": 8
+   }
+  ]
+ },
+ {
+  "part": "click",
+  "page": "itinerary.html",
+  "clicked": "BUTTON:周日:10",
+  "leader": "#edit",
+  "items": 11,
+  "measured": 4,
+  "order_pairs": 2,
+  "order_violations": 0,
+  "not_at_once": 0,
+  "over_cap": 0,
+  "latest_ms": 90.38,
+  "plan_gap_max_ms": 0.24,
+  "gave_way": 0,
+  "departures": [
+   {
+    "id": "~7",
+    "planned_ms": 90.37327871731311,
+    "measured_ms": 90.38,
+    "spread_ms": 0.24,
+    "frames": 6
+   },
+   {
+    "id": "#spare",
+    "planned_ms": 88.50000000000003,
+    "measured_ms": 88.62,
+    "spread_ms": 1.03,
+    "frames": 6
+   },
+   {
+    "id": "~10",
+    "planned_ms": 83.796875,
+    "measured_ms": 84.04,
+    "spread_ms": 1.42,
+    "frames": 6
+   },
+   {
+    "id": "#edit",
+    "planned_ms": 0,
+    "measured_ms": 0.01,
+    "spread_ms": 0.06,
+    "frames": 7
+   }
+  ]
+ },
+ {
+  "part": "click",
+  "page": "itinerary.html",
+  "clicked": "BUTTON:龙龛码头看日出 · 1 小时:3",
+  "leader": "~5",
+  "items": 10,
+  "measured": 2,
+  "order_pairs": 0,
+  "order_violations": 0,
+  "not_at_once": 0,
+  "over_cap": 0,
+  "latest_ms": 50.53,
+  "plan_gap_max_ms": 0.95,
+  "gave_way": 1,
+  "departures": [
+   {
+    "id": "#spare",
+    "planned_ms": 0,
+    "measured_ms": 0.95,
+    "spread_ms": 5.5,
+    "frames": 8
+   },
+   {
+    "id": "#edit",
+    "planned_ms": 50.514322916666664,
+    "measured_ms": 50.53,
+    "spread_ms": 0.1,
+    "frames": 9
+   }
+  ]
+ },
+ {
+  "part": "click",
+  "page": "itinerary.html",
+  "clicked": "BUTTON:备选:11",
+  "leader": "#edit",
+  "items": 13,
+  "measured": 5,
+  "order_pairs": 3,
+  "order_violations": 0,
+  "not_at_once": 0,
+  "over_cap": 0,
+  "latest_ms": 89.18,
+  "plan_gap_max_ms": 0.68,
+  "gave_way": 0,
+  "departures": [
+   {
+    "id": "~4",
+    "planned_ms": 66.89843610033859,
+    "measured_ms": 67.07,
+    "spread_ms": 0.85,
+    "frames": 5
+   },
+   {
+    "id": "~7",
+    "planned_ms": 82.46354026700524,
+    "measured_ms": 82.65,
+    "spread_ms": 1.21,
+    "frames": 5
+   },
+   {
+    "id": "#spare",
+    "planned_ms": 88.49999907513629,
+    "measured_ms": 89.18,
+    "spread_ms": 1.17,
+    "frames": 4
+   },
+   {
+    "id": "~3",
+    "planned_ms": 51.33333193367192,
+    "measured_ms": 51.38,
+    "spread_ms": 0.33,
+    "frames": 5
+   },
+   {
+    "id": "#edit",
+    "planned_ms": 0,
+    "measured_ms": 0.01,
+    "spread_ms": 0.07,
+    "frames": 6
+   }
+  ]
+ },
+ {
+  "part": "click",
+  "page": "itinerary.html",
+  "clicked": "BUTTON:大理古城老街 · 2 小时:3",
+  "leader": "~5",
+  "items": 10,
+  "measured": 2,
+  "order_pairs": 0,
+  "order_violations": 0,
+  "not_at_once": 0,
+  "over_cap": 0,
+  "latest_ms": 50.03,
+  "plan_gap_max_ms": 0.63,
+  "gave_way": 1,
+  "departures": [
+   {
+    "id": "#spare",
+    "planned_ms": 0,
+    "measured_ms": 0.63,
+    "spread_ms": 4.29,
+    "frames": 6
+   },
+   {
+    "id": "#edit",
+    "planned_ms": 50,
+    "measured_ms": 50.03,
+    "spread_ms": 0.07,
+    "frames": 5
+   }
+  ]
+ },
+ {
+  "part": "page",
+  "page": "lamp.html",
+  "date": "2026-12-24T23:00:34.456Z",
+  "handwritten": {
+   "time": 0,
+   "curve": 0,
+   "animation": 0,
+   "coordinate": 0
+  },
+  "handwritten_total": 0,
+  "handwritten_list": [],
+  "layout_positions": 2,
+  "layout_positions_list": [
+   {
+    "file": "lamp.html",
+    "line": 10,
+    "text": "inset:0"
+   },
+   {
+    "file": "lamp.html",
+    "line": 31,
+    "text": "inset:0 0 0 auto"
+   }
+  ],
+  "roles": {
+   "anchor": 1,
+   "primary": 2,
+   "secondary": 2,
+   "control": 8,
+   "backdrop": 1
+  },
+  "over": 1,
+  "groups": 1,
+  "clickable_with_effect": 9,
+  "changes_measured": 9,
+  "clicks_started_in_loop": 0,
+  "departures_measured": 19,
+  "order_pairs": 5,
+  "order_violations": 0,
+  "not_at_once": 0,
+  "over_cap": 0,
+  "latest_ms": 130.13,
+  "plan_gap_max_ms": 0.67,
+  "interrupts": 20,
+  "interrupts_in_motion": 13,
+  "jump_max_px": 0,
+  "vanished_while_visible": 0,
+  "moved_into_appearing_container": 0,
+  "worst_jumps": [
+   {
+    "t": 13482.100000023842,
+    "worst": 2.2737367544323206e-13,
+    "who": "~5"
+   },
+   {
+    "t": 13967.199999988079,
+    "worst": 2.2737367544323206e-13,
+    "who": "#big"
+   },
+   {
+    "t": 14185.300000011921,
+    "worst": 2.2737367544323206e-13,
+    "who": "#big"
+   },
+   {
+    "t": 14857,
+    "worst": 2.2737367544323206e-13,
+    "who": "~5"
+   }
+  ],
+  "drawn_vs_engine_max_px": 0.14,
+  "drawn_vs_engine_who": "#lamp comp 205",
+  "drawn_samples": 2880,
+  "errors": []
+ },
+ {
+  "part": "click",
+  "page": "lamp.html",
+  "clicked": "BUTTON#light:☼ 开灯预览:0",
+  "leader": "#light",
+  "items": 13,
+  "measured": 0,
+  "order_pairs": 0,
+  "order_violations": 0,
+  "not_at_once": 0,
+  "over_cap": 0,
+  "latest_ms": null,
+  "plan_gap_max_ms": null,
+  "gave_way": 0,
+  "departures": []
+ },
+ {
+  "part": "click",
+  "page": "lamp.html",
+  "clicked": "BUTTON#light:☾ 关灯预览:0",
+  "leader": "#light",
+  "items": 13,
+  "measured": 0,
+  "order_pairs": 0,
+  "order_violations": 0,
+  "not_at_once": 0,
+  "over_cap": 0,
+  "latest_ms": null,
+  "plan_gap_max_ms": null,
+  "gave_way": 0,
+  "departures": []
+ },
+ {
+  "part": "click",
+  "page": "lamp.html",
+  "clicked": "BUTTON:柿子红:1",
+  "leader": "~3",
+  "items": 13,
+  "measured": 0,
+  "order_pairs": 0,
+  "order_violations": 0,
+  "not_at_once": 0,
+  "over_cap": 0,
+  "latest_ms": null,
+  "plan_gap_max_ms": null,
+  "gave_way": 0,
+  "departures": []
+ },
+ {
+  "part": "click",
+  "page": "lamp.html",
+  "clicked": "BUTTON:松针绿:2",
+  "leader": "~4",
+  "items": 13,
+  "measured": 0,
+  "order_pairs": 0,
+  "order_violations": 0,
+  "not_at_once": 0,
+  "over_cap": 0,
+  "latest_ms": null,
+  "plan_gap_max_ms": null,
+  "gave_way": 0,
+  "departures": []
+ },
+ {
+  "part": "click",
+  "page": "lamp.html",
+  "clicked": "BUTTON:麦芽黄:3",
+  "leader": "~5",
+  "items": 13,
+  "measured": 0,
+  "order_pairs": 0,
+  "order_violations": 0,
+  "not_at_once": 0,
+  "over_cap": 0,
+  "latest_ms": null,
+  "plan_gap_max_ms": null,
+  "gave_way": 0,
+  "departures": []
+ },
+ {
+  "part": "click",
+  "page": "lamp.html",
+  "clicked": "BUTTON:小号:4",
+  "leader": "~6",
+  "items": 13,
+  "measured": 0,
+  "order_pairs": 0,
+  "order_violations": 0,
+  "not_at_once": 0,
+  "over_cap": 0,
+  "latest_ms": null,
+  "plan_gap_max_ms": null,
+  "gave_way": 0,
+  "departures": []
+ },
+ {
+  "part": "click",
+  "page": "lamp.html",
+  "clicked": "BUTTON#big:大号:5",
+  "leader": "#lamp",
+  "items": 13,
+  "measured": 1,
+  "order_pairs": 0,
+  "order_violations": 0,
+  "not_at_once": 0,
+  "over_cap": 0,
+  "latest_ms": 0.67,
+  "plan_gap_max_ms": 0.67,
+  "gave_way": 0,
+  "departures": [
+   {
+    "id": "#lamp",
+    "planned_ms": 0,
+    "measured_ms": 0.67,
+    "spread_ms": 1.24,
+    "frames": 7
+   }
+  ]
+ },
+ {
+  "part": "click",
+  "page": "lamp.html",
+  "clicked": "BUTTON#open:查看配置清单 →:6",
+  "leader": "#open",
+  "items": 13,
+  "measured": 9,
+  "order_pairs": 0,
+  "order_violations": 0,
+  "not_at_once": 0,
+  "over_cap": 0,
+  "latest_ms": 50.02,
+  "plan_gap_max_ms": 0.06,
+  "gave_way": 8,
+  "departures": [
+   {
+    "id": "~1",
+    "planned_ms": 0,
+    "measured_ms": 0.04,
+    "spread_ms": 0.1,
+    "frames": 3
+   },
+   {
+    "id": "~3",
+    "group": "paint",
+    "planned_ms": 0,
+    "measured_ms": 0.05,
+    "spread_ms": 0.25,
+    "frames": 3
+   },
+   {
+    "id": "~4",
+    "group": "paint",
+    "planned_ms": 0,
+    "measured_ms": 0.01,
+    "spread_ms": 0.05,
+    "frames": 3
+   },
+   {
+    "id": "~5",
+    "group": "paint",
+    "planned_ms": 0,
+    "measured_ms": 0,
+    "spread_ms": 0.04,
+    "frames": 3
+   },
+   {
+    "id": "~6",
+    "planned_ms": 0,
+    "measured_ms": 0.06,
+    "spread_ms": 0.35,
+    "frames": 3
+   },
+   {
+    "id": "#big",
+    "planned_ms": 0,
+    "measured_ms": 0.01,
+    "spread_ms": 0.09,
+    "frames": 3
+   },
+   {
+    "id": "#open",
+    "planned_ms": 0,
+    "measured_ms": -0.01,
+    "spread_ms": 0.09,
+    "frames": 3
+   },
+   {
+    "id": "~7",
+    "planned_ms": 0,
+    "measured_ms": 0.04,
+    "spread_ms": 0.1,
+    "frames": 3
+   },
+   {
+    "id": "#sheet",
+    "planned_ms": 50,
+    "measured_ms": 50.02,
+    "spread_ms": 0.02,
+    "frames": 3
+   }
+  ]
+ },
+ {
+  "part": "click",
+  "page": "lamp.html",
+  "clicked": "BUTTON#close:返回选配:7",
+  "leader": "#sheet",
+  "items": 13,
+  "measured": 9,
+  "order_pairs": 5,
+  "order_violations": 0,
+  "not_at_once": 0,
+  "over_cap": 0,
+  "latest_ms": 130.13,
+  "plan_gap_max_ms": 0.06,
+  "gave_way": 0,
+  "departures": [
+   {
+    "id": "~1",
+    "planned_ms": 103.03385535487843,
+    "measured_ms": 103.06,
+    "spread_ms": 0.06,
+    "frames": 8
+   },
+   {
+    "id": "~3",
+    "group": "paint",
+    "planned_ms": 92.26666269368528,
+    "measured_ms": 92.32,
+    "spread_ms": 0.28,
+    "frames": 8
+   },
+   {
+    "id": "~4",
+    "group": "paint",
+    "planned_ms": 92.26666269368528,
+    "measured_ms": 92.27,
+    "spread_ms": 0.03,
+    "frames": 8
+   },
+   {
+    "id": "~5",
+    "group": "paint",
+    "planned_ms": 92.26666269368528,
+    "measured_ms": 92.28,
+    "spread_ms": 0.08,
+    "frames": 8
+   },
+   {
+    "id": "~6",
+    "planned_ms": 94.21993766396906,
+    "measured_ms": 94.26,
+    "spread_ms": 0.35,
+    "frames": 8
+   },
+   {
+    "id": "#big",
+    "planned_ms": 130.12473517769087,
+    "measured_ms": 130.13,
+    "spread_ms": 0.05,
+    "frames": 7
+   },
+   {
+    "id": "#open",
+    "planned_ms": 98.90246140943444,
+    "measured_ms": 98.94,
+    "spread_ms": 0.34,
+    "frames": 8
+   },
+   {
+    "id": "~7",
+    "planned_ms": 86.86197797845492,
+    "measured_ms": 86.91,
+    "spread_ms": 0.09,
+    "frames": 8
+   },
+   {
+    "id": "#sheet",
+    "planned_ms": 0,
+    "measured_ms": 0.06,
+    "spread_ms": 0.08,
+    "frames": 7
+   }
+  ]
+ }
+]

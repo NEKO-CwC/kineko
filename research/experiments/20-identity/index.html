@@ -1,0 +1,10 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>identity</title><link rel="stylesheet" href="./style.css">
+<script>
+// React 每提交一次、每拆掉一个组件，都会来通知一声。开发和正式两种构建都有
+window.commits = 0; window.dead = {}
+window.__REACT_DEVTOOLS_GLOBAL_HOOK__ = { supportsFiber: true, renderers: new Map(), inject: () => 1, onScheduleFiberRoot() {}, onCommitFiberRoot() { commits++ }, onPostCommitFiberRoot() {}, onCommitFiberUnmount(_, f) { const n = typeof f.type === 'function' && f.type.name; if (n) dead[n] = (dead[n] ?? 0) + 1 } }
+</script></head>
+<body><div id="root"></div><script type="module" src="./main.jsx"></script></body>
+</html>

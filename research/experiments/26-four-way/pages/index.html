@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>极端场景</title>
+<link rel="icon" href="data:,">
+<script src="/hud.js"></script>
+<style>body{margin:48px auto 96px;max-width:760px;padding:0 24px;font:16px/1.7 "Segoe UI",-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;color:#222;background:#f6f5f3}h1{font-size:24px;line-height:1.4}h2{font-size:16px;margin:28px 0 0}p{margin:0;color:#666}a{color:#1757ac;margin-right:20px;white-space:nowrap}</style>
+</head>
+<body>
+<h1>极端场景</h1>
+<h2>边飞边搭</h2>
+<p>点「选歌」：圆盘飞到右下角，同时搭 3000 张卡片</p>
+<div><a href="fly-native.html">原生</a><a href="fly-react.html">React</a><a href="fly-motion.html">Motion 15</a><a href="fly-ours.html">我们</a><a href="fly-react-tr-own.html">React 细心写</a><a href="fly-ours-tr.html">我们，先动后搭</a></div>
+<h2>连着掉头</h2>
+<p>点「开始」：1000 个一起飞，每 120 毫秒全体掉头，共 8 次</p>
+<div><a href="turn-native.html">原生</a><a href="turn-react.html">React</a><a href="turn-motion.html">Motion 15</a><a href="turn-ours.html">我们</a><a href="turn-ours-loop.html">我们，自己逐帧画</a></div>
+<h2>一起出场</h2>
+<p>点「开始」：1000 张同时淡入、上移</p>
+<div><a href="enter-native.html">原生</a><a href="enter-react.html">React</a><a href="enter-motion.html">Motion 15</a><a href="enter-ours.html">我们</a></div>
+<h2>换页</h2>
+<p>点「换页」：300 个带输入框的组件从一页搬到另一页</p>
+<div><a href="move-native.html">原生</a><a href="move-react.html">React</a><a href="move-motion.html">Motion 15</a><a href="move-ours.html">我们</a></div>
+<h2>冷热</h2>
+<p>不用点：50 个每帧都在变，旁边 5000 张不动</p>
+<div><a href="hot-native.html">原生</a><a href="hot-react.html">React</a><a href="hot-react-lean.html">React，状态收小</a><a href="hot-motion.html">Motion 15</a><a href="hot-ours.html">我们</a></div>
+<h2>压显卡</h2>
+<p>不用点：主线程闲着，忙的全是显卡；层数在右下角改</p>
+<div><a href="gpu.html">6 层</a><a href="gpu.html?n=0">0 层</a><a href="gpu.html?n=12">12 层</a><a href="gpu.html?n=24">24 层</a></div>
+</body>
+</html>

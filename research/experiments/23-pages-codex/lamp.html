@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>半月台灯 · MOKU</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;color:#302c26;font:16px/1.6 system-ui,sans-serif}
+#paper{position:fixed;inset:0;z-index:-1;background:#faf8f2}
+header,main{width:min(1100px,92%);margin:auto}
+header{display:flex;justify-content:space-between;align-items:center;padding:22px 0;border-bottom:1px solid #d9d4c9}
+header b{font-size:23px;letter-spacing:.15em}
+main{display:grid;grid-template-columns:1.45fr 1fr;gap:7%;align-items:center;padding:38px 0}
+#scene{height:556px;border-radius:26px;display:grid;grid-template-rows:1fr 98px;place-items:center;background:linear-gradient(#eae6dd 74%,#dcd6c9 74%)}
+#scene.lit{background:radial-gradient(ellipse at 50% 65%,#ffeab3,transparent 57%),linear-gradient(#584438 74%,#957455 74%)}
+#lamp{--paint:#d65b37;width:290px;aspect-ratio:1/1.1;align-self:end;display:grid;justify-items:center;grid-template-rows:45% 47% 8%}
+#lamp.big{width:356px}
+#lamp i{width:7%;background:linear-gradient(90deg,#73503b,#ffe3aa 35%,#966c49 80%,#583529)}
+#lamp:before,#lamp:after{content:"";width:100%;border-radius:50% 50% 5% 5%/96% 96% 4% 4%;background:radial-gradient(ellipse at 32% 22%,#fff6,transparent 26%),linear-gradient(110deg,#0001,transparent 40%,#0005),var(--paint)}
+#lamp:after{width:54%;border-radius:50%;box-shadow:0 12px 16px #47291555}
+.lit #lamp:before{box-shadow:0 5px 0 #fff5bd,0 22px 45px #ffd174}
+h1{font-size:46px;margin:5px 0}
+p,small{color:#73695b}
+strong{font-size:26px}
+button{cursor:pointer;font:inherit;color:inherit;padding:10px 18px;background:white;border:1px solid #d6cec1;border-radius:30px}
+.pick{display:flex;gap:8px;margin:8px 0 22px}
+.pick button{flex:1;padding:10px 0}
+[aria-pressed=true]{background:#ece6d7;border-color:currentColor}
+#open{width:100%;background:#292c24;color:white;padding:15px}
+#sheet{position:fixed;inset:0 0 0 auto;z-index:5;width:min(528px,100%);background:#fffdf7;padding:52px 40px;box-shadow:0 0 0 100vmax #22170b45}
+@media(max-width:850px){main{grid-template-columns:1fr;gap:24px}#lamp,#lamp.big{max-width:85%}}
+</style>
+</head>
+<body>
+<div data-role="backdrop" id="paper"></div>
+<header data-role="secondary"><b>MOKU</b>灯具系列　/　01</header>
+<main>
+  <div id="scene">
+    <div data-role="anchor" id="lamp" role="img" aria-label="半月台灯"><i></i></div>
+    <button data-role="control" id="light">☼　开灯预览</button>
+  </div>
+  <article>
+    <section data-role="primary">
+      <small>M 01　/　烤漆钢 · 黄铜</small>
+      <h1>半月台灯</h1>
+      <strong id="price">¥ 429</strong>
+      <p id="spec">柿子红 · 小号 · 高 32 cm</p>
+    </section>
+    灯罩与底座
+    <div class="pick" id="paint">
+      <button data-role="control" data-group="paint" value="#d65b37" aria-pressed="true">柿子红</button>
+      <button data-role="control" data-group="paint" value="#417569" aria-pressed="false">松针绿</button>
+      <button data-role="control" data-group="paint" value="#ebc273" aria-pressed="false">麦芽黄</button>
+    </div>
+    尺寸
+    <div class="pick">
+      <button data-role="control" aria-pressed="true">小号</button>
+      <button data-role="control" id="big" aria-pressed="false">大号</button>
+    </div>
+    <button data-role="control" id="open">查看配置清单　→</button>
+    <p data-role="secondary">含暖白光灯泡 · 预计 3 个工作日内发货</p>
+  </article>
+</main>
+
+<section data-role="primary" data-over hidden id="sheet" role="dialog" aria-modal="true" aria-labelledby="title">
+  <small>MOKU　/　M 01</small>
+  <h2 id="title">配置清单</h2>
+  <h3>半月台灯 × 1</h3>
+  <p id="item"></p>
+  <p>E27 灯泡 · 2700 K × 1<br>编织电源线 · 1.8 m × 1</p>
+  <hr>
+  <h2 id="total"></h2>
+  <button data-role="control" id="close">返回选配</button>
+</section>
+
+<script type="module">
+import { stage } from '../23-stage/stage.js'
+const $ = s => document.querySelector(s)
+
+function bind(s, fn) {
+  for (const b of document.querySelectorAll(s))
+    b.onclick = e => stage.change(() => fn(b), { by: e })
+}
+
+bind('.pick button', b => {
+  for (const x of b.parentElement.children)
+    x.setAttribute('aria-pressed', x === b)
+
+  const color = $('#paint [aria-pressed=true]')
+  const big = $('#big').matches('[aria-pressed=true]')
+  $('#lamp').style.setProperty('--paint', color.value)
+  $('#lamp').classList.toggle('big', big)
+  $('#spec').textContent = color.textContent + (big ? ' · 大号 · 高 39 cm' : ' · 小号 · 高 32 cm')
+  $('#price').textContent = big ? '¥ 549' : '¥ 429'
+})
+
+bind('#light', b => {
+  b.textContent = $('#scene').classList.toggle('lit') ? '☾　关灯预览' : '☼　开灯预览'
+})
+
+function sheet(open) {
+  $('#item').textContent = $('#spec').textContent
+  $('#total').textContent = '合计　' + $('#price').textContent
+  $('#sheet').hidden = !open
+  $('main').inert = open
+  $(open ? '#close' : '#open').focus()
+}
+
+bind('#open', () => sheet(true))
+bind('#close', () => sheet(false))
+document.onkeydown = e => {
+  if (e.key === 'Escape' && !$('#sheet').hidden)
+    stage.change(() => sheet(false), { by: e })
+}
+</script>
+</body>
+</html>

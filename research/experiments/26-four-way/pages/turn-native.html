@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>连着掉头 · 原生</title>
+<link rel="icon" href="data:,">
+<script src="/hud.js"></script>
+<link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="bar.css">
+</head>
+<body>
+<div id="root"></div>
+<form id="bar"><b>连着掉头 · 原生</b><input name="n" type="number" min="0" value="1000" aria-label="个数，改了按回车"><span>个方块</span></form>
+<script type="module">
+import './app.js'
+const n = new URLSearchParams(location.search).get('n') ?? 1000, $ = q => document.querySelector(q); $('#bar input').value = n
+window.start('turn', 'native', +n)
+</script>
+</body>
+</html>

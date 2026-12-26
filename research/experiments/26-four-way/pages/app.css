@@ -1,0 +1,16 @@
+* { box-sizing: border-box } body { margin: 0; font: 14px/1.4 system-ui, sans-serif; background: #f6f5f3; color: #222; overflow: hidden }
+#home { position: fixed; left: 40px; top: 40px; display: flex; gap: 8px; z-index: 9 } button { font: inherit } #go { width: 120px; height: 40px }
+#disc { position: fixed; left: 520px; top: 280px; width: 240px; height: 240px; border-radius: 50%; background: #f0f; z-index: 5; will-change: translate, scale }
+.list { position: fixed; inset: 0; margin: 0; padding: 8px; list-style: none; overflow: auto; display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; align-content: start }
+.list.own { display: block } .chunk { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; padding-bottom: 8px; content-visibility: auto; contain-intrinsic-size: auto 216px }
+.card { height: 64px; background: #fff; border: 1px solid #ddd; border-radius: 10px; padding: 8px; display: grid; grid-template-columns: 46px 1fr auto; column-gap: 8px }
+.cover { grid-row: span 2; background: #0d0; border-radius: 6px } .card span { grid-column: 2; color: #777; font-size: 12px } .card button { grid-column: 3; grid-row: 1 / span 2 }
+.css #disc { transition: translate .6s cubic-bezier(.2, .8, .2, 1), scale .6s cubic-bezier(.2, .8, .2, 1) } .css #disc.corner { translate: 540px 300px; scale: .3 }
+#hots { position: fixed; left: 200px; top: 0; z-index: 9; display: flex; gap: 2px; background: #fff } .hot { width: 18px; height: 18px; background: #f0f; will-change: scale }
+.m { position: fixed; width: 12px; height: 12px; background: #48f; will-change: translate } .css .m { transition: translate .6s cubic-bezier(.2, .8, .2, 1) } .css.on .m, .css .m.on { translate: 600px }
+.in { animation: in .6s cubic-bezier(.2, .8, .2, 1) both } @keyframes in { from { opacity: 0; translate: 0 24px } }
+.grid { position: fixed; inset: 90px 0 0 0; padding: 8px; display: grid; gap: 6px; align-content: start; overflow: hidden } .grid.a { grid-template-columns: repeat(8, 140px) } .grid.b { grid-template-columns: repeat(6, 200px); left: 40px }
+.item { width: 140px; height: 30px; background: #fff; border: 1px solid #ddd; display: flex; gap: 6px; padding: 2px 6px } .item input { width: 70px }
+.yard { position: fixed; inset: 0; pointer-events: none; z-index: 3; overflow: clip } .place, .box { width: 140px; height: 30px } .box { position: absolute; will-change: translate, opacity } .place > .box { position: relative }
+
+#swarm { position: fixed; inset: 0 0 auto 0; z-index: 9; display: flex; flex-wrap: wrap; gap: 2px; pointer-events: none }

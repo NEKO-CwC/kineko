@@ -1,0 +1,180 @@
+<!doctype html><meta charset="utf-8">
+<!-- 几扇窗同时动、互相打断的最小原型。用来验证可行，不是库的代码。跑法见同目录的 README。 -->
+<style>
+body{margin:0;font:14px/20px system-ui;height:100vh;overflow:hidden;background:#fff}
+#bg{position:fixed;inset:0}
+#list{position:absolute;inset:0;overflow:auto;padding:56px 24px 24px;box-sizing:border-box}
+#grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+/* 收着时，整扇窗住在卡片的空位里，跟着列表滚动。overflow:clip 挡住它撑大列表的滚动范围 */
+.slot{position:relative;height:180px;overflow:clip}
+.win{position:absolute;left:0;top:0;width:100vw;height:100vh;transform-origin:0 0}
+/* 门是一个真链接，垫在窗口下面，永远不搬。窗口收着时不接点击，点击落到门上；窗口里的按钮例外 */
+.door{position:absolute;inset:0;-webkit-user-drag:none}
+.win,.lift>.win{pointer-events:none}.win .play{pointer-events:auto;position:absolute;left:160px;top:16px}
+.lift>.win.now{pointer-events:auto}
+.pic,.ttl{position:absolute;left:0;top:0;transform-origin:0 0}
+.pic{width:200px;height:200px;border-radius:50%;background:#7F77DD}
+.ttl{font-size:30px;line-height:38px;font-weight:500;white-space:nowrap}
+.rest{position:absolute;left:300px;right:24px;top:24px;display:none}
+.on>.rest{display:block}
+.row{display:flex;gap:8px;height:40px;align-items:center}.row i{width:28px;height:28px;background:#fff8}
+#stage{position:fixed;inset:0;pointer-events:none}
+.lift{position:absolute;inset:0}
+#back{position:fixed;left:8px;top:8px;z-index:1}
+</style>
+<div id="bg"><div id="list"><div id="grid"></div></div></div>
+<div id="stage"></div>
+<button id="back">返回</button>
+<script>
+const q = new URLSearchParams(location.search), SLOW = +(q.get('slow') ?? 1), ROWS = +(q.get('rows') ?? 40);
+const MOVE = q.get('move') ?? 'moveBefore';           // 搬窗口用哪种办法
+const IN_WINDOW = q.has('inwindow');                   // 反例：门跟着窗口一起搬
+const GUARD = q.has('guard');                          // 没看清的地方点不到
+const T = 720 * SLOW, K = 15 / SLOW, N = 48, CAP = +(q.get('cap') ?? Infinity);
+const now = () => document.timeline.currentTime;
+const W = innerWidth, H = innerHeight;
+
+// ---------- 进度：临界阻尼弹簧，任意时刻的位置和速度都能直接算 ----------
+const at = (o, t) => { const s = Math.max(0, t - o.t0) / 1000, a = o.x0 - o.to, b = o.v0 + K * a, e = Math.exp(-K * s); return { x: o.to + (a + b * s) * e, v: (b - K * (a + b * s)) * e }; };
+const curve = f => { const t = now(), p = []; for (let k = 0; k <= N; k++) p.push(+f(t + T * k / N, k === N).toFixed(5)); return `linear(${p})`; };
+
+// ---------- 窗 ----------
+const colors = ['#CECBF6', '#9FE1CB', '#F5C4B3', '#B8D8F0', '#F2D38B', '#E7B7D0'];
+const wins = Array.from({ length: 24 }, (_, i) => {
+  const slot = document.createElement('div'); slot.className = 'slot'; grid.append(slot);
+  const el = document.createElement('div'); el.className = 'win'; el.style.background = colors[i % 6]; el.dataset.i = i;
+  el.innerHTML = `<div class=pic></div><div class=ttl>Track ${i}</div><div class=rest>${Array.from({ length: ROWS }, (_, k) => `<div class=row><i></i><b>Line ${k}</b><span>Someone</span><button>+</button></div>`).join('')}</div>`;
+  const door = document.createElement('a'); door.className = 'door'; door.href = `/page/${i}`; door.ariaLabel = `Track ${i}`; door.dataset.i = i;
+  el.insertAdjacentHTML('beforeend', '<button class=play>播放</button>');
+  slot.append(...(IN_WINDOW ? [el] : [door, el]));
+  if (IN_WINDOW) { el.append(door); el.style.pointerEvents = 'auto'; }
+  return { i, slot, el, o: null, anims: [] };
+});
+const { width: cw, height: ch } = wins[0].slot.getBoundingClientRect();
+const shut = `inset(0px ${W - cw}px ${H - ch}px 0px round 14px)`, full = `inset(0px 0px 0px 0px round ${q.has('zero') ? 0 : .01}px)`;   // zero 是反例：收到 0 会退回主线程
+const part = (w, c) => w.el.querySelector(c);
+for (const w of wins) { w.el.style.clipPath = shut; part(w, '.pic').style.cssText = 'translate:16px 16px;scale:.5'; part(w, '.ttl').style.cssText = 'translate:16px 130px;scale:.5'; }
+
+const moving = new Set();     // 已经搬到舞台层的窗
+let current = null, z = 0, bgAnim = null;
+window.stats = { press: [], open: [], settle: [], hits: [], jumps: [], urls: [] };
+
+const put = (to, el) => MOVE === 'moveBefore' ? to.moveBefore(el, null) : to.append(el);
+
+// 按下：把整扇窗从列表搬到舞台层，画面上不能有任何变化
+function grab(w) {
+  if (moving.has(w)) return;
+  const t = performance.now();
+  // 列表此刻可能正被整体缩小，要量没缩小时的位置，缩小的部分由外面那层 lift 接着算
+  const s = back_(now()), r = w.slot.getBoundingClientRect(), un = (v, c) => (v - c) / s + c;
+  // 浏览器画普通排版时会把位置凑到整数个屏幕像素，画 translate 时不会，所以要自己先凑整
+  const snap = v => q.has('nosnap') ? v : Math.round(v * devicePixelRatio) / devicePixelRatio;
+  w.x = snap(un(r.left, W / 2)); w.y = snap(un(r.top, H / 2));
+  const lift = w.lift = document.createElement('div'); lift.className = 'lift'; stage.append(lift);
+  getComputedStyle(lift).color;                       // 新空位先算一次样式，否则里面的 CSS 动画会从头来
+  w.el.style.translate = `${w.x}px ${w.y}px`;
+  put(lift, w.el);
+  w.el.classList.add('on');
+  moving.add(w); w.o = { x0: 0, v0: 0, to: 0, t0: now() };
+  const opt = { duration: T, easing: 'linear', fill: 'both' };
+  // 关键帧按进度写：开头是收着，结尾是展开。弹簧只放在时间那一层，打断时只换它
+  w.anims = [
+    w.el.animate([{ translate: `${w.x}px ${w.y}px`, clipPath: shut }, { translate: '0px 0px', clipPath: full }], opt),
+    part(w, '.pic').animate([{ translate: '16px 16px', scale: .5 }, { translate: '40px 60px', scale: 1 }], opt),
+    part(w, '.ttl').animate([{ translate: '16px 130px', scale: .5 }, { translate: '40px 290px', scale: 1 }], opt),
+    part(w, '.rest').animate([{ opacity: 0 }, { opacity: 0, offset: .4 }, { opacity: 1, offset: .9 }, { opacity: 1 }], opt),
+  ];
+  w.anims.forEach(a => { a.pause(); a.currentTime = 0; });
+  w.liftAnim = lift.animate([{ scale: 1 }, { scale: .95 }], opt); w.liftAnim.pause(); w.liftAnim.currentTime = 0;
+  if (moving.size > 1) backdrop();
+  document.body.offsetHeight; stats.press.push(performance.now() - t);
+}
+
+// 背后的页面跟着所有窗里展开得最多的那扇走；每扇窗自己还没展开的部分，也要跟着背后一起缩
+const x_ = (w, t, end) => end ? w.o.to : at(w.o, t).x;
+const most = (t, end) => Math.max(0, ...[...moving].map(w => x_(w, t, end)));
+const back_ = t => 1 - .05 * most(t);
+function backdrop() {
+  const t = now(), go = (a, f) => { a.effect.updateTiming({ easing: curve(f) }); a.playbackRate = 1; a.play(); a.startTime = t; };
+  bgAnim ??= bg.animate([{ scale: 1 }, { scale: .95 }], { duration: T, easing: 'linear', fill: 'both' });
+  go(bgAnim, most);
+  for (const w of moving) go(w.liftAnim, (u, end) => most(u, end) * (1 - Math.min(1, x_(w, u, end))));
+}
+
+function drive(w, to) {
+  const t = now(), s = at(w.o, t);
+  w.o = { x0: s.x, v0: s.v, to, t0: t };
+  const easing = curve((u, end) => x_(w, u, end));
+  for (const a of w.anims) { a.effect.updateTiming({ easing }); a.play(); a.startTime = t; }
+  clearTimeout(w.timer); w.timer = setTimeout(() => { if (w.o?.to === to) settle(w, to); }, T);
+}
+
+// 停稳：回到收着的那扇，搬回列表里
+function settle(w, to) {
+  if (to) return;
+  const t = performance.now();
+  for (const a of [...w.anims, w.liftAnim]) a.cancel();
+  w.el.style.translate = ''; w.el.style.scale = ''; w.el.classList.remove('on');
+  put(w.slot, w.el); w.lift.remove(); moving.delete(w); w.o = null; w.anims = []; w.timer = 0;
+  document.body.offsetHeight; stats.settle.push(performance.now() - t);
+}
+
+// 最后一次由人触发的算数：别的都从当下的位置和速度往回走
+function open_(w) {
+  const t = performance.now();
+  grab(w);
+  const unsettled = current && at(current.o, now()).x < .99;
+  for (const x of moving) if (x !== w && x.o.to) drive(x, 0);
+  w.lift.style.zIndex = ++z; w.el.style.scale = '';
+  current?.el.classList.remove('now'); w.el.classList.add('now');
+  current = w; drive(w, 1); backdrop();
+  // 没停稳就被换掉的页面，不留在后退记录里
+  history[unsettled ? 'replaceState' : 'pushState'](null, '', `?${q}#${w.i}`);
+  const back = [...moving].filter(x => !x.o.to).sort((a, b) => a.o.t0 - b.o.t0);
+  while (back.length && moving.size > CAP) { const x = back.shift(); clearTimeout(x.timer); settle(x, 0); }
+  document.body.offsetHeight; stats.open.push(performance.now() - t);
+}
+function close_() { if (!current) return; current.el.classList.remove('now'); drive(current, 0); current = null; backdrop(); }
+
+const doorOf = e => wins[e.target.closest?.('.door')?.dataset.i];
+// 手指按下时还分不清是要点还是要滚列表，所以手指等点成了再搬；鼠标没有这个问题，按下就搬
+addEventListener('pointerdown', e => { const w = doorOf(e); if (w && w !== current && e.button === 0 && (e.pointerType === 'mouse' || q.has('touchgrab'))) grab(w); });
+// 按了但没点成（滑走了）：放回去
+for (const type of ['pointerup', 'pointercancel']) addEventListener(type, () => setTimeout(() => { for (const w of moving) if (w !== current && !w.o.to && !w.timer) settle(w, 0); }));
+addEventListener('click', e => {
+  if (e.target === back) return close_();
+  const w = doorOf(e);
+  if (w) {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button) return stats.hits.push(`交给浏览器 ${w.i}`);
+    e.preventDefault(); stats.hits.push(`卡片 ${w.i}`); return open_(w);
+  }
+  if (e.target.closest('.play')) return stats.hits.push(`播放按钮 ${e.target.closest('.win').dataset.i}`);
+  if (!e.target.closest('.win')) return stats.hits.push('空白');
+  const shown = at(current.o, now()).x, inside = e.target.closest('.rest');
+  if (GUARD && inside && shown < .9) return stats.hits.push('挡住：还没看清');
+  stats.hits.push(inside ? `页面 ${current.i} 里的${e.target.tagName === 'BUTTON' ? '按钮' : '正文'}，当时露出 ${Math.round(Math.max(0, Math.min(1, (shown - .4) / .5)) * 100)}%` : `页面 ${current.i} 的脸`);
+});
+
+// 把所有正在走的动画往后拨，配合 slow=1000 用来定格在半路
+window.skip = ms => { for (const w of moving) { w.o.t0 -= ms; for (const a of [...w.anims, w.liftAnim]) if (a.startTime != null) a.startTime -= ms; } if (bgAnim?.startTime != null) bgAnim.startTime -= ms; };
+// 打断一次要花多少：重做整套关键帧，还是只换时间曲线
+window.bench = n => {
+  const some = wins.slice(0, n); some.forEach(w => { grab(w); w.o.to = 1; }); const mix = (a, b, p) => a + (b - a) * p, out = {};
+  const run = (name, f) => { const m = []; for (let k = 0; k < 15; k++) { const t = performance.now(); some.forEach(f); document.body.offsetHeight; m.push(performance.now() - t); } out[name] = +m.sort((x, y) => x - y)[7].toFixed(2); };
+  run('重做关键帧', w => { const t = now(), xs = Array.from({ length: N + 1 }, (_, k) => at(w.o, t + T * k / N).x), opt = { duration: T, easing: 'linear', fill: 'both' };
+    const old = w.baked; w.baked = [w.el.animate(xs.map(p => ({ translate: `${mix(w.x, 0, p)}px ${mix(w.y, 0, p)}px`, clipPath: `inset(0px ${mix(W - cw, 0, p)}px ${mix(H - ch, 0, p)}px 0px round ${mix(14, .01, p)}px)` })), opt),
+      ...['.pic', '.ttl', '.rest'].map(c => part(w, c).animate(xs.map(p => c === '.rest' ? { opacity: Math.max(0, Math.min(1, (p - .4) / .5)) } : { translate: `${mix(16, 40, p)}px ${mix(16, 60, p)}px`, scale: mix(.5, 1, p) }), opt))]; old?.forEach(a => a.cancel()); });
+  some.forEach(w => w.baked.forEach(a => a.cancel()));
+  run('只换时间曲线', w => { const t = now(), easing = curve(u => at(w.o, u).x); for (const a of w.anims) { a.effect.updateTiming({ easing }); a.play(); a.startTime = t; } });
+  return out;
+};
+window.where = () => wins.map(w => ({ i: w.i, x: w.o ? +at(w.o, now()).x.toFixed(3) : 0, home: w.el.parentNode === w.slot }));
+// 点开 A 之后，过多久 B 的中心被盖住
+window.covered = () => {
+  const r = wins.map(w => w.slot.getBoundingClientRect()).filter(r => r.bottom < H), out = [];
+  const time = p => { for (let t = 0; t < 2000; t++) if (at({ x0: 0, v0: 0, to: 1, t0: 0 }, t).x >= p) return t; };
+  r.forEach((a, i) => r.forEach((b, j) => { if (i === j) return; const x = b.left + b.width / 2, y = b.top + b.height / 2;
+    out.push(time(Math.max(x < a.left ? (a.left - x) / a.left : 0, x > a.right ? (x - a.right) / (W - a.right) : 0, y < a.top ? (a.top - y) / a.top : 0, y > a.bottom ? (y - a.bottom) / (H - a.bottom) : 0))); }));
+  out.sort((x, y) => x - y); return { 最早: out[0], 一半: out[out.length >> 1], 最晚: out.at(-1) };
+};
+</script>

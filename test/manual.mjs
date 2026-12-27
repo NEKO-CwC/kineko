@@ -10,7 +10,7 @@ const here = path.dirname(fileURLToPath(import.meta.url)), root = path.join(here
 const blocks = []; let title = ''; for (const m of doc.matchAll(/^#+ (.+)$|^```(\w+)\n([\s\S]*?)^```$/gm)) if (m[1]) title = m[1]; else blocks.push({ title, lang: m[2], code: m[3], used: false })
 const of = (t, n = 0, lang = 'tsx') => { const b = blocks.filter(b => b.title === t && b.lang === lang)[n]; if (!b) throw new Error(`文档里找不到“${t}”第 ${n + 1} 段 ${lang}`); b.used = true; return b.code }
 const start = of('快速开始'), kit = start.replace(/^(type|const|function) /gm, 'export $1 ')
-const KIT = `import { Dish, dishes, DishFace } from "./kit"\n`, main = (name, App = 'App') => `import { createRoot } from "react-dom/client"\nimport { ${App === 'App' ? 'default as App' : App} } from "./${name}"\ncreateRoot(document.getElementById("root")!).render(<${App} />)\n`
+const KIT = `import { type Dish, dishes, DishFace } from "./kit"\n`, main = (name, App = 'App') => `import { createRoot } from "react-dom/client"\nimport { ${App === 'App' ? 'default as App' : App} } from "./${name}"\ncreateRoot(document.getElementById("root")!).render(<${App} />)\n`
 const page = (name, body, more = '') => `function ${name}() { return <main className="p-10">${body}</main> }\n${more}`, back = '<a id="home" href="/">回</a>'
 
 // 每个小应用：例子原样放在中间，前后补上它当作已经有的东西

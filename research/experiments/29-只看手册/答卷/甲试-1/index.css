@@ -1,0 +1,48 @@
+@import "tailwindcss";
+@custom-variant dark (&:is(.dark *));
+
+:root {
+  color-scheme: light;
+  --background: oklch(.985 .003 90);
+  --foreground: oklch(.2 .01 280);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(.2 .01 280);
+  --muted: oklch(.95 .01 280);
+  --muted-foreground: oklch(.52 .02 280);
+  --primary: oklch(.5 .2 285);
+  --accent: oklch(.96 .02 285);
+  --border: oklch(.88 .01 280);
+}
+.dark {
+  color-scheme: dark;
+  --background: oklch(.2 .005 280);
+  --foreground: oklch(.96 .005 280);
+  --card: oklch(.25 .008 280);
+  --card-foreground: oklch(.96 .005 280);
+  --muted: oklch(.3 .01 280);
+  --muted-foreground: oklch(.7 .02 280);
+  --primary: oklch(.75 .15 285);
+  --accent: oklch(.31 .03 285);
+  --border: oklch(1 0 0 / .14);
+}
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-primary: var(--primary);
+  --color-accent: var(--accent);
+  --color-border: var(--border);
+}
+@layer base {
+  * { @apply border-border; }
+  body { @apply bg-background text-foreground; }
+}
+
+/* 2000 条评论：屏幕外的先不排版，“在页面中查找”照样找得到 */
+.comment {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 73px;
+}

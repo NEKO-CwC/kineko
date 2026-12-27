@@ -27,6 +27,19 @@ for (const flat of [true, false]) test(`半路随便改，改完当场堵 0 到 
     worst = Math.max(worst, w.gap); P.E.slow(1); P.run(2600); const p = w.look(P.now); near(p.translate, 700 * u, .05); near(p.scale, 1 + u, 1e-3); near(p.opacity, 1 - .8 * u, 2e-3); assert.equal(P.R.raf, 0); assert.equal(P.R.pending.size, 0); assert.equal(P.R.late.size, 0); assert.equal(w.nodes.flatMap(n => n.anims).length, 0)
   }); assert.ok(worst < .8, '最多跳了 ' + worst)
 })
+// 一层里装着两格（横和竖），先后各改各的：这一次只有改到的那一格要晚三格转，早就转完的不能跟着重约一次，不然它会退回上次转弯以前的地方，再走一遍
+for (const [flat, names] of [[true, ['x', 'y']], [false, ['scaleX', 'scaleY']]]) test(`同一层的两格各改各的（${names.join('、')}）：只有这一次改的晚点转，早转完的不退回去`, () => {
+  const r = rng(flat ? 104 : 105), zero = flat ? 0 : 1, far = flat ? [700, 400] : [1, 2]; let worst = 0
+  for (let n = 0; n < 200; n++) page({}, P => {
+    P.lag = r.pick([0, 4, 12]); const w = thing(P, 'e', { flat, group: flat ? 'g' : null }), a = P.E.begin(), c = names.map(k => w.e.cell(k)), u = [0, 0]; watch(P, w); P.E.batch(() => { for (const k of c) a.to(k, zero, { from: zero }) }); P.run(50)
+    for (let i = 0; i < 10; i++) { P.E.batch(() => { for (const k of r.pick([[0], [1], [0, 1]])) a.to(c[k], zero + far[k] * (u[k] = r.pick([0, 1, .4]))) }); if (r.flip(.4)) P.block(r.in(1, 200)); P.run(r.in(20, 900)) }
+    worst = Math.max(worst, w.gap); P.run(2600); const p = w.look(P.now); near(flat ? p.translate : p.scale, zero + far[0] * u[0], flat ? .05 : 1e-3)
+  }); assert.ok(worst < .8, '最多跳了 ' + worst)
+})
+test('同一帧里先改竖的、又改横的：竖的还欠着，横的上一次早转完了，照眼下的走，不退回去', () => { for (const wait of [80, 200, 420]) for (const block of [0, 100, 180]) page({}, P => {
+  const w = thing(P, 'e', { flat: true, group: 'g' }), a = P.E.begin(), [x, y] = ['x', 'y'].map(k => w.e.cell(k)); watch(P, w); P.E.batch(() => { a.to(x, 0, { from: 0 }).to(y, 0, { from: 0 }) }); P.run(50); P.E.batch(() => { a.to(x, 700).to(y, 400) }); P.run(140); P.E.batch(() => { a.to(x, 0).to(y, 0) }); P.run(wait)
+  a.to(y, 400); a.to(x, 300); P.block(block); P.run(400); assert.ok(w.gap < .8, `隔 ${wait}、堵 ${block}，跳了 ${w.gap}`); P.run(2000); near(w.look(P.now).translate, 300, .05)
+}) })
 test('从静止约好晚 50 毫秒走，当场堵 200 毫秒：从头走起，不丢开头；没堵的，照约好的时候走', () => {
   for (const block of [0, 200]) page({}, P => {
     const w = thing(P, 'e', {}), a = P.E.begin(), x = w.e.cell('x'); watch(P, w); a.to(x, 0, { from: 0 }); P.run(50); a.to(x, 600, { delay: 50 }); P.block(block); const t0 = P.now + (block ? 0 : 50)

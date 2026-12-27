@@ -195,6 +195,11 @@ test('整页的代码晚 600 毫秒才到：窗当场长大，卡片里的东西
   const at = g => f.find(r => g(r.panes[song('tide')] ?? [], r))?.t, on = at(p => p[5]), k = f.findIndex(r => r.parts.row); ok(at(p => p[2] - p[0] > 800) - on < 450 && f[k].t - on > 500, '窗在等代码，或者代码没有晚到', [at(p => p[2] - p[0] > 800) - on, f[k]?.t - on]); ok(f.slice(0, k).every(r => ['cover', 'name', 'like'].every(n => r.parts[n]?.[4] > .9)), '没到以前，卡片里的东西不全'); eq([breaks(f), pops(f)], [[], []], '跳了')
   const l = await v.look(), w = await begin(open, song('tide')); eq(same(l, await w.look()).slice(0, 3), [], '和直接打开不一样')
 })
+// 里面的内容一直等到整页来了才动；或者一点都不等，还没分好块就整个走
+test('整页的代码晚 600 毫秒才到，主线程空着：窗先长，卡片里的东西停一小会儿，不等整页就先走', async open => {
+  const v = await begin(open, '/songs?wait=600'), see = q => v.run(q => new Promise((yes, no) => { const t = performance.now(), go = () => document.querySelector(q) ? yes() : performance.now() - t > 3000 ? no(new Error('没等到 ' + q)) : requestAnimationFrame(go); go() }), q); await see('.card'); await v.rest(); await v.watch('tide'); await v.tap(link('tide'), [.4, .5]); await see('.land'); const f = await v.seen()
+  const on = f.find(r => r.panes[song('tide')]?.[5])?.t, l = f.filter(r => r.t >= on && r.parts.cover), far = r => Math.hypot(r.parts.cover[0] - l[0].parts.cover[0], r.parts.cover[1] - l[0].parts.cover[1]), went = l.find(r => far(r) > 12)?.t - on, came = f.find(r => r.parts.row)?.t - on; ok(went > 60 && went < 260 && !(came < went + 200), '走早了，或者在等整页', [went, came, l.slice(0, 20).map(r => [Math.round(r.t - on), Math.round(far(r))])])
+})
 // 滚动丢了，从头看起
 test('开着一首歌，滚下去再刷新：还在这一首，还滚在原处', async open => {
   const v = await begin(open, '/songs?tall'); await v.slow(.1); await v.here(link('noon')); await v.run(() => { lab.stage.at.body.scrollTop = 140 }); await sleep(200); await v.p.reload(); await v.p.waitForFunction('window.lab?.stage?.begun'); await sleep(500); eq([await v.at(), await v.run(() => lab.stage.at.body.scrollTop)], [song('noon'), 140], '没留在原处')

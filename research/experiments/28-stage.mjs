@@ -45,10 +45,11 @@ export async function serve(NM, { dev = false, port = 0, head = '' } = {}) {
 
 // ---- 量 ----
 // 摆成要的情形：回到出发的那一页，停稳；要去的那一页扔掉，或者先备好
+// 记错：上一遍留下的那一页先拆掉（不拆，再去看见的还是老样子，位子没有错），按错的位子去一趟，回来再拆。记着的不是那一处就报错
 const READY = async ({ from, via, by, to, state, wrong }) => {
   const s = lab.stage, nap = ms => new Promise(r => setTimeout(r, ms)), rest = async () => { await nap(80); while (s.beat || s.R.raf) await nap(30) }, drop = k => { const P = s.pages.get(k); if (P && P !== s.at) { s.pages.delete(k); P.el.release() } if (state === '没去过') { s.memory.delete(k); s.memory.delete(s.kind(k)) } }
   if (via && s.at.key !== via) { navigation.navigate(via); await rest() } if (s.at.key !== from) { by ? document.querySelector(by).click() : navigation.navigate(from); await rest() } if (from === '/') { lab.menu(true); await rest() }
-  if (state !== '备好') { lab.forget(); if (wrong != null) { lab.far = wrong; navigation.navigate(to); await nap(50); while (!s.at.laid || s.at.key !== to) await nap(30); await rest(); await nap(500); navigation.navigate(from); await rest(); lab.far = 0; lab.forget() } for (const k of ['/songs', '/settings', '/online', '/about', '/songs/6', '/wrong']) if (k !== from) drop(k); s.paint(s.list()); await nap(150) } else { const P = s.prepare(to); for (let i = 0; i < 100 && !P.laid; i++) await nap(30) }
+  if (state !== '备好') { lab.forget(); if (wrong != null) { drop(to); s.paint(s.list()); await nap(100); lab.far = wrong; navigation.navigate(to); await nap(50); while (!s.at.laid || s.at.key !== to) await nap(30); await rest(); await nap(500); navigation.navigate(from); await rest(); lab.far = 0; lab.forget() } for (const k of ['/songs', '/settings', '/online', '/about', '/songs/6', '/wrong']) if (k !== from) drop(k); s.paint(s.list()); await nap(150); if (wrong != null) { const x = s.memory.get(to)?.get('disc')?.x; if (!(Math.abs(x - 468 + wrong) < 1)) throw new Error(`记着的位子在 ${x}，该在 ${468 - wrong}`) } } else { const P = s.prepare(to); for (let i = 0; i < 100 && !P.laid; i++) await nap(30) }
   await nap(1000)
 }
 // own：使用者自己给它写的横向位移，跟着放大

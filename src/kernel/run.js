@@ -68,12 +68,14 @@ export class Runner {
   }
   // 一组出错只停这一组：报出来，等它下一次改动再试，别的照走
   #guard(g, f) { if (g.broken) return; try { f() } catch (e) { g.broken = true; this.engine.fail(e, g.key) } }
-  // rest：除了现场的值，其余的从几时起停稳
+  // rest：除了现场的值，其余的从几时起停稳。整组的，和每一层自己的
   #look(g) {
     g.live = g.done = false; g.can = true; g.rest = -Infinity; g.why = ''; g.roots = new Set()
-    for (const s of g.slots) for (const c of s.cells) {
-      if (c.live) { g.live = true; g.can = false; g.why = '现场的值：' + c.label; c.roots(g.roots) } else if (!c.css) { g.can = false; g.why ||= '只能一帧帧写：' + c.label }
-      for (const p of c.parts()) if (!p.live) g.rest = Math.max(g.rest, p.period ? Infinity : p.rest)
+    for (const s of g.slots) {
+      s.rest = -Infinity; for (const c of s.cells) {
+        if (c.live) { g.live = true; g.can = false; g.why = '现场的值：' + c.label; c.roots(g.roots) } else if (!c.css) { g.can = false; g.why ||= '只能一帧帧写：' + c.label }
+        for (const p of c.parts()) if (!p.live) s.rest = Math.max(s.rest, p.period ? Infinity : p.rest)
+      } g.rest = Math.max(g.rest, s.rest)
     }
   }
   // 一下子太多：只把带头的和刚点的交给浏览器，其余在循环里走完；造动画比画还贵，半路再改就全白造了。一直转不停的过几帧还是交出去
@@ -146,13 +148,13 @@ export class Runner {
     if (!pos && (s.anim || s.steps.length) && s.steps.every(p => p.sure) && s.cells.every(c => Math.abs(shown(c.name, t + FAR) - shown(c.name, t)) <= c.eps)) {
       const v = Object.fromEntries(s.cells.map(c => [c.name, shown(c.name, t + FAR)])); s.was = v; box(s).style[s.css] = s.text = FMT[s.css](v); s.anim?.cancel(); s.anim = s.film = null; this.#shed(s, s.steps); return this.#bend(s, t)
     }
-    const same = qs => s.cells.every(c => qs.every(q => Math.abs(c.y(t + q) - shown(c.name, t + q)) <= SAME * c.eps)), later = s.cells.some(c => c.base.make && t < c.base.t0)
+    const fits = (c, qs) => qs.every(q => Math.abs(c.y(t + q) - shown(c.name, t + q)) <= SAME * c.eps), same = qs => s.cells.every(c => fits(c, qs)), later = s.cells.some(c => c.base.make && t < c.base.t0)
     if ((s.anim || on.length) && same([...PROBE, FAR])) { off(); this.#arm(s); return true } // 画面本来就是这样走的
     // 约好了晚一点才转的，现在不写，先欠着，等这一帧要交出去了再写（#flush）。早写没有用，浏览器要等那一帧才拿得到；这中间主线程堵多久，三格里就白白少掉多久，堵过三格画面就跳
     // 头一段几时开始还没听到的，也先欠着
     const early = later && !this.framed && !globalThis.document?.hidden
     if (later && (early || on.some(p => !p.sure)) && same([0, 1 / 3, 2 / 3, .98].map(x => x * Math.min(grace, ...s.cells.map(c => c.base.make && t < c.base.t0 ? c.base.t0 - t : Infinity))))) {
-      off(); s.owe = true; s.room = Math.max(0, ...s.cells.map(c => c.base.make && t < c.base.t0 ? c.wait : 0)); this.pending.add(s); if (early) { this.late.add(s); s.tries = 0 } this.#arm(s); return true // 原来停着的不用留三格，到点就走
+      off(); s.owe = true; s.due = s.cells.filter(c => c.base.make && t < c.base.t0 && !fits(c, [...PROBE, FAR])); s.room = Math.max(0, ...s.due.map(c => c.wait)); this.pending.add(s); if (early) { this.late.add(s); s.tries = 0 } this.#arm(s); return true // 原来停着的不用留三格，到点就走
     }
     if (later || !pos && (s.anim || on.length)) return false
     const names = s.cells.map(c => c.name), d = Object.fromEntries(s.cells.map(c => [c.name, c.y(t + FAR) - shown(c.name, t + FAR)])), far = s.cells.filter(c => Math.abs(d[c.name]) > c.eps)
@@ -173,14 +175,15 @@ export class Runner {
     s.kind = 'step'; this.#arm(s); return true
   }
   // 几时开始的，浏览器说了就照它的，账上补齐差的那一点；还没说的先估：画过一帧的从那一帧算，没画过的从眼下算
-  // 还欠着的：账上约好的那次转弯，画面上没有，不能让账自己先转过去，每次都从眼下再留三格（owe）；差一截没地方放的，听到一条就能放了
+  // 还欠着的：账上约好的那次转弯，画面上没有，不能让账自己先转过去，每次都从眼下再留三格（owe）。一层里装着几格（横和竖），只挪画面还不知道的（due）：早就转完的、已经交给浏览器还没到点的，再约一次会退回上次转弯以前的地方重走一遍
+  // 差一截没地方放的，听到一条就能放了
   #heard(s, hold) {
     const t = this.engine.now(), fix = new Map(s.cells.map(c => [c, [0, 0]])); let moved = s.owe
     for (const p of s.steps) if (!p.sure) {
       const was = p.t0; p.sure = !!p.anim && p.anim.startTime !== null; p.t0 = p.sure ? this.engine.tell(p.anim.startTime) - p.lead : p.seen ? p.seen - p.lead : t - p.cut; if (p.sure) this.engine.note({ group: s.group.key, step: p.d, t0: p.t0, seen: p.seen }); if (p.t0 === was) continue
       moved = true; const at = q => Math.max(ease(q), ease(p.cut)), v = q => q > p.cut ? slope(q) : 0; for (const [c, f] of fix) { const d = p.d[c.name] ?? 0; f[0] += d * (at(t - p.t0) - at(t - was)); f[1] += d * (v(t - p.t0) - v(t - was)) }
     }
-    if (moved) { for (const [c, [x, v]] of fix) if (s.owe || x || v) this.engine.nudge(c, t, x, v, s.owe ? s.room : undefined); this.#look(s.group) }
+    if (moved) { for (const [c, [x, v]] of fix) { const due = s.owe && s.due.includes(c); if (due || x || v) this.engine.nudge(c, t, x, v, due ? s.room : undefined) } this.#look(s.group) }
     const all = s.steps.every(p => p.sure); if (s.owe || s.steps.some(p => !p.anim)) { if (!hold && (s.owe ? all : s.steps.some(p => p.sure))) { this.#launch(s, t); this.wake(t) } return }
     if (this.pending.has(s) && all) { this.pending.delete(s); this.#arm(s) }
   }
@@ -192,11 +195,11 @@ export class Runner {
   }
   // 要改这些格子了：先把账和画面对齐，再从眼下接着走
   hear(cells) { for (const s of this.pending) if (s.cells.some(c => cells.has(c))) this.#heard(s, true) }
-  owes(c) { return c.path === 'comp' && !!c.css && this.slot(c).owe } // 约好的转弯还欠着，画面上没有它
-  // 这一格半路改终点，要不要晚一点再转。只有一层的，同一组里有一样还在路上，就都晚：图和裁它的边要一起转
+  owes(c) { if (c.path !== 'comp' || !c.css) return false; const s = this.slot(c); return s.owe && s.due.includes(c) } // 约好的转弯还欠着，画面上没有它
+  // 这一格半路改终点，要不要晚一点再转。一层里的几格写在同一条动画里，有一格还在路上就都晚：各走各的，这一层就只能当场写，堵住会跳。只有一层的，同一组里有一样还在路上，就都晚：图和裁它的边要一起转
   grace(c) {
     const e = c.element; if (!e || !knows(e) || !c.css || c.css === 'translate' && !e.flat || c.path !== 'comp') return 0
-    const s = this.slot(c), now = this.engine.now(), on = s => s.anim || s.steps.some(p => p.sure || p.seen); return (e.flat ? s.group.rest > now && [...s.group.slots].some(on) : on(s) && c.rest > now) ? GRACE * this.engine.rate : 0
+    const s = this.slot(c), now = this.engine.now(), on = s => s.anim || s.steps.some(p => p.sure || p.seen); return (e.flat ? s.group.rest > now && [...s.group.slots].some(on) : on(s) && s.rest > now) ? GRACE * this.engine.rate : 0
   }
 
   #land(s, t) { this.#heard(s, true); this.#write(s, t - this.lag(t)); this.#drop(s) }

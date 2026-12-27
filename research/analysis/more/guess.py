@@ -14,4 +14,7 @@ def _guess(D=600, near=6):
     grid = {(l, e, t): go(l, e, t) for l in range(a, b + 1, 100) for e in (c, 150, d) for t in (0, 45, 90, 135, 180)}
     macros['GuessSoonerMin'] = str(min(s for s, _ in grid.values())); macros['GuessSoonerMax'] = str(max(s for s, _ in grid.values())); macros['GuessBack'] = num(100 * max(b for _, b in grid.values()), 0)
     macros['GuessBackFrom'] = str(next((l for l in range(a, b + 1, 10) if go(l, d, 0)[1] > .2), b))
+    # 量过的那一组（28 的“记错”）：照录下来的“几时才知道”再算一遍，和量到的并排
+    seen = {r['net']: r for r in load('28-wrong.json') or [] if r.get('wrong') == d}
+    for n, k in ((100, 'One'), (200, 'Two'), (400, 'Four')): macros[f'GuessAway{k}'] = num(100 * go(seen[n]['known_ms'], d, 0)[1], 0) if n in seen else '\\pending{remembered seats that are wrong}'
 _guess()

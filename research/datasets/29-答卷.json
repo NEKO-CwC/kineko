@@ -1,0 +1,40 @@
+[
+ {
+  "who": "甲-1",
+  "date": "2026-12-28",
+  "minutes": 3.5,
+  "packages": [],
+  "wrong": 0,
+  "wrong_what": [],
+  "motion_lines": 48,
+  "wait_lines": 2,
+  "keep_lines": 27,
+  "route_lines": 12,
+  "all_lines": 419,
+  "fixed_values": 0,
+  "fixed_what": [],
+  "guesses": 6
+ },
+ {
+  "who": "乙-1",
+  "date": "2026-12-27",
+  "minutes": 10,
+  "packages": [],
+  "wrong": 1,
+  "wrong_what": [
+   "在 a 里点开 b 再返回，b 没有收回它的卡片，当场淡掉"
+  ],
+  "motion_lines": 335,
+  "wait_lines": 18,
+  "keep_lines": 26,
+  "route_lines": 45,
+  "all_lines": 710,
+  "fixed_values": 4,
+  "fixed_what": [
+   "motion.tsx:15 弹簧的快慢 19",
+   "index.css:49 220 毫秒",
+   "index.css:50 ease-out",
+   "details.tsx:141 ease-out"
+  ]
+ }
+]

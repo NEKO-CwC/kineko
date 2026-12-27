@@ -100,6 +100,16 @@ test('manners 后来改了也生效：不再缩', async open => {
   const v = await start(open), press = async () => { const a = await v.box('.k-inner'); await v.p.mouse.move(a.x + a.w * .9, a.y + a.h * .5); await v.p.mouse.down(); await sleep(180); const b = await v.box('.k-inner'); await v.p.mouse.move(5, 5); await v.p.mouse.up(); await v.rest(); return b.w / a.w }; ok(await press() < .985, '本来就不缩，白测'); await v.run(() => { lab.set.press(0) }); await sleep(60); eq(await press(), 1, '改了还缩')
 })
 test('直接打开的整页：useOpen 从一开始就是 true', async open => { const v = await open('/k/goods'); await v.rest(); eq(await v.run(() => document.querySelectorAll('#kind .large').length), 1, '没有大图') })
+// 抓的是：同一个组件在页里有两份，藏着的那份也当自己开着，说明和大图取两遍
+test('从卡片点进来：藏着的替身里 useOpen 是 false，大图只挂一张；收回去就没了', async open => {
+  const v = await start(open), n = () => v.run(() => ['.photo', '.large'].map(q => document.querySelectorAll('[data-k-spot=goods] ' + q).length)); await v.tap(link('goods')); await v.rest(); eq(await n(), [2, 1], '位子里该有两份内容、一张大图'); await home(v, 'goods'); eq(await v.run(() => document.querySelectorAll('.large').length), 0, '收回去大图还在')
+})
+// 横和竖写在同一条动画里：这一回只有竖的要晚三格转，横的上一回早就转完了，不能跟着再约一次
+test('半路返回，快落下时卡片里的图又往下挪了一点：横着的不退回整页里的位置重走一遍', async open => {
+  const id = 'goods', v = await start(open); await v.tap(link(id), [.95, .9]); await sleep(300); await v.back(); await sleep(260); ok((await face(id)(v))?.flying, '已经落下了，白测'); await v.p.addStyleTag({ content: '.goods{padding-top:9px}' })
+  const f = await v.run(async () => { const F = [...lab.stage.doors.faces.values()][0], out = []; while (F.flying && out.length < 120) { out.push(Object.fromEntries([...F.blocks].map(([k, b]) => [k, b.node.getBoundingClientRect().x]))); await new Promise(requestAnimationFrame) } return out })
+  const back = Object.keys(f.at(-1)).map(k => { const l = f.map(o => o[k]).filter(x => x !== undefined), z = l.at(-1); return [k, Math.max(0, ...l.slice(1).map((x, i) => Math.abs(x - z) - Math.abs(l[i] - z)))] }); ok(f.length > 12 && back.length > 1, '白测', [f.length, back]); ok(back.every(([, d]) => d < 8), '退回去了', back); await v.rest(); ok(await seat(v, id, 'data-k-door'), '没回到卡片里'); const l = await v.left(); ok(!l.wins && !l.copies && !l.moving, '没收拾干净', l)
+})
 test('自己写的开关：点它只管它自己；点开以后状态还在', async open => {
   const v = await start(open); await v.tap('.k-person .switch'); await sleep(80); eq(await v.run(() => [lab.stage.at.key, document.querySelector('.k-person .switch').ariaChecked]), ['/kinds', 'true'], '不该点开'); await v.tap(link('person'), [.9, .1]); await v.rest(); eq(await v.run(() => document.querySelector('[data-k-spot=person]>[data-k-box] .switch').ariaChecked), 'true', '状态丢了'); await v.tap('[data-k-spot=person]>[data-k-box] .switch'); eq(await v.run(() => lab.n.spot), 1, '写在位子上的点击没触发'); await home(v, 'person')
 })

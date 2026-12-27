@@ -14,11 +14,15 @@ def _prose():
         ('07d', '选歌页先搭好，圆盘才看得见动', lambda: 0 < v('KindSeenSongsFlight') - v('KindSeenSongsMounted') <= 17),
         ('07d', '设置那页改了两次去处，第一次白改', lambda: v('PushFirstAt') < v('PushSecondAt') and v('PushBack') < 1),
         ('07d', 'B3 没过，只在放慢的时候停三格', lambda: v('KindLong') == v('KindLongReader') == 0 < v('KindLongSlow')),
+        ('01 07d', '记错了位子：不跳，停稳比等着再走早；错 300 像素的，每一格往远处走的都超过两成', lambda: v('WrongJumpMax') <= 2 and v('WrongSoonerMin') > 0 and min(v(f'WrongAway{k}') for k in ('One', 'Two', 'Four')) > 20),
+        ('07d', '记错的那组，React 压到 300 毫秒以后才露', lambda: min(v('WrongKnownOne'), v('WrongKnownTwo')) >= 300),
+        ('07e', '第 8 版半路返回那一格，只有一遍、一帧没对上，晚了一格', lambda: 2 < v('DoorNewJumpMax') < 5 and v('DoorNewJump') <= 2),
         ('07e', '另加的场面里，框不跳；第 5 版的封面跳', lambda: v('DoorJamOutline') <= 2 and ('pending' in macros['DoorOldJump'] or v('DoorOldJump') > 2)),
+        ('A', '标准曲线放一秒', lambda: v('ConstSpan') == 1000),
         ('07e', '画面没有停过', lambda: v('DoorStop') == 0),
         ('07e', '整页晚搭好，框照样开始长', lambda: v('DoorLateGrowth') < v('DoorLateBy') / 2),
         ('07a', '去处早知道的时候，和细心写的 React 差不多', lambda: abs(v('TrialVisible') - v('CarefulVisible')) <= 8),
-        ('07a', '只看跳不跳，和不用引擎的分不出高下：手写的那份、不用引擎的应用（除了一种点法）都没超过 2 像素', lambda: max(v('LateLayerJump'), v('ManualJumpRest')) <= 2),
+        ('07a', '只看跳不跳，和不用引擎的几乎分不出高下：手写的那份、不用引擎的应用（除了一种点法，处理器不放慢时）都没超过 3 像素', lambda: max(v('LateLayerJump'), v('ManualJumpRest')) <= 3),
     ]
     bad = []
     for where, what, ok in CLAIMS:

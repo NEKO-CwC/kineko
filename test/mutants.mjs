@@ -110,6 +110,7 @@ const BAD = {
   '返回时不找当初那张卡片': ['stage/door.js', ['mine.filter(F => F.flying || seen(F.P)) : []', 'if (!hit && !calm && !back.length &&'], ['[] : []', 'if (false &&'], 'keep', '一层层点进去五首'],
   '换一次页，每一页都重新渲染': ['react.js', 'const View = memo(({ view, url }) => view(url))', 'const View = ({ view, url }) => view(url)', 'keep', '渲染几次'],
   '垫在下面的页，还收得到焦点': ['stage/stage.js', '[data-k-sheet][data-k-off]{content-visibility:hidden}', '[data-k-sheet][data-k-off]{opacity:0}', 'keep', '按 Tab 走到卡片'],
+  '约好晚点转时，同一层里早转完的也重约一次': ['kernel/run.js', 'const due = s.owe && s.due.includes(c);', 'const due = s.owe;', 'door', '快落下'],
   '动画都留在主线程上放': ['kernel/run.js', "mode = 'auto'", "mode = 'loop'", 'keep', '主线程卡住 400'],
   '返回的时候，窗当场撤掉': ['stage/door.js', 'if (back.includes(F)) calm ? this.#home(F) : this.#close(F)', 'if (back.includes(F)) this.#home(F), s.gone(F.P)', 'keep', '三种走法各一个来回'],
   '卡片删了，坐着的那份没人管': ['stage/door.js', 'drop(door) { queueMicrotask(() => {', 'drop(door) { return; queueMicrotask(() => {', 'keep', '开着的时候从歌单里把它删掉'],

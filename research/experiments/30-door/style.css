@@ -1,0 +1,37 @@
+* { box-sizing: border-box; margin: 0 }
+body { font: 16px/1.6 system-ui, sans-serif; color: #1c1917; background: #f5f4f1 }
+main { max-width: 1120px; margin: 0 auto; padding: 48px 40px 96px }
+h1 { font-size: 40px; margin-bottom: 28px }
+h3 { font-size: 20px; margin: 48px 0 16px }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 20px }
+
+/* 卡片的底：点开的时候，窗就是从它长出来的 */
+.card { overflow: hidden; background: #fff; border: 1px solid #dedbd4; border-radius: 20px; box-shadow: 0 1px 3px rgb(0 0 0 / .08) }
+
+/* 小的排法 */
+.song { display: grid; grid-template-columns: 1fr auto; gap: 6px 12px; padding-bottom: 16px }
+.song > :not(.cover) { margin-left: 16px }
+.song > :is(.disc, button) { margin-right: 16px }
+.song small { position: absolute; opacity: 0 }
+.song .cover { grid-column: 1 / -1; display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; margin-bottom: 8px }
+.song h2 { font-size: 20px; line-height: 1.35; max-width: 7.2em; text-wrap: wrap }
+.song .by { color: #78716c; grid-row: 3 }
+.song .disc { grid-row: 2; grid-column: 2; width: 36px; height: 36px; border-radius: 50%; background: conic-gradient(#1c1917 0 25%, #a8a29e 0 50%, #1c1917 0 75%, #a8a29e 0); animation: turn 3s linear infinite }
+.song button { grid-row: 3; grid-column: 2; font: inherit; font-size: 14px; padding: 2px 12px; border: 1px solid #d6d3d1; border-radius: 99px; background: #fff }
+.song button[aria-pressed=true] { color: #b91c1c; border-color: #b91c1c }
+.song input { grid-column: 1 / -1; margin-right: 16px; min-width: 0; font: inherit; font-size: 14px; padding: 6px 10px; border: 1px solid #d6d3d1; border-radius: 8px; background: #fafaf9 }
+
+/* 大的排法：在整页的位子里 */
+[data-spot] .song { grid-template-columns: 360px 1fr auto; gap: 14px 40px; align-items: center; padding: 0 }
+[data-spot] .song > * { margin: 0 }
+[data-spot] .song .cover { grid-column: 1; grid-row: 1 / 5; aspect-ratio: 1; border-radius: 16px 16px 16px 72px }
+[data-spot] .song h2 { grid-column: 2 / 4; font-size: 54px; line-height: 1.2; max-width: none; align-self: end }
+[data-spot] .song .by { grid-column: 2; grid-row: 2; font-size: 20px }
+[data-spot] .song .disc { grid-column: 3; grid-row: 2; width: 72px; height: 72px }
+[data-spot] .song button { grid-column: 2; grid-row: 3; justify-self: start }
+[data-spot] .song input { grid-column: 2 / 4; grid-row: 4; align-self: start }
+
+.back { display: inline-block; margin-bottom: 24px; color: inherit }
+.notice { height: 72px; margin-bottom: 24px; padding: 0 20px; display: flex; align-items: center; background: #fdecc8; border-radius: 12px }
+.words { margin-top: 40px; max-width: 40em; font-size: 18px }
+@keyframes turn { to { transform: rotate(360deg) } }

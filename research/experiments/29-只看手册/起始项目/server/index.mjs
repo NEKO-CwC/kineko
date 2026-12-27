@@ -22,13 +22,13 @@ const SLOW = [
 const photo = f => fs.readFileSync(path.join(here, 'photos', f))
 const pace = { scale: 1, jitter: .2, fixed: {} } // 几倍慢；上下浮动几成；单把哪一样定成几毫秒
 
-const send = (res, code, type, body) => { res.writeHead(code, { 'content-type': type, 'cache-control': 'no-store' }); res.end(body) }
+const send = (res, code, type, body, cache = 'no-store') => { res.writeHead(code, { 'content-type': type, 'cache-control': cache }); res.end(body) }
 async function api(req, res, p) {
   if (p === '/__pace') { let s = ''; for await (const c of req) s += c; if (s) Object.assign(pace, { scale: 1, jitter: .2, fixed: {} }, JSON.parse(s)); send(res, 200, 'application/json', JSON.stringify(pace)); return true }
   for (const [name, re, ms, make] of SLOW) {
     const m = p.match(re); if (!m) continue
     const got = make(m[1]), wait = pace.fixed[name] ?? ms * pace.scale * (1 + (Math.random() * 2 - 1) * pace.jitter); if (wait > 0) await new Promise(r => setTimeout(r, wait))
-    if (!got) send(res, 404, 'application/json', '{"error":"没有"}'); else Buffer.isBuffer(got) ? send(res, 200, 'image/png', got) : send(res, 200, 'application/json; charset=utf-8', JSON.stringify(got)); return true
+    if (!got) send(res, 404, 'application/json', '{"error":"没有"}'); else Buffer.isBuffer(got) ? send(res, 200, 'image/png', got, name === 'small' ? 'max-age=3600' : undefined) : send(res, 200, 'application/json; charset=utf-8', JSON.stringify(got)); return true
   }
   if (p.startsWith('/api/') || p.startsWith('/photos/')) { send(res, 404, 'application/json', '{"error":"没有"}'); return true }
   return false

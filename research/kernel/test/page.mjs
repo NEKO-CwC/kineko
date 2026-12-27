@@ -7,7 +7,7 @@ const nums = s => String(s).match(/-?\d+(\.\d+)?(e-?\d+)?/g)?.map(Number) ?? []
 const curve = s => { if (s === 'linear') return p => p; const pts = s.slice(7, -1).split(',').map(x => { const [v, at] = x.trim().split(' '); return [parseFloat(at) / 100, +v] }); return p => { for (let i = 1; i < pts.length; i++) if (p <= pts[i][0]) { const [a, A] = pts[i - 1], [b, B] = pts[i]; return b === a ? B : A + (B - A) * (p - a) / (b - a) } return pts.at(-1)[1] } }
 // 浏览器在 t 那一刻把一条动画画成多少
 export function played(a, prop, t) {
-  const { duration, iterations = 1, easing = 'linear', delay = 0 } = a.opts, start = a.startTime ?? a.start, local = (start === undefined ? 0 : t - start) - delay, whole = duration * iterations
+  const { duration, iterations = 1, easing = 'linear', delay = 0 } = a.opts, start = a.startTime ?? a.start, local = (start === undefined ? 0 : (t - start) * (a.playbackRate ?? 1)) - delay, whole = duration * iterations
   let p = local <= 0 ? 0 : local >= whole ? 1 : (local % duration) / duration; p = (a.ease ??= curve(easing))(p)
   const off = a.frames.offset, val = a.frames[prop]; let i = 1; while (i < off.length - 1 && off[i] < p) i++
   const q = off[i] === off[i - 1] ? 1 : (p - off[i - 1]) / (off[i] - off[i - 1]), A = nums(val[i - 1]), B = nums(val[i]); return A.map((x, k) => x + (B[k] - x) * q)

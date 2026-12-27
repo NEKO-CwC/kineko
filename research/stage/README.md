@@ -2,7 +2,7 @@
 
 `Stage` 让 React 页面里的一个组件在换页时一直是同一个：DOM 节点、组件状态、输入框里的字、正在放的 CSS 动画都留着，从旧页的位置动到新页的位置。点了就动，不等新页；新页晚到，从眼下的位置转过去。途中可以随时再点，以最后一次为准。
 
-动画由浏览器的合成线程播放，主线程忙的时候不停。
+动画交给浏览器的合成线程播放，动起来以后不靠主线程：主线程忙的时候偶尔多停一两帧，不会整段停住。例外写在[限制](#限制)里。
 
 `Stage` 自己就是路由，用来代替 React Router、TanStack Router 这类库，不和它们一起用。不支持服务器渲染，不能用在 Next.js 里。
 
@@ -46,7 +46,7 @@ npx esbuild main.jsx --bundle --jsx=automatic --outfile=main.js
 
 服务器对 `/` 和 `/song` 要返回同一份 HTML，否则刷新 `/song` 会 404。
 
-## 三种写法
+## 四种写法
 
 ### 每一页都可能用到的
 
@@ -97,6 +97,73 @@ createRoot(document.getElementById('root')).render(<Stage view={view} />)
 `Spot` 里的 `Cover` 是替身，只在列表那一页没有去过时显示，例如直接打开 `/songs/2`。替身不缩放。这时返回，没有飞回去的动画。
 
 卡片借出去以后仍然属于列表那一页：点击照样往那一页冒泡，那一页的 effect 也不停，直到卡片还回去。
+
+### 点开变成整页的
+
+```jsx
+import { useState } from 'react'
+import { createRoot } from 'react-dom/client'
+import { Door, Spot, Stage } from './stage/react.jsx'
+import './song.css'
+
+const songs = [{ id: '1', name: '第一首' }, { id: '2', name: '第二首' }, { id: '3', name: '第三首' }]
+
+function Song({ song }) {
+  const [note, write] = useState('')
+  return (
+    <article className="song">
+      <img src={`/covers/${song.id}.jpg`} alt="" />
+      <h2>{song.name}</h2>
+      <input value={note} onChange={e => write(e.target.value)} placeholder="写一句" />
+    </article>
+  )
+}
+
+const List = () => (
+  <main className="list">
+    {songs.map(song => <Door key={song.id} id={song.id} href={'/songs/' + song.id} className="card"><Song song={song} /></Door>)}
+  </main>
+)
+const Detail = ({ song }) => (
+  <main>
+    <a href="/">返回</a>
+    <Spot of={song.id}><Song song={song} /></Spot>
+    <p>歌词</p>
+  </main>
+)
+const view = url => {
+  const song = songs.find(song => url.pathname === '/songs/' + song.id)
+  return song ? <Detail song={song} /> : <List />
+}
+
+createRoot(document.getElementById('root')).render(<Stage view={view} />)
+```
+
+```css
+/* song.css */
+.list { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px }
+.card { overflow: hidden; background: #fff; border: 1px solid #ddd; border-radius: 20px }
+.song { display: grid; gap: 8px }
+.song img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover }
+.song h2 { font-size: 20px }
+
+[data-spot] .song { grid-template-columns: 360px 1fr; align-items: center }
+[data-spot] .song img { grid-row: span 2; aspect-ratio: 1; border-radius: 16px }
+[data-spot] .song h2 { font-size: 54px }
+```
+
+点一张卡片，它从自己的位置长成整页，里面的内容走到 `Spot`；返回时收回卡片。卡片里和整页里的 `Song` 是同一个：DOM 节点、状态、写了一半的字、正在放的 CSS 动画都在。
+
+两种排法都由 CSS 写。坐在整页里的，外面有 `data-spot`；在卡片里的，外面有 `data-door`。两头的差别由 `Stage` 补上：
+
+- 只是换了地方的，挪过去。
+- 换了字号、换了行数的，旧的淡掉，新的淡进来，走同一条路。
+- 换了长宽比的图片，边走边改裁切，图不拉变形。
+- 只在一头有的，淡掉，或者淡进来。
+
+整页还没渲染好，卡片照样马上长大；`Spot` 到了，里面的内容再走过去。整页里可以再放别的 `Door`，几张可以同时在路上，随时能点别的、能返回。正在收回的那一张，再点它一下，从眼下的样子掉头长大。
+
+直接打开 `/songs/1` 的，`Spot` 里显示的是替身，返回时没有收回去的动画。
 
 ### 页里开开关关的一块
 
@@ -149,7 +216,7 @@ li { content-visibility: auto; contain-intrinsic-size: auto 150px }
 
 ### `<Stage>`
 
-默认占满一屏（`100dvh`）。每一页在自己的盒子里滚动，`window.scrollY` 一直是 0。`kind`、`keep`、`ahead`、`manners` 只在第一次渲染时读。
+默认占满一屏（`100dvh`）。每一页在自己的盒子里滚动，`window.scrollY` 一直是 0。`kind`、`keep`、`ahead`、`manners` 只在第一次渲染时读，`slow` 随时能改。
 
 | 属性 | 类型 | 默认 | 说明 |
 |---|---|---|---|
@@ -159,6 +226,7 @@ li { content-visibility: auto; contain-intrinsic-size: auto 150px }
 | `keep` | `number` | `5` | 去过的页，除了眼前这页最多留几页，多出来的拆掉，下次重新渲染。提前渲染、还没去过的另算，最多 6 页 |
 | `kind` | `(pathname: string) => string` | 忽略每一段里从第一个数字起的部分 | 哪些网址算同一种页：返回的字符串相同就是同一种。默认 `/songs/12` 和 `/songs/7` 是同一种，`/songs/12` 没去过时，先朝 `/songs/7` 里的位置走 |
 | `manners` | `object` | 见下表 | 进场和退场的样子，只写要改的几项 |
+| `slow` | `number` | `1` | 放慢几倍，调动效的时候用。随时能改，正在动的不跳 |
 | 其余 | `div` 的属性 | 无 | 落在最外层的 `<div>` 上。旁边还有别的版面时，在这里写大小，例如 `style={{ height: '100%' }}` |
 
 | `manners` 里的 | 默认 | 说明 |
@@ -189,16 +257,30 @@ li { content-visibility: auto; contain-intrinsic-size: auto 150px }
 | `'secondary'` | 次要内容、控件。按离最先动的有多远，依次出发 |
 | `'backdrop'` | 背景。不排先后，马上动 |
 
+### `<Door>`
+
+写在页里，点开变成整页的卡片。
+
+| 属性 | 类型 | 默认 | 说明 |
+|---|---|---|---|
+| `id` | `string` | 必填 | 名字，和整页里 `Spot` 的 `of` 对上。一页里不能重复 |
+| `href` | `string` | 必填 | 点开是哪一页 |
+| `label` | `string` | 里面第一个标题，没有标题就取开头 80 个字 | 链接的名字，读屏软件念的 |
+| `children` | `ReactNode` | 必填 | 卡片里的内容，和 `Spot` 里写同一个组件 |
+| 其余 | `div` 的属性 | 无 | 落在卡片最外层的 `<div>` 上。底色、边框、圆角写在这里，展开时由 `Stage` 照着画 |
+
+里面的链接、按钮、输入框、`label`、音频和视频，以及带 `role="button"`、`role="switch"`、`role="slider"`、`tabindex`、`contenteditable` 的元素照常能点，点在别处都算点开。
+
 ### `<Spot>`
 
 | 属性 | 类型 | 默认 | 说明 |
 |---|---|---|---|
-| `of` | `string` | 必填 | 放哪个 `Thing`。一页里有两个同名的，用排在后面的 |
-| `children` | `ReactNode` | 无 | 替身，`Thing` 不在时显示 |
+| `of` | `string` | 必填 | 放哪个 `Thing` 或 `Door`。一页里有两个同名的，用排在后面的 |
+| `children` | `ReactNode` | 无 | 替身，`Thing` 或 `Door` 的内容不在时显示 |
 | `ref` | `Ref<HTMLDivElement>` | 无 | `Spot` 的 `<div>` |
 | 其余 | `div` 的属性 | 无 | 落在 `Spot` 的 `<div>` 上，例如 `className`、`style`、`onClick` |
 
-大小和排法写在 `className` 或 `style` 里。`Thing` 保持比例，缩放到放得下的最大，居中。用的是 CSS 的 `scale`，不重新排版，字和圆角跟着一起放大，停稳以后字是清楚的。没写大小的 `Spot`，和 `Thing` 本来的大小一样。大小是 0 的、在 `inert` 元素里的 `Spot` 当作没有。
+大小和排法写在 `className` 或 `style` 里。`Door` 的内容坐进来，照 `Spot` 的宽度重新排版，不缩放。`Thing` 保持比例，缩放到放得下的最大，居中。用的是 CSS 的 `scale`，不重新排版，字和圆角跟着一起放大，停稳以后字是清楚的。没写大小的 `Spot`，和 `Thing` 本来的大小一样。大小是 0 的、在 `inert` 元素里的 `Spot` 当作没有。
 
 `Spot` 上的点击事件，点它里面的 `Thing` 时触发，所以同一个 `Thing` 可以在不同的页做不同的事。支持 `onClick`、`onDoubleClick`、`onContextMenu`、`onPointerDown`、`onPointerUp`、`onPointerOver`、`onPointerOut`、`onKeyDown`、`onKeyUp`。这些事件不往 `Spot` 的外层冒泡。
 
@@ -274,8 +356,14 @@ export function Pulse() {
 | 提前渲染的页里写了 `autoFocus` | 不起作用。在 effect 里调用 `focus()` |
 | 借出去的卡片，样式靠外层的选择器（`.list .card`） | 借出去时失效。样式写在卡片自己身上。从外层继承来的字体、颜色、行高和 CSS 变量不受影响 |
 | 直接写在 `Stage` 里的 `Thing`，字体和颜色靠继承 | 停在页里时继承那一页的，飞的时候继承 `Stage` 外面的。写在它自己身上 |
-| 借出去的卡片在原来那页被删了 | 淡掉 |
-| `Thing` 里面再放 `Thing` 或 `Spot` | 不支持 |
+| 借出去的卡片在原来那页被删了 | 淡掉。`Door` 展开着的，换成替身留在整页里 |
+| 写在 `Door`、`Spot` 上，靠 `.card > *` 这类选择器排里面的内容（例如 Tailwind 的 `space-y-*`） | 不起作用，中间隔着一层 `Stage` 的盒子。用 `gap`，或者写在自己的组件里 |
+| `Spot` 上的点击事件，里面坐的是 `Door` 的内容 | 不触发。写在内容自己身上 |
+| `Door` 的底色写在里面那一层上 | 展开时底色跟着内容走，不跟着整页长大。写在 `Door` 上 |
+| `Door` 有阴影 | 展开和收回的路上不画 |
+| 整页里晚到的内容把 `Spot` 顶开 | `Spot` 里的滑过去，整页其余的内容当场换位置 |
+| `Thing`、`Door` 里面再放 `Thing`、`Door` 或 `Spot` | 不支持 |
 | 一个网页里放两个 `Stage` | 不支持，两个都会接管链接 |
 | 一次开始的动画超过 48 项（一个 `Thing` 的位置、大小、透明度各算一项） | 主线程忙的时候，只有最先动的和被点的不停，别的停住，忙完接着走 |
 | 大小或透明度变到一半又改了终点，这时主线程停了 48 毫秒以上 | 大小或透明度会跳一下，位置不会 |
+| `Door` 开到一半又改主意，这时主线程停了 48 毫秒以上 | 里面的图和字会跳一下，框不会 |

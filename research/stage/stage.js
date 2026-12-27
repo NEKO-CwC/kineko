@@ -11,11 +11,15 @@ import { Engine } from '../kernel/model.js'
 import { K } from '../kernel/motion.js'
 import { Runner } from '../kernel/run.js'
 import { coordinate } from '../kernel/coordinate.js'
+import { div, put, take, carry, shift, origin, offset, rolled, rested } from './dom.js'
+import { Doors, SKY } from './door.js'
 
 const SHEET = `@layer kineko{
 [data-k-root]{position:relative;height:100dvh;overflow:clip;isolation:isolate}
-[data-k-page],[data-k-sheet],[data-k-air]{position:absolute;inset:0}
-[data-k-body]{position:relative;height:100%;overflow:auto;outline:none}
+[data-k-page],[data-k-float],[data-k-sheet],[data-k-air]{position:absolute;inset:0}
+[data-k-page]{pointer-events:none}
+[data-k-body]{position:relative;height:100%;overflow:auto;outline:none;pointer-events:auto}
+[data-k-sheet][data-k-off] [data-k-body]{pointer-events:none}
 [data-k-shell],[data-k-box],[data-k-wrap],[data-k-home]{display:contents}
 [data-k-air]{z-index:1000000000;pointer-events:none}
 [data-k-tray]{position:absolute;left:0;top:0;width:0;height:0;pointer-events:none}
@@ -23,12 +27,11 @@ const SHEET = `@layer kineko{
 [data-k-spot]{position:relative;width:var(--k-w);height:var(--k-h)}
 [data-k-leaf]>[data-k-wrap]{display:block}
 [data-k-held]>:not([data-k-tray]),[data-k-tray][data-k-off]{visibility:hidden}
-[data-k-page],[data-k-tray],[data-k-panel]{will-change:translate,transform}
+[data-k-float],[data-k-tray],[data-k-panel]{will-change:translate,transform}
 [data-k-sheet],[data-k-tray]>[data-k-box],[data-k-leaf]{will-change:translate,scale,opacity}
 [data-k-sheet][data-k-off]{content-visibility:hidden}
 [data-k-panel][data-k-off]{display:none}
-[data-k-page],[data-k-sheet],[data-k-tray],[data-k-box],[data-k-panel],[data-k-leaf]{transition:none!important}
-}`
+[data-k-page],[data-k-float],[data-k-sheet],[data-k-tray],[data-k-box],[data-k-panel],[data-k-leaf]{transition:none!important}${SKY}}`
 // 出现和消失时的样子、晚到时的样子。都可以换
 export const MANNERS = {
   page: 12,      // 页进来时从下面多少像素浮上来；往回走时反过来
@@ -43,34 +46,29 @@ const REST = 400       // 全停下以后多久，开始备眼前看得见的链
 const FEW = 6          // 眼前的链接多过这个数，就不猜了，等指到哪个备哪个；备好还没去过的，最多也留这么多
 const CLEAR = .99      // 页显到这么实，东西才坐进去
 
-const INHERIT = ['color', 'font-family', 'font-size', 'font-style', 'font-weight', 'font-stretch', 'font-variant', 'font-feature-settings', 'letter-spacing', 'word-spacing', 'line-height', 'text-align', 'text-indent', 'text-transform', 'white-space', 'direction', 'writing-mode', 'cursor', 'list-style-type', 'list-style-position'] // 搬走以后还要像在原处一样继承的
 const PLACE = ['margin-top', 'margin-right', 'margin-bottom', 'margin-left', 'grid-row-start', 'grid-row-end', 'grid-column-start', 'grid-column-end', 'order', 'align-self', 'justify-self', 'float', 'position', 'top', 'right', 'bottom', 'left'] // 壳替它占位时要照抄的
 const MOVED = ['translate', 'rotate', 'scale', 'transform']
-const put = (node, props) => { for (const k in props) node.style.setProperty(k, props[k]) }, take = (css, keys) => Object.fromEntries(keys.map(k => [k, css.getPropertyValue(k)]))
-// 搬节点：焦点、输入的字、播放进度都保住。先算一次新家的样式，不然刚插进来的新家会让里面的 CSS 动画从头来
-const shift = (to, node) => { if (node.parentNode === to) return; if (node.isConnected && to.isConnected && to.moveBefore) { getComputedStyle(to).color; to.moveBefore(node, null) } else to.append(node) }
-const origin = n => { const r = n.getBoundingClientRect(); return { x: r.x + n.clientLeft, y: r.y + n.clientTop } }
-const offset = (n, end) => { let x = 0, y = 0; for (; n && n !== end; n = n.offsetParent) { x += n.offsetLeft; y += n.offsetTop } return [x, y] } // 排版给的位置：不受滚动和动画影响
-const rolled = (n, end) => { let x = 0, y = 0, h = 0; for (; ; n = n.parentElement) { x += n.scrollLeft; y += n.scrollTop; h += n.scrollHeight; if (n === end) return { x, y, h } } } // 外面一层层的盒子一共滚了多少、里面一共多高
 const near = (a, b) => ['x', 'y', 'w', 'h'].every(k => Math.abs(a[k] - b[k]) < .5)
-const div = name => { const n = document.createElement('div'); n.setAttribute(name, ''); return n }
-const rested = (el, t) => [...el.cells.values()].every(c => c.parts().every(p => p.live || p.period || p.rest <= t))
 const alike = s => s.replace(/\d[^/]*/g, ':') // /songs/12 和 /songs/7 是同一种
 
 export class Stage {
-  things = new Map(); early = new Map(); pages = new Map(); boxes = new WeakMap(); hands = new WeakMap(); memory = new Map(); panels = new Set(); owns = () => true; at = null; trigger = null; root = null; air = null; begun = false; ids = 0; z = 0; beat = 0; turned = -Infinity; back = false; log = []
+  things = new Map(); early = new Map(); pages = new Map(); homes = new WeakMap(); boxes = new WeakMap(); hands = new WeakMap(); memory = new Map(); panels = new Set(); owns = () => true; at = null; trigger = null; root = null; air = null; begun = false; ids = 0; z = 0; beat = 0; turned = -Infinity; back = false; log = []
   constructor({ url = location.href, kind = alike, keep = 5, ahead = true, manners = {} } = {}) {
-    Object.assign(this, { kind, keep, ahead, manners: { ...MANNERS, ...manners } }); this.E = new Engine(); this.R = new Runner(this.E); this.act = this.E.begin({ name: '舞台' })
-    this.at = this.page(url); this.at.live = true; this.at.since = performance.now(); this.at.mark = this.at.url.hash
+    Object.assign(this, { kind, keep, ahead, manners: { ...MANNERS, ...manners } }); this.E = new Engine(); this.R = new Runner(this.E); this.act = this.E.begin({ name: '舞台' }); this.doors = new Doors(this)
+    this.at = this.page(url); this.at.live = true; this.at.since = this.now(); this.at.mark = this.at.url.hash
     this.lost = new MutationObserver(() => { for (const T of this.things.values()) if (T.page && !T.shell.isConnected && T.goal.kind !== 'gone') return this.#later() }) // 借出来的，原来那页把它删了
     this.ro = new ResizeObserver(l => { let all = false; for (const { target } of l) { const T = this.boxes.get(target); if (T) this.#size(T); else all = true } if (all) this.look() })
   }
+
+  now() { return this.E.now() }
+  // 放慢几倍，看得清楚一点。走法、先后、打断都照样。零、负数、不是数的，当平常
+  slow(n) { this.E.slow(n > 0 && n < Infinity ? +n : 1); return this }
 
   // ---- 开张和收摊 ----
   open(root, paint) {
     this.root = root; this.paint = paint; this.shut = false; const off = new AbortController(), on = (to, type, f, o) => to.addEventListener(type, f, { signal: off.signal, ...o })
     this.#sky(); this.still = matchMedia('(prefers-reduced-motion: reduce)'); const calm = () => this.E.quiet(this.still.matches); on(this.still, 'change', calm); calm()
-    on(window, 'click', e => { this.pressed = { node: e.target, t: e.timeStamp } }, { capture: true }); if (window.navigation) on(navigation, 'navigate', e => this.#hear(e))
+    on(window, 'click', e => { this.pressed = { node: e.target, t: e.timeStamp } }, { capture: true }); on(window, 'click', e => this.doors.poke(e)); if (window.navigation) on(navigation, 'navigate', e => this.#hear(e))
     on(window, 'resize', () => { this.memory.clear(); this.jolt = true; for (const P of this.pages.values()) P.stale = true; this.look(); this.jolt = null; this.#soon() })
     on(root, 'scroll', e => { const P = this.at; if (!P.body?.contains(e.target)) return; P.mark = ''; P.scrolled = true; this.#sync(P); for (const T of this.things.values()) if (T.tray.parentNode === this.air && T.goal.node?.isConnected && this.#clear(T.goal.node)) this.#board(T) }, { capture: true, passive: true })
     const hint = wait => e => { const a = e.target.closest?.('a[href]'); clearTimeout(this.hover); if (a) this.hover = setTimeout(() => { const u = this.ahead && this.#inside(a); if (u) this.prepare(u) }, wait) }
@@ -79,40 +77,42 @@ export class Stage {
   }
   // React 先跑里面的 effect：东西来报到的时候舞台自己还没开张，样式要先放上，不然量到的大小是错的
   #sky() { if (this.air || !this.root) return this.air; if (!document.querySelector('style[data-k]')) { const s = document.createElement('style'); s.dataset.k = ''; s.textContent = SHEET; document.head.prepend(s) } this.air = div('data-k-air'); this.root.append(this.air); return this.air }
-  #paint() { this.paint?.(this.list()) }
-  list() { return [...this.pages.values()].map(page => ({ page, live: page.live, url: page.url })) }
+  #paint() { for (const P of this.pages.values()) P.bare = false; this.paint?.(this.list()) }
+  list() { return [...this.pages.values()].map(page => ({ page, live: page.live, bare: !!page.bare, url: page.url })) } // bare：只要盒子，内容先不放
 
   // ---- 页 ----
   // phase：new 还没搭；ready 搭好了藏着；shown；leaving；asleep 藏着
   page(url) {
     const u = new URL(url, location.href), key = u.pathname; let P = this.pages.get(key)
     if (!P) {
-      P = { key, url: u, kind: this.kind(key), n: ++this.ids, phase: 'new', live: false, laid: false, sought: new Set(), box: null, sheet: null, body: null, used: 0, el: this.E.element('page ' + this.ids) }
+      P = { key, url: u, kind: this.kind(key), n: ++this.ids, phase: 'new', live: false, laid: false, sought: new Set(), box: null, sheet: null, nest: null, body: null, used: 0, el: this.E.element('page ' + this.ids) }
       const seen = new MutationObserver(() => this.#came(P))
-      P.hold = box => { if (box) { P.box = box; P.sheet = box.firstElementChild; P.el.attach(box, P.sheet); seen.observe(P.sheet, { childList: true }); this.#came(P) } else { seen.disconnect(); P.el.detach(); P.box = P.sheet = P.body = null; P.laid = false } }
+      P.hold = box => { if (box) { const q = k => box.querySelector(`[data-k-${k}]`); Object.assign(P, { box, sheet: q('sheet'), slide: q('slide'), nest: q('slide').firstElementChild, back: q('back'), loft: q('loft'), panes: ['tl', 'br', 'all'].map(k => q(`pane=${k}`)) }); this.homes.set(box, P); P.el.attach(q('float'), P.sheet); seen.observe(P.nest, { childList: true }); this.#came(P) } else { seen.disconnect(); P.el.detach(); P.box = P.sheet = P.nest = P.body = null; P.laid = false } }
       P.watch = seen; this.pages.set(key, P)
     }
     return P
   }
   // React 往这一页里放了东西，或者把它藏了。React 藏东西用 display:none，那样没有排版；换成我们自己的藏法，排好的版还在
   #came(P) {
-    const body = P.sheet?.firstElementChild ?? null; if (body !== P.body) { P.body = body; if (body) P.watch.observe(body, { childList: true, attributes: true, attributeFilter: ['style'] }) }
+    const body = P.nest?.firstElementChild ?? null; if (body !== P.body) { P.body = body; if (body) P.watch.observe(body, { childList: true, attributes: true, attributeFilter: ['style'] }) }
     if (!body) return; const hid = P !== this.at && P.phase !== 'leaving'; if (hid) P.sheet.setAttribute('data-k-off', ''); if (body.style.display === 'none') body.style.removeProperty('display')
     if (hid && P.phase === 'new' && body.querySelector(':scope>[data-k-end]')) { P.phase = 'ready'; P.stale = true; this.#soon(0) }
   }
-  // 这一页的内容齐了（React 刚放进去，还没画出来）。齐了再改也会来
-  filled(P) { P.laid = true; if (P === this.at) { this.#later(); return } if (P.phase === 'new') P.phase = 'ready' }
+  // 这一页的内容齐了（React 刚放进去，还没画出来）。齐了再改也会来。当场登记，不等 MutationObserver：点得急的，同一刻就要瞄它
+  filled(P) { this.#came(P); if (!P.laid) P.came = this.now(); P.laid = true; if (P === this.at) { this.#later(); return } if (P.phase === 'new') P.phase = 'ready' }
+  owner(node) { return this.homes.get(node.closest('[data-k-page]')) ?? null }
+  later() { this.#later() }
   #later() { if (this.due) return; this.due = true; queueMicrotask(() => { this.due = false; if (!this.root) return; this.begun && this.at.phase === 'shown' ? this.look() : this.aim() }) }
   // 提前备好：交给 React 在空闲时搭（藏着的那种），搭完我们再逼一次排版
-  prepare(url) { const P = this.page(url); if (P !== this.at && P.url.href !== new URL(url, location.href).href) { P.url = new URL(url, location.href); P.stale = true; this.#paint() } P.used = performance.now(); if (P.phase === 'new' && !P.asked) { P.asked = true; this.#paint() } return P }
+  prepare(url) { const P = this.page(url); if (P !== this.at && P.url.href !== new URL(url, location.href).href) { P.url = new URL(url, location.href); P.stale = true; this.#paint() } P.used = this.now(); if (P.phase === 'new' && !P.asked) { P.asked = true; this.#paint() } return P }
   #inside(a) { const u = URL.parse(a.href, location.href); return u?.origin === location.origin && !a.target && !a.hasAttribute('download') && u.pathname !== this.at.key && this.owns(u) ? u : null }
   // 停下来以后的闲活，一次一件：排藏着的页；拆多余的页；备眼前看得见的链接
   #soon(ms = REST) {
     clearTimeout(this.rest); this.rest = setTimeout(async () => {
-      await globalThis.scheduler?.postTask(() => {}, { priority: 'background' }); if (this.beat || navigator.scheduling?.isInputPending?.()) return this.#soon(); if (this.at.body) this.at.vars ??= this.#vars(this.at)
+      await globalThis.scheduler?.postTask(() => {}, { priority: 'background' }); if (this.beat || navigator.scheduling?.isInputPending?.()) return this.#soon(); if (this.at.body) this.at.vars ??= this.vars(this.at)
       for (const P of this.pages.values()) if (P.stale && P !== this.at && P.body && P.phase !== 'new') { P.stale = false; void P.body.scrollHeight; this.#places(P); P.laid = true; return this.#soon(0) } // 读里面一样东西的高，藏着的也会排好
       // 去过的留 keep 页；备好还没去过的另算，不和它们抢。眼前指得到的算刚用过，不会拆了又备
-      const want = this.#sight(), t = performance.now(); for (const key of want.keys()) { const P = this.pages.get(key); if (P) P.used = t }
+      const want = this.#sight(), t = this.now(); for (const key of want.keys()) { const P = this.pages.get(key); if (P) P.used = t }
       const idle = [...this.pages.values()].filter(P => P !== this.at && !this.#lent(P)).sort((a, b) => b.used - a.used), spare = [...idle.filter(P => P.since).slice(this.keep), ...idle.filter(P => !P.since).slice(FEW)]; if (spare.length) { for (const P of spare) { this.pages.delete(P.key); P.el.release() } this.#paint(); return this.#soon(0) }
       for (const [key, u] of want) if (!this.pages.has(key)) { this.prepare(u); return } // 搭好了会再来，那时备下一个
     }, ms)
@@ -123,7 +123,9 @@ export class Stage {
     return links
   }
   #after(f) { document.hidden ? setTimeout(f) : requestAnimationFrame(() => setTimeout(f)) } // 这一帧交出去以后再干。标签页在后台时没有帧，直接干
-  #lent(P) { for (const T of this.things.values()) if (T.page === P) return true; return false }
+  // 有东西借出去的页不能停，里面的计时、effect 都还要跑
+  awake(Q) { if (!Q.live) { Q.live = true; this.#after(() => this.#paint()) } }
+  #lent(P) { for (const T of this.things.values()) if (T.page === P) return true; return this.doors.lent(P) }
 
   // ---- 路由 ----
   #hear(e) {
@@ -133,10 +135,10 @@ export class Stage {
   }
   // 去一页。这一刻只做三件：换掉“眼前是哪页”，被点的借出来，瞄一次。搭页、收拾都在后面
   go(url, { by = null, back = false } = {}) {
-    const P = this.page(url), from = this.at, u = new URL(url, location.href), same = P.url.href === u.href; P.url = u; if (P === from) { if (!same) this.#paint(); return P }
-    const t = performance.now(), box = by?.closest?.('[data-k-box]'); clearTimeout(this.rest); this.back = back; this.trigger = box ? this.boxes.get(box) ?? this.#borrow(box, from) : [...this.things.values()].findLast(T => T.page === P) ?? null // 回到它自己那一页：这次说的就是它，不排在别人后面
-    this.at = P; P.since = P.used = t; from.used = t; P.live = true; from.phase = 'leaving'; P.scrolled = false; P.sought.clear(); P.mark = u.hash
-    this.aim(); this.#after(() => this.#paint()) // 先让动起来的这一帧出去，React 再搭页、接 effect
+    const P = this.page(url), from = this.at, u = new URL(url, location.href), same = P.url.href === u.href; if (!same) P.url = u; if (P === from) { if (!same) this.#paint(); return P }
+    const t = this.now(), box = by?.closest?.('[data-k-box]'); clearTimeout(this.rest); this.back = back; this.trigger = box ? this.boxes.get(box) ?? this.#borrow(box, from) : [...this.things.values()].findLast(T => T.page === P) ?? null // 回到它自己那一页：这次说的就是它，不排在别人后面
+    this.doors.turn(from, P, by); this.at = P; P.since = P.used = t; from.used = t; P.live = true; from.phase = 'leaving'; P.scrolled = false; P.sought.clear(); P.mark = u.hash
+    this.aim(); this.#after(() => { if (this.doors.raw) this.aim(); this.#paint() }) // 先让动起来的这一帧出去，再把脸分块；React 搭页、接 effect 都在这以后
     return P
   }
 
@@ -160,7 +162,7 @@ export class Stage {
   // 归页的：从那一页里借出来。壳留在原处占着一样大的空，里面的盒子搬到托盘上；像在原处一样继承字体和颜色。宽高写成百分比的，给它一块算下来正好是原来大小的地方
   #borrow(box, P) {
     const shell = box.parentNode, node = box.firstElementChild, id = shell.dataset.kShell; if (!node || !id) return null; const old = this.things.get(id); if (old) this.#home(old)
-    const css = getComputedStyle(node), r = node.getBoundingClientRect(), o = origin(this.air), kept = take(getComputedStyle(shell), [...INHERIT, ...P.vars ??= this.#vars(P)]), slot = take(css, PLACE), m = ['top', 'right', 'bottom', 'left'].map(k => parseFloat(css.getPropertyValue('margin-' + k)) || 0)
+    const css = getComputedStyle(node), r = node.getBoundingClientRect(), o = origin(this.air), kept = carry(shell, P.vars ??= this.vars(P)), slot = take(css, PLACE), m = ['top', 'right', 'bottom', 'left'].map(k => parseFloat(css.getPropertyValue('margin-' + k)) || 0)
     if (slot.position === 'static') Object.assign(slot, { position: 'relative', top: 'auto', right: 'auto', bottom: 'auto', left: 'auto' }) // 还没停稳、页就滚起来的，托盘会先坐进壳里（#board），壳得定得住它
     const map = node.computedStyleMap(), room = (k, x) => { const v = map.get(k); return v?.unit === 'percent' && v.value > 0 ? { [k === 'width' ? 'grid-template-columns' : 'grid-template-rows']: x * 100 / v.value + 'px' } : {} }
     const moved = MOVED.some(k => css.getPropertyValue(k) !== 'none'), size = (a, b) => moved && Math.abs(a - b) > .5 ? b : a, W = size(r.width, node.offsetWidth), H = size(r.height, node.offsetHeight), T = this.#thing({ id, role: shell.dataset.kRole, shell, box, page: P, W, H, on: true }), at = { x: r.x - o.x, y: r.y - o.y }
@@ -171,7 +173,7 @@ export class Stage {
     T.px = [box.offsetWidth, box.offsetHeight]; this.ro.observe(box); T.el.attach(T.tray, box); this.#set(T.el, { ...at, scale: 1, opacity: 1 }); return T
   }
   // 页里哪一层给卡片设了 CSS 变量，搬走以后也要带着。全数一遍要一两毫秒，停稳以后先找好是哪几个，点的时候只读这几个
-  #vars(P) { const n = P.body.querySelector('[data-k-shell]'); if (!n) return []; const own = n.computedStyleMap(), sky = this.air.computedStyleMap(); return [...own.keys()].filter(k => k.startsWith('--') && String(own.get(k)) !== String(sky.get(k))) }
+  vars(P) { const out = new Set(), sky = this.air.computedStyleMap(); for (const k of ['shell', 'door', 'spot']) { const n = P.body?.querySelector(`[data-k-${k}]`); if (n) for (const [k, v] of n.computedStyleMap()) if (k.startsWith('--') && String(v) !== String(sky.get(k))) out.add(k) } return [...out] } // 东西、门、位子可能在不同的几层里，各看一个
   // 还回去：盒子回壳里，两层都变回不占地方的样子
   #home(T) { this.#aimAt(T, null); this.ro.unobserve(T.box); T.el.release(); if (T.box.parentNode === T.tray) T.shell.isConnected ? shift(T.shell, T.box) : T.box.remove(); T.shell.removeAttribute('style'); T.box.removeAttribute('style'); T.tray.remove(); if (this.things.get(T.id) === T) this.things.delete(T.id); if (this.boxes.get(T.box) === T) this.boxes.delete(T.box); if (this.trigger === T) this.trigger = null; if (T.page && !this.#lent(T.page)) this.lost.disconnect() }
 
@@ -180,7 +182,8 @@ export class Stage {
   #to(el, p, delay = 0, speed = {}) { if (this.still?.matches) { const { opacity, ...rest } = p; this.#set(el, rest); if (opacity !== undefined) this.act.to(el.cell('opacity'), opacity); return } for (const k in p) this.act.to(el.cell(k), p[k], { delay, v: speed[k] }) }
   // 换了父级，或者脚下的位子挪了：数跟着挪一样多，位置和速度都不断，画面不动。用没算规则的数（state 的 b、w）：使用者挂的规则照样加在外面，不会算两遍
   // vx、vy：速度也要跟着变的，再加多少
-  #slide(T, dx, dy, vx = 0, vy = 0) { const { E, act } = this; E.batch(() => ['x', 'y'].forEach((k, i) => { const c = T.el.cell(k), { b, w } = E.state(c), d = i ? dy : dx, v = w + (i ? vy : vx); act.to(c, c.top.to + d, { from: b + d, v: Math.abs(v) < 1e-6 ? 0 : v }) })) }
+  #slide(T, dx, dy, vx = 0, vy = 0) { this.slide(T.el, dx, dy, vx, vy) }
+  slide(el, dx, dy, vx = 0, vy = 0) { const { E, act } = this; E.batch(() => ['x', 'y'].forEach((k, i) => { const c = el.cell(k), { b, w } = E.state(c), d = i ? dy : dx, v = w + (i ? vy : vx); act.to(c, c.top.to + d, { from: b + d, v: Math.abs(v) < 1e-6 ? 0 : v }) })) }
   #move(T, to) { const at = T.tray.parentNode, a = at === this.air || at.getClientRects().length ? origin(at) : T.seat, b = origin(to); shift(to, T.tray); T.seat = b; this.#slide(T, a.x - b.x, a.y - b.y) } // seat：坐着的位子上次在哪，位子被整个藏掉时用
   // 在一块地方里该怎么摆：保持形状，放到最大，居中
   #fit(T, r) { const k = Math.min(r.w / T.W, r.h / T.H); return { x: r.x + (r.w - T.W) / 2, y: r.y + (r.h - T.H) / 2, scale: k > 0 && k < Infinity ? k : 1 } } // 图片还没来的没有大小，先照原样放在正中
@@ -195,6 +198,7 @@ export class Stage {
     const top = P.body.scrollTop, left = P.body.scrollLeft, old = this.memory.get(P.key), past = new Map(exact ? [] : old); past.full = exact || old?.full; for (const [id, r] of out) past.set(id, { ...r, node: null, x: r.x + left, y: r.y + top }); this.memory.set(P.key, past); this.memory.set(P.kind, past); return out // 记下来：下次页还没搭好，先朝这里走。这一刻没见着的先不忘（可能还在“加载中”），全停稳了再照实记（full：里面没有的，就是没有位子）
   }
   // 页里有一处写着 aria-busy="true"：内容还没来，位子没见着不等于没有。坐在页里的东西自己写的不算
+  waits(P) { return this.#waits(P) }
   #waits(P) { return !!P.body.querySelector('[aria-busy="true"]:not([data-k-tray] *)') }
   // 网址带着 #：滚到那一处。内容晚到的，到了再滚；使用者自己先滚了就算了
   #jump(P) {
@@ -205,7 +209,7 @@ export class Stage {
     const ids = new Set(); for (const n of spots) { const id = n.dataset.kSpot; if (!this.things.has(id) && !P.sought.has(id) && !n.closest('[inert]')) { ids.add(id); P.sought.add(id) } } if (!ids.size) return; const from = [...this.pages.values()].filter(Q => Q !== P && Q.since && Q.body).sort((a, b) => b.used - a.used)
     for (const id of ids) for (const Q of from) {
       const box = Q.body.querySelector(`[data-k-shell="${CSS.escape(id)}"]>[data-k-box]`), T = box && this.#borrow(box, Q); if (!T) continue
-      this.#set(T.el, { opacity: Q.phase === 'leaving' ? this.E.state(Q.el.cell('opacity')).y : 0 }); this.trigger ??= T; if (!Q.live) { Q.live = true; this.#after(() => this.#paint()) } break
+      this.#set(T.el, { opacity: Q.phase === 'leaving' ? this.E.state(Q.el.cell('opacity')).y : 0 }); this.trigger ??= T; this.awake(Q); break
     }
   }
   #recall(P, T) { const m = this.memory.get(P.key) ?? this.memory.get(P.kind); if (!m) return undefined; const r = m.get(T.id), none = m.full ? null : undefined; if (r || T !== this.trigger) return r ?? none; const k = alike(T.id); for (const [id, r] of m) if (alike(id) === k) return r; return none } // 使用者写的 kind 只管网址
@@ -213,12 +217,12 @@ export class Stage {
   relay(shell, type, e) { const T = this.things.get(shell.dataset.kShell); if (T?.shell === shell) this.hands.get(T.goal.node)?.[type]?.(e) }
   #aimAt(T, node) { const was = T.goal.node; if (was && was !== node && was !== T.shell) was.removeAttribute('data-k-held'); if (node && node !== T.shell) node.setAttribute('data-k-held', '') }
   // 位子要被拆了、藏了（React 正要动手）：坐着的先端走，原地等一会儿，位子没再回来才淡掉
-  vacate(node) { for (const T of this.things.values()) { if (T.goal.node !== node) continue; if (T.tray.parentNode === node) this.#move(T, this.air); this.#aimAt(T, null); T.goal = { kind: 'none', since: performance.now() }; if (this.at.laid) { this.#later(); this.#wake() } } }
+  vacate(node) { this.doors.vacate(node); for (const T of this.things.values()) { if (T.goal.node !== node) continue; if (T.tray.parentNode === node) this.#move(T, this.air); this.#aimAt(T, null); T.goal = { kind: 'none', since: this.now() }; if (this.at.laid) { this.#later(); this.#wake() } } }
 
   // ---- 瞄：全部晚到的事都走这一个口 ----
   // 按眼下知道的，给每样东西定去处：量得到位子的去位子；页还没好的，去上次的地方；连上次也没有，原地应一声；这一页不要它的，淡掉
   aim() {
-    const { E, at: P, manners: M } = this, t = performance.now(), first = !this.begun, places = P.laid && P.body ? this.#places(P) : null, whole = places && !this.#waits(P); if (first && !places) return
+    const { E, at: P, manners: M } = this, t = this.now(), first = !this.begun, places = P.laid && P.body ? this.#places(P) : null, whole = places && !this.#waits(P); if (first && !places) return
     const all = [...this.things.values()], o = origin(this.air)
     this.turned = t; const view = { x: 0, y: 0, w: this.root.clientWidth, h: this.root.clientHeight }, items = []
     for (const T of all) {
@@ -226,7 +230,7 @@ export class Stage {
       T.next = !T.shell.isConnected ? { kind: 'gone' } : spot ? { kind: 'spot', node: spot.node, r: spot, off: offset(spot.node, P.body), roll: rolled(spot.node, P.body) } : past ? { kind: 'guess', r: past } : whole || past === null ? { kind: 'gone' } : { kind: seen ? 'wait' : 'gone' }
       T.from = seen ? this.#rect(T) : null; items.push({ id: T.id, role: T.role, from: T.from, to: T.next.r ?? (T.next.kind === 'wait' ? T.from : null), moving: seen && !rested(T.el, t) })
     }
-    const plan = coordinate({ items, trigger: this.trigger?.id ?? null, view, manners: M }), key = id => this.things.get(id)?.el.key; this.R.leads = new Set([key(plan.leader), key(plan.trigger)])
+    const doors = this.doors.items(); items.push(...doors); const plan = coordinate({ items, trigger: this.trigger?.id ?? doors.find(d => d.page === P)?.id ?? doors[0]?.id ?? null, view, manners: M }), key = id => this.things.get(id)?.el.key
     // 先摆：坐着、又不留在原位的站起来；看不见、现在要出现的，直接摆到地方
     for (const T of all) {
       const n = T.next, sits = T.tray.parentNode !== this.air; this.#aimAt(T, n.node ?? null); if (sits && T.tray.parentNode !== n.node) this.#move(T, this.air)
@@ -234,34 +238,43 @@ export class Stage {
       T.goal = n; T.aim = null; T.kick = 0
     }
     if (first) { this.begun = true; for (const T of all) if (T.goal.node) this.#sit(T); else T.wake?.(false); this.#enter(P, 0, true); this.#wake(); return }
+    if (places && P.phase !== 'shown') this.#enter(P, Math.max(0, M.after - t + P.since)); this.doors.aim(); this.R.leads = new Set([key(plan.leader), key(plan.trigger), ...this.doors.keys()])
     E.batch(() => {
-      for (const T of all) {
+      this.doors.go(); for (const T of all) {
         const n = T.goal, delay = plan.delay[T.id] ?? 0; if (T.tray.parentNode === n.node || (!T.from && !n.r)) continue
         if (n.r) { T.aim = this.#fit(T, n.r); this.#to(T.el, { ...T.aim, opacity: 1 }, delay); continue }
         // 没有去处：顺着现在的势头停下。应声是给一下子速度，不是换个大小：头一帧就看得见，弹完自己回来
         const now = Object.fromEntries(['x', 'y', 'scale'].map(k => [k, E.state(T.el.cell(k))])), stop = Object.fromEntries(Object.entries(now).map(([k, { b, w }]) => [k, b + w / K])), hit = n.kind === 'wait' && !T.answered && (T === this.trigger || T.role === 'anchor')
         T.answered = n.kind === 'wait'; T.kick = hit ? M.answer * now.scale.b * K * Math.E : 0; if (n.kind === 'gone') stop.scale *= M.gone; T.aim = stop; this.#to(T.el, { ...stop, opacity: n.kind === 'gone' ? 0 : 1 }, delay, hit ? { scale: now.scale.w - T.kick } : {})
       }
-      for (const Q of this.pages.values()) if (Q.phase === 'leaving' && Q.box) { Q.leave = true; this.#to(Q.el, { opacity: 0, y: (this.back ? 1 : -1) * M.page }) }
+      for (const Q of this.pages.values()) if (Q.phase === 'leaving' && Q.box) { Q.leave = true; const how = this.doors.fades(Q); if (how) this.#to(Q.el, how === 'still' ? { opacity: 0 } : { opacity: 0, y: (this.back ? 1 : -1) * M.page }) }
     })
-    if (places && P.phase !== 'shown') this.#enter(P, Math.max(0, M.after - t + P.since))
-    this.log.push({ t, page: P.key, laid: !!places, leader: plan.leader, delay: plan.delay, at: this.R.floor, goals: all.map(T => [T.id, T.goal.kind, T.el.born, T.aim, T.kick]), took: performance.now() - t }); if (this.log.length > 200) this.log.shift(); this.#wake()
+    this.log.push({ t, page: P.key, laid: !!places, leader: plan.leader, delay: plan.delay, at: this.R.floor, goals: all.map(T => [T.id, T.goal.kind, T.el.born, T.aim, T.kick]), took: (this.now() - t) / E.rate }); if (this.log.length > 200) this.log.shift(); this.#wake()
   }
   // 页进来。正在走的那页又要回来，从眼下的样子接着。备好的页晚一帧再掀开：掀开要画一大片，这一帧先让东西动起来
-  #enter(P, delay, first) { const { E, manners: M } = this, seen = P.phase === 'leaving' && P.leave; P.phase = 'shown'; P.leave = false; P.box.style.zIndex = ++this.z; const lift = () => { if (P === this.at && P.sheet) P.sheet.removeAttribute('data-k-off') }; first || !P.sheet.hasAttribute('data-k-off') ? lift() : this.#after(lift); if (first) return this.#set(P.el, { opacity: 1, y: 0 }); if (!seen) this.#set(P.el, { opacity: 0, y: (this.back ? -1 : 1) * M.page }); E.batch(() => this.#to(P.el, { opacity: 1, y: 0 }, seen ? 0 : delay)); this.#observe(P) }
+  // 装在窗里进来的，只淡进来，不浮；有窗正往它身上收的，它就在下面，一直是实的
+  #enter(P, delay, first) {
+    const { E, manners: M } = this, seen = P.phase === 'leaving' && P.leave, way = first ? null : this.doors.way(P); P.phase = 'shown'; P.leave = false; if (!way) this.raise(P) // 和窗有关的，点下去那一刻已经排好了（door.js 的 #stack）
+    const lift = () => { if (P === this.at && P.sheet) P.sheet.removeAttribute('data-k-off') }; first || !P.sheet.hasAttribute('data-k-off') ? lift() : this.#after(lift); if (first) return this.#set(P.el, { opacity: 1, y: 0 })
+    if (!seen) this.#set(P.el, way === 'under' ? { opacity: 1, y: 0 } : { opacity: 0, y: way ? 0 : (this.back ? -1 : 1) * M.page }); E.batch(() => this.#to(P.el, { opacity: 1, y: 0 }, seen ? 0 : delay)); this.#observe(P)
+  }
+  raise(P) { if (P.box) P.box.style.zIndex = P.z = ++this.z }
+  // 一扇窗开完了，把下面盖住的页藏起来。几扇窗同时在路上时，落定的不一定是最上面那扇，压在它上面的页还看得见，不藏。一扇窗收完了，藏它自己那一页
+  cover(P) { for (const Q of this.pages.values()) if (Q.leave && (Q.z ?? 0) < P.z && !this.doors.faces.get(Q)?.flying) this.#hide(Q) }
+  gone(P) { if (P !== this.at && P.box) { this.#set(P.el, { opacity: 0 }); this.#hide(P) } }
   #observe(P) { this.ro.disconnect(); for (const T of this.things.values()) this.ro.observe(T.box); for (const n of P.body.children) this.ro.observe(n) }
   #wakeUp(T, on) { if (T.on === on) return; T.on = on; T.tray.toggleAttribute('data-k-off', !on); T.tray.inert = !on; if (on) { const w = T.box.querySelector(':scope>[data-k-wrap]'); if (w?.style.display === 'none') w.style.removeProperty('display') } T.wake?.(on) }
 
   // 看一眼：位子和瞄的时候比，挪了没有。飞着的改终点；坐着的从原来的地方滑过去
   look() {
-    const P = this.at, t = performance.now(); if (!this.begun) return; this.#sync(P); let turn = [...this.things.values()].some(T => T.grown); if (!P.laid || !P.body || P.phase !== 'shown') { if (turn) this.#turn(t); return } const places = this.#places(P), whole = !this.#waits(P)
+    const P = this.at, t = this.now(); if (!this.begun) return; this.#sync(P); let turn = [...this.things.values()].some(T => T.grown); if (this.doors.look()) turn = true; if (!P.laid || !P.body || P.phase !== 'shown') { if (turn) this.#turn(t); return } const places = this.#places(P), whole = !this.#waits(P)
     for (const T of this.things.values()) {
       const s = places.get(T.id), g = T.goal; if (T.page && !T.shell.isConnected) { turn ||= g.kind !== 'gone'; continue } if (s && T.tray.parentNode === s.node) { this.#refit(T, s, P); continue }
       if (s ? g.node !== s.node || !near(g.r, s) : g.kind === 'spot' || (whole && (g.kind === 'wait' || (g.kind === 'guess' && t - P.since > PATIENCE))) || (g.kind === 'none' && T.on && t - g.since > PATIENCE)) turn = true
     }
     if (turn) this.#turn(t); if (!this.beat) P.scrolled = false
   }
-  #turn(t) { if (t - this.turned < PAUSE) this.#wake(); else this.aim() }
+  #turn(t) { if (t - this.turned < PAUSE * this.E.rate) this.#wake(); else this.aim() }
   #refit(T, s, P) {
     T.seat = origin(s.node); const p = this.#fit(T, { x: 0, y: 0, w: s.w, h: s.h }), [x, y] = offset(s.node, P.body), dx = T.off[0] - x, dy = T.off[1] - y; T.off = [x, y]; const g = T.pose, same = g && Math.abs(g.x - p.x) < .5 && Math.abs(g.y - p.y) < .5 && Math.abs(g.scale - p.scale) < 1e-3; T.pose = p
     if (this.jolt === true || this.jolt === T || P.scrolled) { if (!same) this.#set(T.el, p); return } if (same && Math.hypot(dx, dy) < 1) return // 窗口变了、自己变了、滚过：直接跟上，不滑
@@ -272,6 +285,7 @@ export class Stage {
   // 页滚了：飞着的跟着挪一样多，不当成换了地方。滚动事件要等下一帧才来，每看一眼都先补上。
   // 里面的总高同时变了的不算滚：多半是上面长高了，浏览器把滚动补上同样多，眼前的内容没动，飞着的也不该跟着跳。一处长、一处同时缩，总高没变的，分不出来
   #sync(P) {
+    this.doors.sync(P)
     for (const T of this.things.values()) {
       const g = T.goal, was = g.roll; if (!was || T.tray.parentNode !== this.air || !P.body?.contains(g.node)) continue
       const now = g.roll = rolled(g.node, P.body), dx = was.x - now.x, dy = was.y - now.y, [x, y] = offset(g.node, P.body); if ((!dx && !dy) || now.h !== was.h || Math.abs(x - g.off[0]) >= 1 || Math.abs(y - g.off[1]) >= 1) continue
@@ -285,18 +299,18 @@ export class Stage {
   // 不每帧看：每帧都跟主线程要一次，搭页把主线程占住时，合成线程会白等它一格，正飞着的就顿一下
   #wake() { if (!this.beat && !this.shut) this.beat = setTimeout(this.#watch, PAUSE) }
   #watch = () => {
-    this.beat = setTimeout(this.#watch, PAUSE); const t = performance.now(); this.look(); let busy = false
+    this.beat = setTimeout(this.#watch, PAUSE); this.look(); const t = this.now(); let busy = this.doors.tick(t)
     for (const T of [...this.things.values()]) {
       if (!rested(T.el, t)) { busy = true; continue } T.answered = false; if (T.tray.parentNode !== this.air) { if (T.goal.node === T.shell) this.#home(T); continue }
       if (T.goal.kind === 'spot' && T.goal.node.isConnected) this.#clear(T.goal.node) ? this.#sit(T) : busy = true; else if (T.goal.kind === 'gone' && T.on) T.page ? this.#home(T) : this.#wakeUp(T, false); else if (T.goal.kind === 'guess' || (T.goal.kind === 'wait' && this.at.laid) || (T.goal.kind === 'none' && T.on)) busy = true
     }
-    for (const P of this.pages.values()) if (P.leave || P === this.at) { if (P.box && !rested(P.el, t)) busy = true; else if (P.leave) this.#hide(P) }
+    for (const P of this.pages.values()) if (P.leave || P === this.at) { if (P.box && !rested(P.el, t)) busy = true; else if (P.leave) this.doors.busy ? busy = true : this.#hide(P) }
     for (const Q of this.panels) if (Q.box) { if (!rested(Q.el, t)) busy = true; else if (!Q.open && !Q.off) this.#shut(Q) }
     if (busy) return; clearTimeout(this.beat); this.beat = 0; this.at.scrolled = false; this.at.vars = null; if (this.at.phase === 'shown' && this.at.body && !this.#waits(this.at)) this.#places(this.at, true)
     // 都停了：看不见的页交给 React 停掉；还借着东西的那页不能停，东西还活着
     let dirty = false; for (const P of this.pages.values()) if (P !== this.at && P.live && !this.#lent(P)) { P.live = false; dirty = true } if (dirty) setTimeout(() => this.#paint()); this.#soon()
   }
-  #hide(P) { P.leave = false; P.phase = 'asleep'; const on = document.activeElement; if (P.box.contains(on)) { P.focus = on; const old = this.at.focus; (old && this.at.body?.contains(old) ? old : this.at.body)?.focus({ preventScroll: true }) } P.sheet.setAttribute('data-k-off', '') }
+  #hide(P) { P.leave = false; P.phase = 'asleep'; const on = document.activeElement; if (P.box.contains(on)) { P.focus = on; const old = this.at.focus; (old && this.at.body?.contains(old) ? old : this.at.body)?.focus({ preventScroll: true }) } P.sheet.setAttribute('data-k-off', ''); this.doors.hid(P) }
 
   // ---- 面板 ----
   // 开：进到排版里，从旁边浮进来。关：当场退出排版（别的马上合拢），自己钉在原处淡掉

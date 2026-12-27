@@ -19,7 +19,7 @@ kineko 是 React 的页面切换库。点一张卡片，它放大成整页；返
 2. 补齐：类型声明、弹窗、入场预设、首屏底色的构建插件。和没有动画的原生页面重新对比耗时，在 4K 160Hz 屏幕上复测。
 3. 由没有接触过 kineko 的 AI 只看使用文档，重建完整的示例应用。较小的应用试过两次，都搭成了，见[记录](实测/数据/2026-12-24-外人试/记录.md)。
 4. 发布 0.0.1-alpha，需要发起人确认。
-5. 新引擎：[内核](../research/kernel/README.md)第 4 版和接进 React 的[舞台](../research/stage/README.md)能用了，用一个圆盘加四个按钮的应用[验过](../research/experiments/28-stage.md)。骨架还是上一代引擎，没有换。接下来和平常的 React、细心写的 React、Motion 15、View Transitions 比，再重写论文。
+5. 新引擎：[内核](../research/kernel/README.md)第 5 版和接进 React 的[舞台](../research/stage/README.md)能用了，用一个圆盘加四个按钮的应用[验过](../research/experiments/28-stage.md)。卡片点开长成整页[试通了](../research/experiments/30-door.md)，还没有合进手册。骨架还是上一代引擎，没有换。接下来补齐、打包、换掉旧库，再和平常的 React、细心写的 React、Motion 15、View Transitions 比，重写论文。
 
 待定的两件：文字经过正在放大的图片时，在它上面还是从下面穿过，两种都能试，见[记录](实测/数据/2026-12-24-跟随/记录.md#还没定的标题和海报谁在上面)；停稳后列表增删，其余项是否滑到新位置。
 

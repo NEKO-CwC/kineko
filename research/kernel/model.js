@@ -95,8 +95,9 @@ export class Action {
 }
 
 // 元素：认东西本身。节点可以暂时拿走、换一个、再挂上，账一直在；release 才是真的删掉
+// flat：节点是别人的，套不了第二层盒子。从静止出发一样；半路改终点，位置也和大小一样晚三格再转
 export class Element {
-  constructor(engine, key, { role = null, group = null } = {}) { Object.assign(this, { engine, key, role, group }); this.cells = new Map(); this.node = this.inner = null; this.born = ++engine.ids }
+  constructor(engine, key, { role = null, group = null, flat = false } = {}) { Object.assign(this, { engine, key, role, group, flat }); this.cells = new Map(); this.node = this.inner = null; this.born = ++engine.ids }
   cell(name) { let c = this.cells.get(name); if (!c) { const p = this.engine.props[name]; if (!p) throw new Error('没有这种属性：' + name); this.cells.set(name, c = new Cell(this.engine, name, { ...p, element: this })) } return c }
   // inner：引擎自己套在里面的第二层盒子。给了它，改终点时旧的走法不动，差的那一截另起一条，主线程多忙都不跳
   attach(node, inner = null) { if (this.node === node && this.inner === inner) return this; this.node = node; this.inner = inner; this.engine.runner?.attached(this); return this }
@@ -111,9 +112,13 @@ export class Element {
 }
 
 export class Engine {
-  ids = 0; seq = 0; gen = 0; calm = false; log = []; elements = new Map(); values = new Map(); sources = new Set(); waiting = new Set(); runner = null; ops = null
+  ids = 0; seq = 0; gen = 0; calm = false; log = []; elements = new Map(); values = new Map(); sources = new Set(); waiting = new Set(); runner = null; ops = null; rate = 1; from = [0, 0]
   constructor({ now = () => performance.now(), props = {}, law = spring } = {}) { this.clock = now; this.at = null; this.law = law; this.props = { ...PROPS, ...props } }
-  now() { return this.at ?? this.clock() }
+  now() { return this.at ?? this.tell(this.clock()) }
+  // 内核的钟和真的钟。平常一样；放慢 n 倍，内核的钟走慢，所有的走法、先后、周期跟着慢，途中换也接得上
+  tell(t) { return this.from[1] + (t - this.from[0]) * this.rate }
+  real(t) { return this.from[0] + (t - this.from[1]) / this.rate }
+  slow(n = 1) { const t = this.clock(); this.from = [t, this.tell(t)]; this.rate = 1 / n; this.runner?.paced(); return this }
   note(x) { this.log.push({ t: this.now(), ...x }); if (this.log.length > 4000) this.log.splice(0, 1000) }
   prop(name, spec) { this.props[name] = spec; return this }
   value(name, opts) { let c = this.values.get(name); if (!c) this.values.set(name, c = new Cell(this, name, opts)); return c }
@@ -129,7 +134,7 @@ export class Engine {
   op(o) { if (this.ops) this.ops.push(o); else this.batch(() => { this.ops.push(o) }) }
   // 一组改动：同一刻生效；中途抛错，一条都不生效
   // 从头到尾只认一个“此刻”。中间线程会被挂起几毫秒，钟读两次，账和画面就错开那么一截
-  batch(fn) { if (this.ops) return fn(); const was = this.at; this.at ??= this.clock(); try { return this.#batch(fn) } finally { this.at = was } }
+  batch(fn) { if (this.ops) return fn(); const was = this.at; this.at ??= this.tell(this.clock()); try { return this.#batch(fn) } finally { this.at = was } }
   #batch(fn) {
     const ops = this.ops = [], was = new Map(); let out, t, touched
     try {
@@ -200,9 +205,9 @@ export class Engine {
   // 换到落后 d 毫秒的钟上：走法整个提前 d，眼下在哪、走多快都不变。节拍之类照真时间走的来源不挪，差的那一截由残差收
   hasten(c, t, d) { const move = b => b.make && t < b.t0 ? this.#turn(move(b.prev), b.t0 - d, b.make) : (b = b.make ? b.next : b).to === undefined ? b : go(b.law ?? spring, { ...b, t0: b.t0 - d, eps: c.eps }); c.base = move(c.base) }
   // 画面真的开始的时刻和账上估的不一样：基准补上差的位置和速度，往后和画面一致，终点不变
-  // 约好了转弯的，补在转弯以前的那段上。转弯还欠着没交出去的（wait 有数），挪到至少 wait 毫秒以后
+  // 约好了转弯的，补在转弯以前的那段上；约了几次、一层套一层的，补在眼下走着的那段上。转弯还欠着没交出去的（wait 有数），挪到至少 wait 毫秒以后
   nudge(c, t, x, v, wait) {
-    const b = c.base, m = c.M(t) || 1, fix = b => b.to === undefined ? b : go(b.law ?? spring, { from: b.at(t) + x / m, v: b.vel(t) + v / m, a: accel(b, t), to: b.to, t0: t, k: b.k ?? c.k, eps: c.eps })
+    const b = c.base, m = c.M(t) || 1, fix = b => b.make ? t < b.t0 ? this.#turn(fix(b.prev), b.t0, b.make) : fix(b.next) : b.to === undefined ? b : go(b.law ?? spring, { from: b.at(t) + x / m, v: b.vel(t) + v / m, a: accel(b, t), to: b.to, t0: t, k: b.k ?? c.k, eps: c.eps })
     if (b.make && (wait !== undefined || t < b.t0)) this.#wait(c, fix(b.prev), Math.max(b.t0, t + (wait ?? 0)), b.make); else c.base = fix(b.make ? b.next : b)
   }
   // 这一格眼下在哪、走多快。先听浏览器说动画几时真的开始，再读。y、v 是画面上的；b、w 是没算规则的基准，

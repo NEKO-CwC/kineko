@@ -28,7 +28,7 @@ try {
 `of(名)` 里每一段有（毫秒）：`主线程` 合计、`分类`（脚本、样式、排版、预绘、绘制、分层、提交、回收、其他）、`最长`（最长的五个任务，各带分类和函数名）、`到第一帧`（记号之后，第一次带着主线程新内容上屏）、`合成线程`、`光栅化`、`解码`、`出图`、`GPU进程`、`等显卡`、`次数`（样式、排版、预绘、绘制、提交、图块：[次数, 合计毫秒, 最大一次的元素数]）、`帧`（共、好、丢、缺主线程、空闲、谁拖的）。
 每个刷新信号一行：`t`、`状态`、`谁`、`出屏`、`主线程` 分类……
 要更准的起点，就在页面的事件处理函数第一行 `performance.mark('go:点开')`，外面不再 step 同名的。页面里的 `performance.measure` 会出现在 `r.量`。
-要逐帧看画面：`categories` 里加 `disabled-by-default-devtools.screenshot`，而且录制要从页面那条会话发起（写法见 `02-commit-cost.mjs` 的 `film`），从浏览器会话发起的一张截图也没有。每个上屏的帧有一张 `Screenshot`（base64 的 JPEG，带时刻）。原始事件用 `load(file)`（`benchmarks/src/analyse.mjs`）读，文件是 `r.dir + '/trace.json.gz'`。
+要逐帧看画面：`categories` 里加 `disabled-by-default-devtools.screenshot`，而且录制要从页面那条会话发起（写法见 `02-commit-cost.mjs` 的 `film`），从浏览器会话发起的一张截图也没有。每个上屏的帧有一张 `Screenshot`（base64 的 JPEG，带时刻，最长边 500 像素）。一次录制最多存 450 张，满 60 帧时是 7.5 秒，再往后的悄悄丢掉，不报错；更长的分几遍录。原始事件用 `load(file)`（`benchmarks/src/analyse.mjs`）读，文件是 `r.dir + '/trace.json.gz'`。
 
 `lab()` 会排队：同一时刻只有一个实验在量，免得互相干扰。所以每次 run 控制在 15 秒内，用完马上 `close()`；想清楚再跑，不要一直占着。调页面、只看对不对的时候用 `lab({ alone: false })`。
 

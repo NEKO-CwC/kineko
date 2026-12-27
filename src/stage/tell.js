@@ -10,7 +10,7 @@ export function tell(key, text, node) { if (said.has(key)) return; said.add(key)
 export function inspect(stage) {
   const { at: P, air } = stage, body = P.body; if (!body) return false; let left = false
   const doors = [...body.querySelectorAll('[data-k-door]')], shells = [...body.querySelectorAll('[data-k-shell]')]
-  for (const [list, key, tag] of [[doors, 'kDoor', 'Door'], [shells, 'kShell', 'Thing']]) { const seen = new Set(); for (const n of list) { const id = n.dataset[key]; if (seen.has(id)) tell(`两个 ${tag} ${id}`, `${P.key} 里有两个 ${tag} 的 id 都是 "${id}"。一页里不能重复，不然分不清点的、返回的是哪一个。`, n); seen.add(id) } }
+  const seen = new Set(); for (const n of shells) { const id = n.dataset.kShell; if (seen.has(id)) tell('两个 Thing ' + id, `${P.key} 里有两个 Thing 的 id 都是 "${id}"。一页里不能重复，不然分不清飞的是哪一个。`, n); seen.add(id) } // Door 可以重名：点的是哪一张，就收回哪一张
   // 会动的东西，自己写了改大小、位置的过渡
   const roots = [...doors.map(n => [n, `Door "${n.dataset.kDoor}"`]), ...[...body.querySelectorAll('[data-k-spot]')].map(n => [n, `Spot "${n.dataset.kSpot}"`]), ...[...body.querySelectorAll('[data-k-panel]>[data-k-leaf]>[data-k-wrap]')].map(n => [n, 'Panel']), ...[...shells, ...[...stage.things.values()].map(T => T.tray)].map(n => [n.querySelector(':scope>[data-k-box]')?.firstElementChild, `Thing "${n.dataset.kShell ?? ''}"`])]
   for (const [n, who] of roots.slice(0, 200)) {

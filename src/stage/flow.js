@@ -1,6 +1,6 @@
-// 流动：眼前这一页里，使用者自己写的那些内容。
+// 流动：一页里使用者自己写的那些内容。每页一个：眼前这一页的，加上刚离开、还露着的那几页的，藏起来才放手（舞台的 #follow）。
 //
-//   推开：晚到的东西把别的挤走，原来在哪，就从哪滑到新的地方。相对外面那一块挪了的才自己滑，跟着外面一起挪的搭它的车。
+//   推开：换了地方的（被晚到的挤走、换了次序、选中的线换到另一格），原来在哪，就从哪滑到新的地方。相对外面那一块挪了的才自己滑，跟着外面一起挪的搭它的车。
 //   新来：淡进来。
 //   进场：整页跟着窗进来时，位子以外的内容分成几块，离带头的越远越晚。
 // 不猜是谁挤的：页里一有动静，就在画出来以前把看得见的块量一遍，和上次的比。
@@ -18,23 +18,26 @@ const OURS = ['data-k-ghost', 'data-k-tray', 'data-k-end', 'data-k-link', 'data-
 const MINE = [...OURS, 'data-k-box', 'data-k-leaf', 'data-k-wrap', 'data-k-shell'] // 引擎自己会改的
 const SHAPE = /^(width|height|min|max|margin|padding|top|right|bottom|left|inset|gap|row-?gap|column-?gap|grid|flex|font|line|letter|border.*width|aspect)/i // 会改排版的属性
 const has = (n, l) => l.some(k => n.hasAttribute?.(k))
+let count = 0
 
 export class Flow {
-  P = null; map = null; moving = new Map(); news = new Set(); lost = new Set(); dirty = false; top = 0; n = 0; last = -Infinity; streak = 0; rolled = -Infinity; own = null; held = false; mute = false; pins = [] // held：手正按着拖；mute：页刚掀开，屏幕外先估的高矮正换成真的
-  constructor(stage) {
-    Object.assign(this, { s: stage, E: stage.E, act: stage.act })
+  P = null; map = null; news = new Set(); lost = new Set(); dirty = false; top = 0; last = -Infinity; streak = 0; rolled = -Infinity; own = null; held = false; mute = false; pins = [] // held：手正按着拖；mute：页刚掀开，屏幕外先估的高矮正换成真的
+  // like：接哪一个的班。正在滑的块几页记在一处（moving），量位子、问忙不忙的，问哪一个都一样
+  constructor(stage, like) {
+    Object.assign(this, { s: stage, E: stage.E, act: stage.act, moving: like?.moving ?? new Map() })
     this.mo = new MutationObserver(l => { this.#read(l); if (this.check()) this.s.look() })
-    try { new PerformanceObserver(() => { if (!this.dirty) this.take() }).observe({ type: 'layout-shift' }) } catch {} // 没经过我们眼的挪动（字体到了、鼠标移上去变了）：画面已经那样了，照实记下，下次才不会从旧的地方滑起
+    try { this.po = new PerformanceObserver(() => { if (!this.dirty) this.take() }); this.po.observe({ type: 'layout-shift' }) } catch {} // 没经过我们眼的挪动（字体到了、鼠标移上去变了）：画面已经那样了，照实记下，下次才不会从旧的地方滑起
   }
 
   // ---- 看着哪一页 ----
-  watch(P) { this.mo.disconnect(); this.P = P; this.news.clear(); this.lost.clear(); this.dirty = false; this.map = null; if (!P?.body) return; this.mo.observe(P.body, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['class', 'style', 'hidden', 'open', 'dir', 'width', 'height', 'rows', 'cols', 'data-k-off'] }); this.take() }
+  watch(P) { this.mo.disconnect(); this.P = P; this.news.clear(); this.lost.clear(); this.dirty = false; this.map = null; if (!P?.body) return; this.mo.observe(P.body, { subtree: true, childList: true, characterData: true, attributes: true }); this.take() } // 属性全都听：样子常常写在 aria-checked、data-state 上。写在 :checked 上的也听得到，输入框每变一次，React 都会动一下它的属性
+  stop() { this.mo.disconnect(); this.po?.disconnect(); this.P?.body?.removeAttribute('data-k-tight'); this.P = this.map = null }
   take() { if (this.P?.body && this.P === this.s.at) this.map = this.#scan() }
   // 滚了。是浏览器替晚到的内容补的那一下，就还 true
   scrolled() { const x = this.P?.body?.scrollTop ?? 0, ours = x === this.own; this.top = x; this.own = null; if (!ours) this.rolled = performance.now(); return ours }
   #read(l) {
     for (const r of l) {
-      if (r.type !== 'childList') { if (r.type === 'characterData' || !has(r.target, MINE)) this.dirty = true; continue }
+      if (r.type !== 'childList') { if (r.type === 'characterData' || !(has(r.target, MINE) || r.target.ownerSVGElement || (r.attributeName.startsWith('data-k-') && r.attributeName !== 'data-k-off'))) this.dirty = true; continue }
       for (const n of r.removedNodes) if (n.nodeType === 1 && !has(n, MINE)) { this.dirty = true; this.news.delete(n); this.lost.add(n.nodeName + n.textContent) } else if (n.nodeType === 3) this.dirty = true
       for (const n of r.addedNodes) if (n.nodeType === 1 && (!has(n, MINE) || n.hasAttribute('data-k-shell'))) { this.dirty = true; this.news.add(n) } else if (n.nodeType === 3) this.dirty = true
     }
@@ -51,7 +54,9 @@ export class Flow {
     const { body } = this.P, H = body.clientHeight, S = this.top = body.scrollTop, out = new Map([[body, { x: -body.clientLeft, y: -body.clientTop, w: body.clientWidth, h: body.scrollHeight, up: null, kids: [] }]]), line = [body], pins = this.pins = []
     const box = n => { const w = n.offsetWidth, h = n.offsetHeight; if (!w && !h) return null; const o = n.offsetParent, b = o && out.get(o); if (b) return { x: b.x + o.clientLeft + n.offsetLeft, y: b.y + o.clientTop + n.offsetTop, w, h }; pins.push(n); return null } // 有大小、找不到参照的，是钉在窗口上的（position: fixed）
     const drawn = (n, p) => { const a = n.getBoundingClientRect(); if (!a.width && !a.height) return null; const b = p.getBoundingClientRect(), q = out.get(p), [x, y] = this.moving.has(n) ? nudged(n) : [0, 0]; return { x: q.x + a.x - b.x - x, y: q.y + a.y - b.y - y, w: a.width, h: a.height } } // svg 没有 offsetTop
-    for (const p of line) { const here = out.get(p); for (const [c, r] of this.#kids(p, n => n.offsetWidth === undefined ? drawn(n, p) : box(n), S - H, S + 2 * H)) { if (out.size > most) return out; out.set(c, { ...r, up: p, kids: [] }); here.kids.push(c); if (!ATOM.has(c.tagName) && !c.scrollTop && !c.scrollLeft && !c.hasAttribute('data-k-held') && !words(c)) line.push(c) } }
+    // 里面还量不量。图、输入框不进去。直接写着字的，排成 flex、grid 的才进去：挨着字的那几样不自己滑（字滑不了，会盖上），再往里的照样滑，例如开关里的圆点
+    const inside = c => c.children.length && (c.tagName === 'BUTTON' || !ATOM.has(c.tagName)) && !c.scrollTop && !c.scrollLeft && !c.hasAttribute('data-k-held') && (!words(c) || /flex|grid/.test(getComputedStyle(c).display))
+    for (const p of line) { const here = out.get(p), stuck = p !== body && words(p); for (const [c, r] of this.#kids(p, n => n.offsetWidth === undefined ? drawn(n, p) : box(n), S - H, S + 2 * H)) { if (out.size > most) return out; out.set(c, { ...r, up: p, kids: [], stuck }); here.kids.push(c); if (inside(c)) line.push(c) } }
     return out
   }
   // 上面长高了，浏览器自己会把滚动补上同样多，正在看的地方不动（量的时候已经补好了）。还补了多少。拿眼前最靠上、整个露着的那一块对一下，对不上的是有人在滚，不算
@@ -64,12 +69,12 @@ export class Flow {
   // ---- 比 ----
   // 画出来以前看一眼。有东西挪了就还 true
   check() {
-    this.#read(this.mo.takeRecords()); const { s, P, map: was } = this; if (!this.dirty) return false; this.dirty = false; if (!was || P !== s.at || !P.body) return false
+    this.#read(this.mo.takeRecords()); const { s, P, map: was } = this; if (!this.dirty) return false; this.dirty = false; if (!was || !P.body || (P !== s.at && P.phase !== 'leaving')) return false
     const last = this.top, now = this.#scan(), dS = this.#anchor(was, now, last), S = this.top, H = P.body.clientHeight, W = P.body.clientWidth, went = [], comp = new Map([[P.body, [0, -dS]]]), seen = (r, S) => r.y + r.h > S && r.y < S + H && r.x + r.w > 0 && r.x < W; this.map = now
     // comp：外面几层一共挪了多少，里面的已经跟着挪了
     for (const [n, b] of now) {
       if (n === P.body) { comp.set(n, [0, 0]); continue } const up = comp.get(b.up), a = was.get(n); comp.set(n, up); if (!a || a.up !== b.up) continue; const d = [b.x - a.x, b.y - a.y - dS], x = d[0] - up[0], y = d[1] - up[1]; if (Math.hypot(x, y) < NEAR) continue
-      const css = getComputedStyle(n); if (/fixed|sticky/.test(css.position)) { comp.set(n, d); continue } if (!(seen(a, S - dS) || seen(b, S))) { comp.set(n, d); continue }
+      const css = getComputedStyle(n); if (b.stuck || /fixed|sticky/.test(css.position) || !(seen(a, S - dS) || seen(b, S))) { comp.set(n, d); continue }
       if (css.display === 'inline' || (css.translate !== 'none' && !this.moving.has(n)) || this.#pins(n)) continue // 自己滑不了的：里面的各滑各的
       comp.set(n, d); went.push([n, x, y])
     }
@@ -90,9 +95,10 @@ export class Flow {
   }
 
   // ---- 动 ----
-  #hold(n) { let m = this.moving.get(n); if (!m) { const k = skin(n); this.moving.set(n, m = { skin: k, el: this.E.element('flow ' + ++this.n, { flat: true }).attach(k) }) } return m.el }
+  #hold(n) { let m = this.moving.get(n); if (!m) { const k = skin(n); this.moving.set(n, m = { skin: k, el: this.E.element('flow ' + ++count, { flat: true }).attach(k) }) } return m.el }
   // slides：[节点, 横着挪了多少, 竖着挪了多少]。fades：[节点, 等多久, 从下面多少像素浮上来, 淡得多快]
   #go(slides, fades, far) {
+    if (slides.some(([, x]) => x) && this.P.body.scrollWidth <= this.P.body.clientWidth) this.P.body.setAttribute('data-k-tight', '') // 横着滑的，一头伸在页外面，别冒出横向滚动条
     const { E, act, s } = this, set = [], go = [], clip = x => Math.max(-far, Math.min(far, x)) // 从很远来的，最多从一屏以外滑起
     for (const [n, x, y] of slides) { const Q = [...s.panels].find(Q => Q.box === n), el = Q ? Q.el : this.#hold(n); for (const [k, d] of [['x', x], ['y', y]]) { if (!d) continue; const c = el.cell(k), { b, w } = E.state(c), to = c.top.to, from = b - clip(d); if (Math.abs(w) < 1e-6) { set.push([c, from]); go.push([c, to]) } else go.push([c, to, { from, v: w }]) } }
     for (const [n, delay, rise, k] of fades) { const own = +getComputedStyle(n).opacity; if (!own || this.moving.get(n)?.el.cells.has('opacity')) continue; const el = this.#hold(n); set.push([el.cell('opacity'), 0]); go.push([el.cell('opacity'), own, { delay, k }]); if (rise && !el.cells.has('y')) { set.push([el.cell('y'), rise]); go.push([el.cell('y'), 0, { delay }]) } }
@@ -112,5 +118,5 @@ export class Flow {
   shift(node) { const o = { x: 0, y: 0 }; if (this.moving.size || this.s.panels.size) for (const [n, , inner] of this.over(node)) for (const m of inner ? [n, inner] : [n]) { const [x, y] = nudged(m); o.x += x; o.y += y } return o }
   busy(node) { const t = this.E.now(); return !!node && this.over(node).some(([, el]) => !rested(el, t)) }
   covers(node) { return !!this.map?.has(node) && !/fixed|sticky/.test(getComputedStyle(node).position) } // 这一处挪了归这里滑，坐在里面的不用另外滑
-  tick(t) { let busy = false; for (const [n, m] of this.moving) if (!rested(m.el, t)) busy = true; else { m.el.release(); m.skin.off(); this.moving.delete(n) } return busy }
+  tick(t) { let busy = false; for (const [n, m] of this.moving) if (!rested(m.el, t)) busy = true; else { m.el.release(); m.skin.off(); this.moving.delete(n) } if (!this.moving.size) for (const f of this.s.flows) f.P?.body?.removeAttribute('data-k-tight'); return busy }
 }

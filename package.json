@@ -10,12 +10,13 @@
     ".": { "types": "./src/index.d.ts", "default": "./src/index.js" }
   },
   "types": "./src/index.d.ts",
-  "files": ["src"],
+  "files": ["src", "docs/使用文档.md"],
   "sideEffects": false,
   "publishConfig": { "access": "public", "tag": "alpha" },
   "scripts": {
     "test": "node --test 'research/kernel/test/*.test.mjs' && node test/run.mjs node_modules",
-    "test:types": "tsc -p test/types"
+    "test:types": "tsc -p test/types",
+    "test:docs": "node test/manual.mjs node_modules"
   },
   "peerDependencies": { "react": ">=19.2", "react-dom": ">=19.2" },
   "devDependencies": {

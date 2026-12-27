@@ -1,8 +1,9 @@
 // 判一份答卷。用法：HEADED=1 node 判.mjs <应用目录> <叫什么，例如 乙-1> [平常,放慢,十遍,别的,随机,慢机器，默认全部] [只走哪几条，例如 1,4]
 // 应用要先 npm run build。走法和过线照 判卷.md：真鼠标点，返回用浏览器的后退，只看画面和单子上的名字，不读应用里面的数
 // GAP=毫秒：第 4 条里返回以后隔多久再点 c。判卷写的是马上，那是机器的手速，人手要两三百毫秒
+// QUICK=1：不先把鼠标停在上面，挪过去就点，像手指
 // SHOW=目录：把每一段逐帧的位置存下来，好看清是哪一帧。DRY=1：不写 datasets/29-判卷.json
-import { spawn } from 'node:child_process'; import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath } from 'node:url'
+import { spawn } from 'node:child_process'; import { createHash } from 'node:crypto'; import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath } from 'node:url'
 import { lab } from '../../../benchmarks/src/lab.mjs'
 import { look, film, shot, follow, jumps, bared, worst, stops, begins, settles, far, median, sleep } from './眼.mjs'
 
@@ -10,27 +11,34 @@ const OUT = path.join(path.dirname(fileURLToPath(import.meta.url)), '../../datas
 const server = spawn('node', ['server/index.mjs', '--dist'], { cwd: dir, env: { ...process.env, PORT }, stdio: ['ignore', 'ignore', 'inherit'] }); process.on('exit', () => server.kill()); for (let i = 0; i < 60; i++) { try { await fetch(URL0); break } catch { await sleep(100) } }
 const pace = o => fetch(URL0 + '/__pace', { method: 'POST', body: JSON.stringify(o) }), rows = [], fails = [], r1 = x => x == null ? null : +x.toFixed(1), today = new Date().toLocaleDateString('sv')
 // 动完大约多久，等它的上限；录像一次最多存 450 张，满帧是 7.5 秒
-const REST = 1500, LIMIT = 7100, GAP = +(process.env.GAP ?? 0), L = await lab({ size: [1200, 860] })
+const REST = 1500, LIMIT = 7100, GAP = +(process.env.GAP ?? 0), L = await lab({ size: [1200, 860] }), version = L.browser.version().catch(() => null)
 
 // ---- 在页面里问的 ----
 // 看得见的那一个：没藏、没淡掉、不在 inert 里、有一截在窗口里。同名的有几份都看得见，要叠在最上面的那份
 const SEEN = (id, within) => { const all = (within ? [...document.querySelectorAll(`[data-testid="${within}"]`)] : [document]).flatMap(r => [...r.querySelectorAll(`[data-testid="${id}"]`)]).filter(n => { const r = n.getBoundingClientRect(); return r.width && r.height && (r.bottom > 48 || id === 'topbar') && r.y < innerHeight && n.checkVisibility({ opacityProperty: true, visibilityProperty: true, contentVisibilityAuto: true }) && !n.closest('[inert]') }), over = n => { const r = n.getBoundingClientRect(), l = document.elementsFromPoint((r.x + r.right) / 2, (Math.max(r.y, 49) + Math.min(r.bottom, innerHeight)) / 2), i = l.findIndex(x => n.contains(x)); return i < 0 ? 99 : i }, n = all.sort((a, b) => over(a) - over(b) || 1)[0]; if (!n) return null; const r = n.getBoundingClientRect(); return { box: [r.x, r.y, r.right, r.bottom], text: n.textContent, value: n.value ?? null } }
+// 跳的那一下，前后两帧隔了多久。平常一格 16.7；隔着六七格往回推，推不准，报出来的多半是整屏卡住，不是跳
+const blank = (p, t) => { const l = p.filter(f => f.v), i = l.findIndex(f => f.T === t); return i > 0 ? l[i].T - l[i - 1].T : null }
 const cut = b => [Math.max(0, b[0]), Math.max(b[1] < 48 && b[3] > 60 ? 48 : 0, b[1]), Math.min(1200, b[2]), Math.min(860, b[3])]
 const URLS = { '/tracks/a': 'track-a-page', '/tracks/b': 'track-b-page', '/tracks/c': 'track-c-page', '/goods/lamp': 'goods-lamp-page', '/goods/chair': 'goods-chair-page', '/posts/1': 'post-page', '/people/lin': 'person-page', '/plain/1': 'plain-page', '/rtl/1': 'rtl-page' }, IDS = ['disc', 'cover-a', 'cover-b', 'cover-c', 'photo-lamp', 'photo-chair', 'headline', 'avatar', 'mark']
-// 该在哪：每一页直接打开、东西都到齐，每一样在哪
-const REF = {}; { await pace({ scale: 0 }); const p = await look(L.browser, URL0, {}); for (const u of ['/', ...Object.keys(URLS)]) { await p.goto(URL0 + u); await sleep(500); REF[u] = {}; for (const id of IDS) { const r = await p.evaluate(SEEN, id); if (r) REF[u][id] = r.box } } await p.close() }
+// 该在哪：每一页直接打开、东西都到齐、都停稳了，每一样在哪
+const REF = {}; { await pace({ scale: 0 }); const p = await look(L.browser, URL0, {}); for (const u of ['/', ...Object.keys(URLS)]) { await p.goto(URL0 + u); await sleep(400); const read = async () => { const o = {}; for (const id of IDS) { const r = await p.evaluate(SEEN, id); if (r) o[id] = r.box } return o }; let was = '', same = 0; for (let i = 0; i < 60 && same < 3; i++) { await sleep(120); const now = JSON.stringify(REF[u] = await read()); same = now === was ? same + 1 : 0; was = now } } await p.close() }
+
+// 点哪张卡片去哪一页
+const TO = id => /^(track|goods)-/.test(id) ? id + '-page' : /^next-/.test(id) ? id.replace('next', 'track') + '-page' : ['post', 'person', 'plain', 'rtl'].includes(id) ? id + '-page' : null, KNOWN = { 在了: [], 同一种的去过: [], 没去过: [] }
 
 class Kit {
-  constructor(page, slow, flow = '') { Object.assign(this, { page, slow, flow, where: who, last: {} }) }
+  constructor(page, slow, flow = '') { Object.assign(this, { page, slow, flow, where: who, last: {}, hits: [], been: new Set() }) }
   see = (id, within) => this.page.evaluate(SEEN, id, within)
   ok(good, what) { if (!good) { fails.push(`${this.where}：${what}`); console.log('  ✗ ' + fails.at(-1)) } return !!good }
   wait = ms => sleep(ms * this.slow)
   // 等到什么都不动。只在录完以后问，不在路上问
-  async rest() { await this.wait(REST / 3); let was = '', same = 0; for (let i = 0; i < 90 && same < 4; i++) { const now = await this.page.evaluate(() => [...document.querySelectorAll('[data-testid]')].filter(n => n.checkVisibility()).map(n => { const r = n.getBoundingClientRect(); return n.dataset.testid + r.x.toFixed(1) + ',' + r.y.toFixed(1) + ',' + r.width.toFixed(1) }).join()); same = now === was ? same + 1 : 0; was = now; await sleep(100) } }
+  async rest() { await this.wait(REST / 3); let was = '', same = 0; for (let i = 0; i < 90 && same < 4; i++) { const now = await this.page.evaluate(() => [...document.querySelectorAll('[data-testid]')].filter(n => n.checkVisibility()).map(n => { const r = n.getBoundingClientRect(); return n.dataset.testid + r.x.toFixed(1) + ',' + r.y.toFixed(1) + ',' + r.width.toFixed(1) }).join()); same = now === was ? same + 1 : 0; was = now; await sleep(100) } await this.count() }
+  // 点下去的时候，要去的那一页：已经在 DOM 里（备好了，或者还留着）、同一种的去过、都没有。只数走法 1 到 8 里点卡片的，头一次点的那十遍不数。等停稳了再问页面
+  async count() { const l = await this.page.evaluate(() => window.__clicks?.splice(0) ?? []), hits = this.hits.splice(0); if (l.length !== hits.length || this.quiet) return; for (const [i, id] of hits.entries()) { const to = TO(id), kind = to?.split('-')[0]; if (!to) continue; KNOWN[l[i].includes(to) ? '在了' : this.been.has(kind) ? '同一种的去过' : '没去过'].push(`${this.flow}${this.slow > 1 ? ' 慢' : ''} ${id}`); this.been.add(kind) } }
   // 有的东西换颜色带着过渡，等它变完再录
   async ink(o) { await this.page.evaluate(o => { for (const n of document.querySelectorAll('[data-ink]')) n.removeAttribute('data-ink'); window.__ink(o) }, o); await this.wait(300) }
   // 点一样东西：先把鼠标移过去停一下，和人一样；赶时间的（路上点）直接点
-  async tap(id, inner, quick) { const r = (inner && await this.see(inner, id)) ?? await this.see(id); if (!this.ok(r, '点不到 ' + id)) return false; const b = cut(r.box), x = (b[0] + b[2]) / 2, y = (b[1] + b[3]) / 2; if (!quick) { await this.page.mouse.move(x, y - 1); await sleep(140) } this.hit = performance.now(); await this.page.mouse.click(x, y); return true }
+  async tap(id, inner, quick) { const r = (inner && await this.see(inner, id)) ?? await this.see(id); if (!this.ok(r, '点不到 ' + id)) return false; const b = cut(r.box), x = (b[0] + b[2]) / 2, y = (b[1] + b[3]) / 2; if (!quick && !process.env.QUICK) { await this.page.mouse.move(x, y - 1); await sleep(140) } this.hits.push(id); this.hit = performance.now(); await this.page.mouse.click(x, y); return true }
   // 退：后退要等浏览器办完才算数，等网址真的换了、再过一帧，才往下走。不等的话，马上再点的那一下有时点在走之前的那一页上
   back() { this.hit = performance.now(); return this.page.evaluate(() => new Promise(r => { navigation.addEventListener('currententrychange', () => requestAnimationFrame(() => r()), { once: true }); setTimeout(r, 1500); performance.mark('go:退'); history.back() })) }
   async at(url, id) { const p = await this.page.evaluate(() => location.pathname); this.ok(p === url, `网址是 ${p}，该是 ${url}`); if (id) this.ok(await this.see(id), `停稳以后看不见 ${id}`); const t = await this.see('topbar'); this.ok(t && Math.abs(t.box[1]) < 1 && Math.abs(t.box[3] - 48) < 1, '顶栏不在最上面：' + t?.box) }
@@ -44,13 +52,13 @@ class Kit {
     this.ok(!full, '录像存满了，后半段没量到'); await this.rest(); const t = marks.filter(m => m[0] === '点' || m[0] === '退').map(m => m[1]), come = marks.filter(m => m[0] === '到').map(m => m[1]), url = await this.page.evaluate(() => location.pathname), end = await shot(this.page, [...new Set(watch.map(w => w.hue))]), out = []
     for (const [w, r] of start) {
       const from = t[w.from ?? 0], to = w.to == null ? Infinity : t[w.to], seg = frames.filter((f, i) => (f.t >= from || frames[i + 1]?.t >= from) && f.t < to); if (!seg.length || !r) { this.ok(w.loose, `${w.id} 一开始就看不见`); continue }
-      const p = follow(seg, w.hue, r), first = p.findIndex(f => f.v); if (first < 0) { this.ok(w.loose, `${w.id} 整段都没见着`); continue } const gone = p.filter(f => !f.v && f.t >= from).length, text = w.id === 'headline', all = jumps(p, this.slow > 1 ? 8 : 6, text), wide = v => (v[2] - v[0]) / (v[3] - v[1]), shapes = [r, REF[url]?.[w.id]].filter(Boolean).map(wide), js = text ? all : all.filter(o => !bared(o[4], o[5], shapes)), any = worst(js), near = js.filter(([, at]) => [...t.slice(1), ...come].some(e => at >= e - 20 && at < e + 400)), hot = worst(near)
+      const p = follow(seg, w.hue, r), first = p.findIndex(f => f.v); if (first < 0) { this.ok(w.loose, `${w.id} 整段都没见着`); continue } const veiled = p[0].v ? 0 : p.filter((f, i) => i < first && f.t >= from).length, gone = p.filter((f, i) => !f.v && f.t >= from && (p[0].v || i > first)).length, text = w.id === 'headline', all = jumps(p, this.slow > 1 ? 8 : 6, text), wide = v => (v[2] - v[0]) / (v[3] - v[1]), shapes = [r, REF[url]?.[w.id]].filter(Boolean).map(wide), js = text ? all : all.filter(o => !bared(o[4], o[5], shapes)), any = worst(js), near = js.filter(([, at]) => [...t.slice(1), ...come].some(e => at >= e - 20 && at < e + 400)), hot = worst(near)
       // 停稳后和该在的地方比：退回来的，回到走以前的地方；点开的，和直接打开那一页的一样
       const want = w.to != null ? null : (acts.at(-1)[0] === '退' ? this.last[url]?.[w.id] : null) ?? REF[url]?.[w.id], got = want && end[w.hue].reduce((a, b) => !a || far(b, cut(want)) < far(a, cut(want)) ? b : a, null)
-      const row = { who, flow: this.flow, slow: this.slow, leg: name, thing: w.id, jump_px: r1(any[0]), jump_at_ms: any[0] ? r1(any[1] - from) : null, jump_hot_px: r1(hot[0]), leap_px: r1(worst(js, 3)[3]), kink_px: r1(Math.max(0, ...near.map(o => o[2]))), gone_frames: w.loose ? null : gone, end_px: want ? got ? r1(far(got.slice(0, 4), cut(want))) : 999 : null, first_ms: r1(begins(p, from)), stop_ms: r1(stops(p)), settle_ms: r1(settles(p, from)), come_ms: come.map(x => Math.round(x - from)).filter(x => x > 0), page_ms: r1(marks.find(m => m[0].startsWith('进 ') && m[0].slice(3) === URLS[url] && m[1] >= from)?.[1] - from || null), frames: p.length, date: today }
+      const row = { who, flow: this.flow, slow: this.slow, leg: name, thing: w.id, jump_px: r1(any[0]), jump_at_ms: any[0] ? r1(any[1] - from) : null, jump_gap_ms: any[0] ? r1(blank(p, any[1])) : null, jump_hot_px: r1(hot[0]), leap_px: r1(worst(js, 3)[3]), kink_px: r1(Math.max(0, ...near.map(o => o[2]))), gone_frames: w.loose ? null : gone, veiled_frames: veiled, end_px: want ? got ? r1(far(got.slice(0, 4), cut(want))) : 999 : null, first_ms: r1(begins(p, from)), stop_ms: r1(stops(p)), settle_ms: r1(settles(p, from)), come_ms: come.map(x => Math.round(x - from)).filter(x => x > 0), page_ms: r1(marks.find(m => m[0].startsWith('进 ') && m[0].slice(3) === URLS[url] && m[1] >= from)?.[1] - from || null), frames: p.length, date: today }
       if (row.end_px > 1 && process.env.SHOW) console.log('    该在', want.map(r1).join(), '，截图里', JSON.stringify(end[w.hue].map(b => b.map(x => Math.round(x)))))
       rows.push(row); out.push(row); if (process.env.SHOW) fs.writeFileSync(path.join(process.env.SHOW, `${who}-${this.flow}${this.slow > 1 ? '慢' : ''}-${name}-${w.id}.json`), JSON.stringify({ row, t: t.map(x => x - from), come: come.map(x => x - from), p: p.map(f => [+(f.t - from).toFixed(1), +(f.T - from).toFixed(1), f.v?.map(r1) ?? null, ...f.lo ? [f.lo.map(r1), f.hi.map(r1)] : []]) }))
-      if (!this.quiet) console.log(`  ${row.jump_px > 2 || row.gone_frames || row.end_px > 1 ? '✗' : '✓'} ${this.flow}${this.slow > 1 ? ' 慢' : ''} ${name} ${w.id}：跳 ${row.jump_px}${row.jump_px > 2 ? `（第 ${row.jump_at_ms} 毫秒；改主意和晚到那几刻 ${row.jump_hot_px}）` : ''}，不见 ${row.gone_frames ?? '不管'}，停在 ${row.end_px ?? '—'}，看见动 ${row.first_ms}，停 ${row.stop_ms}，走完 ${row.settle_ms}，到了 ${row.come_ms}`)
+      if (!this.quiet) console.log(`  ${row.jump_px > 2 || row.gone_frames || row.end_px > 1 ? '✗' : '✓'} ${this.flow}${this.slow > 1 ? ' 慢' : ''} ${name} ${w.id}：跳 ${row.jump_px}${row.jump_px > 2 ? `（第 ${row.jump_at_ms} 毫秒，那里画面停了 ${row.jump_gap_ms}；改主意和晚到那几刻 ${row.jump_hot_px}）` : ''}，不见 ${row.gone_frames ?? '不管'}${veiled ? `（起头被盖着 ${veiled} 帧，不算）` : ''}，停在 ${row.end_px ?? '—'}，看见动 ${row.first_ms}，停 ${row.stop_ms}，走完 ${row.settle_ms}，到了 ${row.come_ms}`)
     } return out
   }
 }
@@ -61,7 +69,8 @@ const TEXT = (id, s) => [...document.querySelectorAll(`[data-testid="${id}"]`)].
 const FLOWS = {
   1: async k => {
     await k.ink({ 'cover-a': '蓝', disc: '红' }); const [r] = await k.leg('点开', [blue('cover-a', { within: 'track-a' }), disc], [['点', 'track-a', 'cover-a']]); await k.at('/tracks/a', URLS['/tracks/a']); k.ok(await k.see('notice'), '通知没来'); await k.leg('返回', [blue('cover-a'), disc], [['退']]); await k.at('/', 'track-a'); if (!r) return
-    await pace({ scale: k.slow, fixed: { notice: Math.round(r.settle_ms / 2) } }); await k.leg('通知正好在半路到', [blue('cover-a', { within: 'track-a' }), disc], [['点', 'track-a', 'cover-a']]); await pace({ scale: k.slow }); await k.leg('返回，第二回', [blue('cover-a'), disc], [['退']]); await k.at('/', 'track-a')
+    // 停稳了才到的，没考到，照这一趟的时间重设，再来一趟，最多三趟
+    for (let i = 0, half = r.settle_ms / 2; i < 3; i++) { await pace({ scale: k.slow, fixed: { notice: Math.round(half) } }); const out = await k.leg('通知正好在半路到', [blue('cover-a', { within: 'track-a' }), disc], [['点', 'track-a', 'cover-a']]), x = out.find(o => o.thing === 'cover-a'); if (!x || i === 2 || x.come_ms[0] < x.settle_ms) break; for (const o of out) o.leg = '通知到的时候已经停稳，不算'; half = x.settle_ms / 2; await k.back(); await k.rest() } await pace({ scale: k.slow }); await k.leg('返回，第二回', [blue('cover-a'), disc], [['退']]); await k.at('/', 'track-a')
   },
   2: async k => {
     await k.ink({ 'cover-a': '蓝', 'cover-b': '绿', disc: '红' }); await k.leg('点开 a', [blue('cover-a', { within: 'track-a' }), disc], [['点', 'track-a', 'cover-a']]); await k.show('next-b'); const rolled = k.rolled; await k.leg('在里面点 b', [green('cover-b', { within: 'next-b' }), disc], [['点', 'next-b', 'cover-b']]); await k.at('/tracks/b', URLS['/tracks/b'])
@@ -128,5 +137,11 @@ try {
 // 12：放慢以后用的时间是平常的几倍，只比头尾都录全的。走到一半有东西到的不比，走多久要看它几时到
 const saved = fs.existsSync(OUT) ? JSON.parse(fs.readFileSync(OUT)) : [], key = r => [r.who, r.flow, r.slow, r.leg, r.thing].join(), had = new Set(rows.map(key)), all = [...saved.filter(r => !had.has(key(r))), ...rows]
 if (has('放慢')) { const calm = r => !r.come_ms.some(t => t < r.settle_ms), l = rows.filter(r => r.slow > 1 && r.flow === '1' && calm(r)).flatMap(r => { const o = all.find(x => key(x) === key({ ...r, slow: 1 })); return o?.settle_ms > 200 && calm(o) ? [[`${r.leg} ${r.thing}`, (r.settle_ms - r.first_ms) / (o.settle_ms - o.first_ms)]] : [] }); for (const [n, x] of l) if (x < 4.5 || x > 5.5) fails.push(`${who} 12：${n} 放慢以后是平常的 ${x.toFixed(2)} 倍`); if (l.length) sum.push('放慢是平常的几倍：' + l.map(([n, x]) => `${n} ${x.toFixed(2)}`).join('，')) }
-if (!process.env.DRY) fs.writeFileSync(OUT, '[\n' + all.map(r => JSON.stringify(r)).join(',\n') + '\n]\n')
-console.log(`\n${who}：${rows.length} 行，跳过 2 像素的 ${rows.filter(r => r.jump_px > 2).length} 行（正在改主意或者有东西到的那一刻跳的 ${rows.filter(r => r.jump_hot_px > 2).length} 行），不见过的 ${rows.filter(r => r.gone_frames || r.gone_frames_worst).length} 行，停稳后偏的 ${rows.filter(r => r.end_px > 1).length} 行；别的毛病 ${fails.length} 处`); for (const s of sum) console.log('  ' + s); for (const f of fails) console.log('  · ' + f); process.exit(0)
+if (!process.env.DRY) {
+  fs.writeFileSync(OUT, '[\n' + all.map(r => JSON.stringify(r)).join(',\n') + '\n]\n')
+  // 逐条的毛病和小结另存一份：哪一份、判了哪几段、装的是哪一版引擎（没装就是空的）
+  const BAD = OUT.replace('判卷', '毛病'), book = fs.existsSync(BAD) ? JSON.parse(fs.readFileSync(BAD)) : {}, src = path.join(dir, 'node_modules/kineko/src'), files = fs.existsSync(src) ? fs.readdirSync(src, { recursive: true }).filter(f => /\.(js|ts)$/.test(f)).sort() : []
+  const engine = files.length ? files.reduce((h, f) => h.update(fs.readFileSync(path.join(src, f))), createHash('sha256')).digest('hex').slice(0, 16) : null
+  book[who] = { ...book[who], [parts + (only ? ` 只走 ${only}` : '')]: { date: today, engine, chrome: await version, fails, sum, known: Object.fromEntries(Object.entries(KNOWN).map(([k, l]) => [k, l.length])) } }; fs.writeFileSync(BAD, JSON.stringify(book, null, 1) + '\n')
+}
+console.log(`\n${who}：${rows.length} 行，跳过 2 像素的 ${rows.filter(r => r.jump_px > 2).length} 行（正在改主意或者有东西到的那一刻跳的 ${rows.filter(r => r.jump_hot_px > 2).length} 行），不见过的 ${rows.filter(r => r.gone_frames || r.gone_frames_worst).length} 行，停稳后偏的 ${rows.filter(r => r.end_px > 1).length} 行；别的毛病 ${fails.length} 处`); console.log('  点卡片的时候，要去的那一页：' + Object.entries(KNOWN).map(([k, l]) => `${k} ${l.length}`).join('，') + (KNOWN.没去过.length ? `（没去过的：${KNOWN.没去过.join('，')}）` : '')); for (const s of sum) console.log('  ' + s); for (const f of fails) console.log('  · ' + f); process.exit(0)

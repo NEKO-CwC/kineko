@@ -104,8 +104,8 @@ test('刚要离开的整页又往回收：它自己正浮开几像素，脸不�
 })
 test('整页正当成普通页离开，又从首页的卡片点开它：脸和窗不跟着它浮的那几像素偏', async open => {
   const v = await open(); for (const ms of [150, 40]) {
-    await v.tap('a'); await v.rest(); await v.run(() => lab.stage.at.body.scrollTo(0, 400)); await sleep(80); await v.tap('c'); await v.rest() // c 是从 a 那一页开出来的，回首页它就当成普通页离开
-    await v.go('/'); await sleep(ms); await v.run(() => { lab.mark('c'); lab.off = []; lab.cut = false; const P = lab.stage.pages.get('/songs/c'), f = () => { if (lab.stage.doors.faces.get(P)?.flying) lab.off.push(Math.abs(P.loft.getBoundingClientRect().y)); if (!lab.cut) requestAnimationFrame(f) }; f() })
+    await v.tap('a'); await v.rest(); await v.run(() => lab.stage.at.body.scrollTo(0, 400)); await sleep(80); await v.tap('c'); await v.rest() // c 是从 a 那一页开出来的。首页里 c 的卡片这一刻看不见，它就当成普通页离开；看得见的话会收进去
+    await v.run(() => { document.head.append(Object.assign(document.createElement('style'), { id: 'away', textContent: '[data-k-door=c]{display:none}' })) }); await v.go('/'); await sleep(ms); await v.run(() => { document.querySelector('#away').remove(); lab.mark('c'); lab.off = []; lab.cut = false; const P = lab.stage.pages.get('/songs/c'), f = () => { if (lab.stage.doors.faces.get(P)?.flying) lab.off.push(Math.abs(P.loft.getBoundingClientRect().y)); if (!lab.cut) requestAnimationFrame(f) }; f() })
     await v.tap('c'); await v.rest(); const [n, most] = await v.run(() => { lab.cut = true; return [lab.off.length, Math.max(...lab.off)] }); ok(n > 20 && most < .5, '偏了', [n, most]); await v.seated('c'); await v.tidy(); await v.go('/'); await v.rest()
   }
 })

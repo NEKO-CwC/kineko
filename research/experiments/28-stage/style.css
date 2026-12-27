@@ -1,7 +1,7 @@
 *{box-sizing:border-box}body{margin:0;font:14px/1.5 system-ui;color:#222;background:#fafafa}a{color:inherit}
 .disc{width:240px;height:240px;border-radius:50%;background:#ff00aa;display:grid;place-items:center;align-content:center;gap:8px;color:#fff}.disc input{width:90px}.spin{width:20px;height:20px;border:2px solid #ffd0ee;border-right-color:transparent;border-radius:50%;animation:spin 3s linear infinite}@keyframes spin{to{rotate:360deg}}
 .home{height:100%;display:grid;place-items:center}.middle{display:flex;gap:40px;align-items:center}.big{width:360px;height:360px}.menu{display:grid;gap:12px}.menu a{display:block;width:260px;padding:18px;background:#345;color:#fff;text-decoration:none}
-.bar{display:flex;gap:16px;align-items:center;padding:16px;background:#fff}.small{width:64px;height:64px}.corner{position:absolute;right:24px;top:24px;width:96px;height:96px}
+.bar{display:flex;gap:16px;align-items:center;padding:16px;background:#fff}.small{width:64px;height:64px}.at{position:absolute;top:368px;width:64px;height:64px}.corner{position:absolute;right:24px;top:24px;width:96px;height:96px}
 .songs ul{--tint:#d5e4f3;color:#235;letter-spacing:.02em;list-style:none;margin:0;padding:16px;display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.card{display:grid;gap:4px;padding:12px;background:var(--tint,#dde8f5);text-decoration:none;border-radius:8px}.card .cover{height:90px;background:#58a}.card.loud{background:#ffe9b0}.card button{justify-self:end}
 .\-translate-x-0\.5{translate:-2px 0}.transition-all{transition:all .15s}
 .song{padding:32px;position:relative;letter-spacing:.2em;color:#a33}.cover-big{width:560px;height:360px}.song>p{max-width:640px}

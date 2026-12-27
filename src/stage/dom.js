@@ -14,8 +14,9 @@ const INHERIT = ['color', 'font-family', 'font-size', 'font-style', 'font-weight
 export const words = n => { for (let c = n.firstChild; c; c = c.nextSibling) if (c.nodeType === 3 && c.data.trim()) return true; return false }
 export const ATOM = new Set(['IMG', 'svg', 'VIDEO', 'AUDIO', 'CANVAS', 'INPUT', 'TEXTAREA', 'SELECT', 'BUTTON', 'IFRAME', 'PROGRESS', 'METER', 'OBJECT', 'EMBED', 'HR'])
 // 使用者的节点不写行内样式：要停住的数，用一条放完了的动画压着，拿走就恢复原样
+// 当场就放完（finish）：还没开始的那一条，浏览器当它和后面真要走的那条打架，不肯把真要走的交给合成线程，画面就晚一两帧，主线程一忙还会停住
 export const skin = node => {
-  const held = {}, hold = (k, v) => { const a = node.animate({ [k]: [v, v] }, { duration: 1, fill: 'both' }); held[k]?.cancel(); held[k] = a; return true }
+  const held = {}, hold = (k, v) => { const a = node.animate({ [k]: [v, v] }, { duration: 1, fill: 'both' }); a.finish(); held[k]?.cancel(); held[k] = a; return true }
   return { style: new Proxy({}, { set: (_, k, v) => hold(k, v) }), animate: (f, o) => node.animate(f, o), off() { for (const k in held) held[k].cancel() } }
 }
 // 这一刻的 translate 是多少，和 getBoundingClientRect 用的是同一刻的

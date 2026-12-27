@@ -1,0 +1,24 @@
+*{box-sizing:border-box}body{margin:0;font:16px/1.5 system-ui;color:#222;background:#fff}h1,h2,p{margin:0}button,input{font:inherit}
+.app{display:grid;grid-template-columns:160px 1fr;height:100dvh}.stage{height:100%}#side{display:grid;gap:8px;align-content:start;padding:24px 16px;border-right:1px solid #ddd}
+main{display:grid;gap:16px;padding:24px;align-content:start;min-height:100%;background:#fff}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}.row{display:flex;gap:12px;align-items:center}.box{border:1px solid #ccc;border-radius:12px;padding:12px;background:#fafafa}
+.card{border:1px solid #ccc;border-radius:16px;background:#fff;padding:12px}
+.dish{display:flex;gap:16px;align-items:center}.dish img{width:160px;aspect-ratio:4/3;object-fit:cover;border-radius:8px}[data-spot] .dish{gap:32px}[data-spot] .dish img{width:360px;border-radius:24px}[data-spot] .dish h2{font-size:48px}
+.timer{width:96px;height:96px;border:0;border-radius:50%;background:#7c3aed;color:#fff;font-size:24px}.corner{position:fixed;right:24px;bottom:24px;width:72px;height:72px}.middle{width:192px;height:192px;margin:160px auto 0}.inline{width:128px;height:128px}
+
+/* 七种排法：k0 到 k6，前一行是卡片里，后一行是整页里 */
+.column{display:grid;gap:16px;width:672px}.shape{display:flex;gap:16px;align-items:center}.pic{display:block;flex:none;width:96px;height:96px;border-radius:8px;object-fit:cover}i.pic{background:#d946ef}.name{font-size:16px}.note{font-size:14px;color:#666}.text{flex:1;min-width:0}.like{border:1px solid #ccc;border-radius:99px;background:#fff;padding:4px 12px;font-size:14px}
+[data-spot] .shape{align-items:stretch}[data-spot] .pic{border-radius:24px}[data-spot] .name{font-size:36px}[data-spot] .note{font-size:18px}[data-spot] .like{align-self:start}
+[data-spot].k0 .shape{gap:32px;align-items:center}[data-spot].k0 .pic{width:192px;height:192px}
+.k1 .pic{width:64px;height:96px}[data-spot].k1 .shape{flex-direction:column}[data-spot].k1 .pic{width:100%;height:320px}
+:is(.k2,.k3,.k4,.k5){justify-self:start}:is(.k2,.k3,.k5) .shape{flex-direction:column;align-items:stretch;gap:8px;width:240px}:is(.k2,.k3,.k5) .pic{width:100%;height:128px}:is(.k2,.k3,.k5) .like{align-self:start}
+[data-spot]:is(.k2,.k5) .shape{width:auto;gap:16px}[data-spot]:is(.k2,.k5) .pic{height:320px}
+[data-spot].k3 .shape{flex-direction:row;align-items:center;width:auto;gap:32px}[data-spot].k3 .pic{width:128px;height:192px}
+.k4 .shape{display:grid;width:240px}.k4 :is(.pic,.text){grid-area:1/1}.k4 .pic{width:100%;height:128px}.k4 .text{align-self:end;padding:12px}[data-spot].k4 .shape{width:auto}[data-spot].k4 .pic{height:320px}
+.card.k5{padding:0 0 12px;overflow:hidden}.card.k5 .pic{border-radius:0}.card.k5 :is(.text,.like){margin:0 12px}
+.k6 .shape{flex-direction:row-reverse}[data-spot].k6 .shape{flex-direction:column}[data-spot].k6 .pic{width:100%;height:256px}[data-spot]:is(.k2,.k3,.k4,.k5,.k6){justify-self:stretch}
+.scroller{display:flex;align-items:start;gap:16px;overflow-x:auto;padding-bottom:16px}.scroller .card{flex:none;width:320px}
+
+.line{display:flex;gap:12px;align-items:center}.line .pic{width:48px;height:48px}[data-spot].line{gap:24px}[data-spot].line .pic{width:160px;height:160px}#beside{padding-left:200px}
+.sway{animation:sway 3s linear infinite alternate}@keyframes sway{to{translate:0 160px}}
+.mask{position:fixed;inset:0;z-index:50;background:#0008}.dialog{position:fixed;top:50%;left:50%;z-index:50;translate:-50% -50%;padding:40px;border-radius:16px;background:#fff}.menu{z-index:50;padding:16px;border:1px solid #ccc;border-radius:12px;background:#fff}

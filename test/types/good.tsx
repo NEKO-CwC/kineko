@@ -1,6 +1,6 @@
 // 手册里教的写法，类型都要过
 import { cycle, Door, func, Panel, Spot, Stage, Thing, useOpen, useStage, useUrl, type Manners } from 'kineko'
-import { useEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 
 const view = (url: URL) => (url.pathname === '/' ? <Home /> : null)
 const manners: Partial<Manners> = { page: 24, press: 0 }
@@ -19,4 +19,12 @@ function Pulse() {
     stage.after(() => {}); stage.prepare('/a'); return () => action.end()
   }, [stage])
   return null
+}
+// 点了才下载的页；位子写名字、点击；提前备一页收字符串，也收 URL；代码里跳转；喂一个固定的数
+const Far = lazy(async () => ({ default: ({ id }: { id: string }) => <main><Spot of={id} aria-label="返回" onClick={() => navigation.navigate('/', { history: 'replace' })} /></main> }))
+export const Lazy = () => <Stage view={url => (url.pathname.startsWith('/x/') ? <Suspense fallback={<p aria-busy="true">在读</p>}><Far id={url.pathname.slice(3)} /></Suspense> : null)} onClick={e => e.currentTarget.id} data-testid="stage" />
+export function Bar() {
+  const stage = useStage(), url: URL = useUrl(), go = (to: string) => { stage.prepare(new URL(to, url)); navigation.navigate(to) }
+  useEffect(() => { const action = stage.engine.begin(), level = stage.engine.value('level', { initial: 1 }); action.feed(level, 3); const rule = action.rule({ on: stage.cell('timer', 'brightness'), op: 'add', inputs: [level], fn: (v: number) => v }); return () => { rule.drop(); action.end() } }, [stage])
+  return <nav>{(['top', 'right', 'bottom', 'left'] as const).map(from => <Panel key={from} open={url.searchParams.has(from)} from={from} aria-label={from}><button onClick={() => go('/a?' + from)}>{from}</button></Panel>)}</nav>
 }

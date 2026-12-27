@@ -5,7 +5,7 @@
 // 一组里有一样只能进循环，整组都进循环，停一起停。没有写组的，每个元素的每个属性自成一组。
 // 有两层盒子的元素，改终点不换动画：旧的照放，差的那一截另起一条（#bend）。
 // 时刻一律是内核的钟。只有四处和真的钟打交道，都经 engine.tell、engine.real 换算：rAF 给的、setTimeout 要的、动画的起点、动画的快慢。放慢只动这四处。
-import { spring } from './motion.js'
+import { K, spring } from './motion.js'
 import { compile, samples, ease, slope, CURVE, LEASE, SPAN } from './compile.js'
 
 const n3 = x => +x.toFixed(3), n5 = x => +x.toFixed(5)
@@ -156,15 +156,17 @@ export class Runner {
     }
     if (later || !pos && (s.anim || on.length)) return false
     const names = s.cells.map(c => c.name), d = Object.fromEntries(s.cells.map(c => [c.name, c.y(t + FAR) - shown(c.name, t + FAR)])), far = s.cells.filter(c => Math.abs(d[c.name]) > c.eps)
-    if (s.css === 'scale' && far.length > 1 || s.cells.some(c => PROBE.some(q => Math.abs(c.y(t + q) - shown(c.name, t + q) - d[c.name] * ease(q)) > SAME * c.eps))) return false
+    // 只有一层、从静止出发、一开始就带着速度的（追一样已经在走的东西）：和标准曲线切掉头上 cut 毫秒是同一条线。照样两个关键帧、等浏览器说几时开始；写明起点的话，那一帧交晚一格，画面就跳一格
+    const top = s.element.flat && !s.anim && !on.length ? far.reduce((a, c) => Math.abs(d[c.name]) / c.eps > Math.abs(d[a.name]) / a.eps ? c : a, far[0]) : null, r = top ? top.vel(t, 1) / d[top.name] : 0, cut = r > 1e-6 && r < K * .51 ? r / (K * (K - r)) : 0, gone = ease(cut), D = cut ? Object.fromEntries(names.map(n => [n, d[n] / (1 - gone)])) : d
+    if (s.css === 'scale' && far.length > 1 && far.some(c => c.name === 'scale') || s.cells.some(c => PROBE.some(q => Math.abs(c.y(t + q) - shown(c.name, t + q) - D[c.name] * (ease(q + cut) - gone)) > SAME * c.eps))) return false // 横竖各缩各的不相乘，照样算
     off(); if (far.length) {
-      const lead = this.lead * this.engine.rate, p = { t0: t, sure: false, seen: 0, d, lead, at: (n, q) => (d[n] ?? 0) * ease(q - p.t0), anim: null }, fold = s.steps.length > 1 ? s.steps.filter(p => p.sure) : []
+      const lead = this.lead * this.engine.rate + cut, p = { t0: t - cut, cut, sure: false, seen: 0, d: D, lead, at: (n, q) => (D[n] ?? 0) * (Math.max(ease(q - p.t0), gone) - gone), anim: null }, fold = s.steps.length > 1 ? s.steps.filter(p => p.sure) : []
       if (s.steps.length > 1 && !fold.length) { s.steps.push(p); this.pending.add(s); s.kind = 'step'; this.#arm(s); return true } // 两层都占着，又都没听到几时开始：不猜，先欠着，听到了再走（#heard）
       if (fold.length) { // 两层都占着：听到起点的并进原来那条。同一个时间函数，写明起点，早晚换上去画面都一样
         const rest = s.steps.filter(p => !fold.includes(p)), end = Math.max(t + SPAN, s.anim ? s.ends : 0)
         this.#play(s, this.#less(s, t, end, [...rest, p]), names, this.#shown(s, fold)); this.#shed(s, fold)
       }
-      const layer = +s.steps.some(p => p.layer === 0), [where, css, f] = pos ? LAYERS[layer] : [null, s.css, FMT[s.css]], a = pos ? {} : s.was, b = pos ? d : Object.fromEntries(names.map(n => [n, a[n] + d[n]]))
+      const layer = +s.steps.some(p => p.layer === 0), [where, css, f] = pos ? LAYERS[layer] : [null, s.css, FMT[s.css]], a = pos ? {} : cut ? Object.fromEntries(names.map(n => [n, s.was[n] - D[n] * gone])) : s.was, b = pos ? d : Object.fromEntries(names.map(n => [n, s.was[n] + d[n]]))
       p.layer = layer; p.anim = (where ? s.element[where] : box(s)).animate({ offset: [0, 1], [css]: [f(a), f(b)] }, { duration: SPAN, easing: CURVE, fill: 'both', delay: -lead }); this.#pace(p.anim)
       s.steps.push(p); this.pending.add(s); this.fresh = true; p.anim.ready?.then(() => { if (s.steps.includes(p)) this.#heard(s) }, () => {})
     }
@@ -175,8 +177,8 @@ export class Runner {
   #heard(s, hold) {
     const t = this.engine.now(), fix = new Map(s.cells.map(c => [c, [0, 0]])); let moved = s.owe
     for (const p of s.steps) if (!p.sure) {
-      const was = p.t0; p.sure = !!p.anim && p.anim.startTime !== null; p.t0 = p.sure ? this.engine.tell(p.anim.startTime) - p.lead : p.seen ? p.seen - p.lead : t; if (p.sure) this.engine.note({ group: s.group.key, step: p.d, t0: p.t0, seen: p.seen }); if (p.t0 === was) continue
-      moved = true; for (const [c, f] of fix) { const d = p.d[c.name] ?? 0; f[0] += d * (ease(t - p.t0) - ease(t - was)); f[1] += d * (slope(t - p.t0) - slope(t - was)) }
+      const was = p.t0; p.sure = !!p.anim && p.anim.startTime !== null; p.t0 = p.sure ? this.engine.tell(p.anim.startTime) - p.lead : p.seen ? p.seen - p.lead : t - p.cut; if (p.sure) this.engine.note({ group: s.group.key, step: p.d, t0: p.t0, seen: p.seen }); if (p.t0 === was) continue
+      moved = true; const at = q => Math.max(ease(q), ease(p.cut)), v = q => q > p.cut ? slope(q) : 0; for (const [c, f] of fix) { const d = p.d[c.name] ?? 0; f[0] += d * (at(t - p.t0) - at(t - was)); f[1] += d * (v(t - p.t0) - v(t - was)) }
     }
     if (moved) { for (const [c, [x, v]] of fix) if (s.owe || x || v) this.engine.nudge(c, t, x, v, s.owe ? s.room : undefined); this.#look(s.group) }
     const all = s.steps.every(p => p.sure); if (s.owe || s.steps.some(p => !p.anim)) { if (!hold && (s.owe ? all : s.steps.some(p => p.sure))) { this.#launch(s, t); this.wake(t) } return }

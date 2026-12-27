@@ -12,12 +12,13 @@
 //   四、端起来的那一刻，原来在走的，得照原来的快慢接着走。位置对、速度断了，前三样都看不出来，眼睛看着是一顿
 //   五、每一帧，眼前这一页看得见的卡片都不空着。每一轮停下来：真的停了，活的那份各归各位，窗、替身、底板、动画都收拾干净，
 //       看得见的卡片都点得到；从头到尾，首页那四张卡片里是原来的那几个节点，打过的字还在
+// 卡片是点下去就分块，还是过一帧才分，平常看机器快慢。两种都要走到，所以三分之一的种子写死前一种，三分之一写死后一种
 // 晾着的时候最会出毛病，所以动手以前有四成的机会先故意堵 20 到 120 毫秒
 import { lab, sleep } from '../../../benchmarks/src/lab.mjs'
 
 const play = async (seed, rounds) => {
   let a = seed; const rnd = () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296 }, pick = l => l[Math.floor(rnd() * l.length)]
-  const s = lab.stage, D = s.doors, odd = [], acts = [], wait = ms => new Promise(r => setTimeout(r, ms)); for (let i = 0; i < 6; i++) history.pushState(null, '', location.href) // 垫几格：连着退两下，头一下还没走完，数不准还剩几格，退过头就退出应用了
+  const s = lab.stage, D = s.doors, odd = [], acts = [], wait = ms => new Promise(r => setTimeout(r, ms)); D.eager = [undefined, true, false][seed % 3]; for (let i = 0; i < 6; i++) history.pushState(null, '', location.href) // 垫几格：连着退两下，头一下还没走完，数不准还剩几格，退过头就退出应用了
   const base = navigation.currentEntry.index; let ops = 0, cmp = 0, all = 4
   const say = (what, x) => { if (odd.length < 12) odd.push({ what, x, at: s.at.key, pages: [...s.pages.values()].filter(P => P.box && P.phase !== 'asleep' && P.phase !== 'ready').map(P => { const y = P.el.cells.has('y') ? P.el.cell('y') : null, G = D.faces.get(P); return [P.key, P.phase, y ? +y.y(s.E.now()).toFixed(1) : 0, y ? y.top.to : 0, G?.flying ? G.goal : G ? '坐' : ''] }), acts: acts.slice(-6).map(([t, x]) => [Math.round(performance.now() - t), x]) }) }
   const own = new Map(); for (const n of document.querySelectorAll('.home [data-k-door]')) { const l = n.querySelector('.song'), i = l.querySelector('input'); Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(i, '字' + n.dataset.kDoor); i.dispatchEvent(new Event('input', { bubbles: true })); own.set(n.dataset.kDoor, l) } await wait(50)
@@ -60,7 +61,8 @@ const play = async (seed, rounds) => {
         if (F.flying) { const own = [...F.blocks].filter(([, b]) => cut ? b.pane : b.node === (twin ? t : n)).map(([key, b]) => [key, b.el]), all = [...frame, ['脸', F.face]]; by[k] = cut ? [layers([...all, ...own.slice(0, -2)]), layers([...all, ...own.slice(0, -1)])] : Array(2).fill(layers([...all, ...own])) } else by[k] = Array(2).fill(layers([page, ...(spot ? riding(spot) : [])]))
       }); out.set(F.id + F.P.key + F.Q.key, { F, at, by, el: F.box, flying: F.flying, wait: F.wait, ...laid(F.P, spot) })
     } // 还没端起来的：眼前这一页里的卡片，跟着整页的内容滑
-    if (s.at.sheet && +getComputedStyle(s.at.sheet).opacity > .05) { const G = D.faces.get(s.at), slide = layers([['页', s.at.el], ...(G?.flying && G.placed ? [['滑', G.slide], ...G.frame.slice(0, 3).map((b, i) => ['外框' + i, b.el])] : [])]); for (const n of s.at.body?.querySelectorAll('[data-k-door]') ?? []) {
+    if (s.at.phase === 'shown' && s.at.sheet && +getComputedStyle(s.at.sheet).opacity > .05) { // 还没进场的不算：React 刚放进来，一次都没画过
+      const G = D.faces.get(s.at), slide = layers([['页', s.at.el], ...(G?.flying && G.placed ? [['滑', G.slide], ...G.frame.slice(0, 3).map((b, i) => ['外框' + i, b.el])] : [])]); for (const n of s.at.body?.querySelectorAll('[data-k-door]') ?? []) {
       const b = n.querySelector(':scope>[data-k-box]'), g = b ?? stand(n); if (!g || !n.checkVisibility()) continue; const l = [...g.querySelectorAll('.song>*')].filter(n => n.tagName !== 'SMALL' && !n.classList.contains('disc')).map(n => [n.className || n.tagName, [...box(n), '']])
       out.set((b ? '卡 ' : '替 ') + n.dataset.kDoor, { el: g, door: n, stand: !b, at: Object.fromEntries(l), by: Object.fromEntries(l.map(([k]) => { const all = new Map([...slide, ...layers(riding(n))]); return [k, [all, all]] })), ...laid(s.at, n) })
     } } return out
@@ -74,7 +76,8 @@ const play = async (seed, rounds) => {
     const at = (l, w, q, ...o) => l ? l.at(w, q, ...o) : +(w === 'scale'), d = [0, 0], all = [...new Set([...A.keys(), ...B.keys()])], swap = new Set(all.filter(k => how || A.get(k)?.born !== B.get(k)?.born)), was = (k, w, q) => at(A.get(k)?.[w], w, q, null, t0), is = (k, w, q) => { const b = B.get(k)?.[w]; return at(b, w, q, new Set(b?.steps.map(([p]) => p).filter(p => !had.has(p))), t0) }
     const from = Math.max(...[...swap].flatMap(k => ['x', 'y', 'scale'].map(w => B.get(k)?.[w]?.from ?? -Infinity))), t0 = how !== '坐下' && from > q - 200 ? from : now; let slack = 0, turn = 0; const add = (w, was, is) => { if (w === 'scale') slack += Math.abs(is / was - 1); else d[+(w === 'y')] += is - was }
     for (const k of all) for (const w of ['x', 'y', 'scale']) { const a = A.get(k)?.[w], b = B.get(k)?.[w]; if (!swap.has(k)) { add(w, at(a, w, q), at(b, w, q)); continue } add(w, at(a, w, q), was(k, w, t0)); if (how !== '坐下') add(w, is(k, w, q), at(b, w, q)) }
-    if (how !== '坐下') for (const w of ['x', 'y']) for (const s of [17, 34, 50]) turn = Math.max(turn, Math.abs([...swap].reduce((x, k) => x + was(k, w, t0 + s) - was(k, w, t0) - is(k, w, t0 + s) + is(k, w, t0), 0))); return { d, slack, turn }
+    // 点下去以后一帧都没画过、又要换掉的那截，从哪一刻算起，引擎和这里各估各的，差一两毫秒谁也看不见：往前挪四毫秒以内，有一个对得上就算接上了
+    if (how !== '坐下') turn = Math.min(...[0, 2, 4].map(g => { const old = (k, w, q) => at(A.get(k)?.[w], w, q, null, t0 - g); return Math.max(...['x', 'y'].flatMap(w => [17, 34, 50].map(s => Math.abs([...swap].reduce((x, k) => x + old(k, w, t0 + s) - old(k, w, t0) - is(k, w, t0 + s) + is(k, w, t0), 0))))) })); return { d, slack, turn }
   }
   // 眼前这一页里，看得见的卡片都得有内容：活的在，或者替身露着。脸正往回飞的，那张本来就空着
   const blank = () => { for (const F of D.faces.values()) if (F.flying && F.S.ghost?.hasAttribute('data-k-seen') && !bad.has('露' + F.id)) { bad.add('露' + F.id); say('脸在飞，拿来量的替身却露着', [F.id, F.Q.key + '→' + F.P.key, F.goal]) }

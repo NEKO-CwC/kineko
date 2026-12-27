@@ -13,7 +13,7 @@ kineko 是接在 React 上的前端引擎，管整个网页怎样一起动。动
 
 ## 进度
 
-1. 引擎：[内核](../research/kernel/README.md)第 6 版和[舞台](../research/stage/README.md)接进 React，照手册补齐，带类型，打包装进空的 Vite 项目验过。旧库换下来，放在[旧稿](旧稿/旧库/README.md)。
+1. 引擎：[内核](../research/kernel/README.md)第 7 版和[舞台](../research/stage/README.md)接进 React，照手册补齐，带类型，打包装进空的 Vite 项目验过。旧库换下来，放在[旧稿](旧稿/旧库/README.md)。
 2. 手册：[使用文档](使用文档.md)照新引擎重写，每段代码都有检查真的跑（`test/manual.mjs`）。
 3. 只看手册的 AI 搭一遍示例应用，和不用引擎的对照：[正在做](../research/experiments/29-只看手册.md)。
 4. 论文照新的[骨架](../research/paper/骨架.md)重写：正在做。

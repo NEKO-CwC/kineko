@@ -1,5 +1,5 @@
 // 流动：晚到的东西把别的推开时一起滑、新来的淡进来、整页内容先后进场
-import { eq, hops, most, ok, sleep } from './lab.mjs'
+import { eq, handed, hops, most, ok, sleep } from './lab.mjs'
 export const T = new Map(), test = (name, f, ms = 20000) => T.set(name, [f, ms])
 // 停稳以后，使用者的节点上什么都不留。away：有几张脸还坐在整页里（原来那张卡片里替它占地方的那份留着）
 const clean = async (v, away = 0) => { let l; for (let i = 0; i < 30; i++) { l = await v.left(); if (!l.moving && !l.anims && !l.wins && l.copies === away) return; await sleep(60) } ok(false, '没收拾干净', l) }
@@ -9,6 +9,9 @@ test('上面来了一条：下面的从原来的地方滑下去，里面的搭�
   const v = await open('/flow'); await v.rest(); const a = await v.box('#title'), b = await v.box('#inner'); await v.film('#title', '#inner', '#last', '#notice-1'); await sleep(60); await v.run(() => lab.set.top([1])); await sleep(120); const n = await v.run(() => [...lab.stage.flow.moving.keys()].map(n => n.id)); await v.rest(); const f = await v.cut(), c = await v.box('#title'), d = await v.box('#inner')
   eq([Math.round(c.y - a.y), Math.round(d.y - b.y)], [112, 112], '没推到位'); for (const k of [1, 2, 3]) calm(f, k, 112, k + ' '); ok(!n.includes('inner') && n.includes('outer') && n.includes('title'), '该搭车的自己也在滑，或者该滑的没滑', n)
   const o = f.filter(x => x[4]).map(x => x[4][4]); ok(o[0] < .2 && o.at(-1) === 1 && o.some(x => x > .3 && x < .8), '不是淡进来的', o.slice(0, 10)); await clean(v)
+})
+test('推开的、滑过去的、新来的：每一样都交给了合成线程', async open => {
+  const v = await open('/flow'); await v.rest(); const h = await handed(v, async () => { await v.run(() => lab.set.top([1])); await sleep(200); await v.run(() => { lab.set.top([2]); lab.set.mid(true) }); await v.rest() }); ok(h.all > 6, '白测', h); eq(h.bad, [], '留在主线程上画')
 })
 test('路上又来一条，再撤掉一条：都从眼下接着走', async open => {
   const v = await open('/flow'); await v.rest(); const a = await v.box('#title'); await v.film('#title', '#last'); await sleep(40); await v.run(() => lab.set.top([1])); await sleep(110); await v.run(() => lab.set.top([1, 2])); await sleep(130); await v.run(() => lab.set.top([2])); await v.rest(); const f = await v.cut(); eq(Math.round((await v.box('#title')).y - a.y), 112, '没到位'); calm(f, 1, 112, '标题'); calm(f, 2, 112, '最后一块'); await clean(v)
@@ -31,11 +34,22 @@ test('朝钉在窗口上的位子飞，路上又滚了页：不跟着滚走', as
   const v = await open('/?pinned'); await v.rest(); await sleep(700); await v.tap('#toscroll'); await sleep(90); await v.film('.disc'); await v.p.mouse.move(600, 400); for (let i = 0; i < 3; i++) { await v.p.mouse.wheel({ deltaY: 300 }); await sleep(50) } await v.rest(); const f = await v.cut(), a = f[0][1], z = await v.box('.pinned'); ok(await v.run(() => lab.stage.at.body.scrollTop) > 500, '白测，没滚起来'); ok(Math.hypot(a[0] - z.x, a[1] - z.y) > 200, '白测，已经到了', [a, z])
   ok(most(hops(f, 1, 1)) < 90, '跟着滚走了一截', f.map(x => Math.round(x[1][1]))); const b = await v.box('.disc'); ok(Math.hypot(b.x - z.x, b.y - z.y) < 1, '没落在位子上', [b, z]); await clean(v)
 })
+// 位子挪了，引擎还欠着一次没瞄，就在旧地方坐下：一下跳到新地方。钉在窗口上的位子，流动那一层不替它滑
+test('圆盘正要坐下，它那个钉在窗口上的位子换了地方：从眼下滑过去，不跳', async open => {
+  const v = await open('/flow'); await v.rest(); await v.run(() => { lab.stage.doors.sways = () => true }); await v.go('/'); await sleep(1300); eq(await v.run(() => !!document.querySelector('.disc').closest('[data-k-air]')), true, '已经坐下了，白测') // 拦着不让坐，等它走完
+  await v.film('.disc'); await sleep(60); await v.run(() => { delete lab.stage.doors.sways; lab.stage.aim(); lab.stage.at.body.querySelector('.corner').style.bottom = '224px' }); await v.rest(); const f = await v.cut(), l = f.map(x => x[1][1]), all = l.at(-1) - l[0]; ok(Math.abs(all + 200) < 1, '没换地方，白测', [l[0], l.at(-1)]); calm(f, 1, all, '圆盘'); await clean(v)
+})
 test('两千行的页：量一遍、晚到一条，都不到一帧', async open => {
   const v = await open('/scroll?lazy&rows=2000'); await v.rest(); await v.run(() => { lab.stage.at.body.scrollTop = 30000 }); await sleep(600); const t = await v.run(async () => { const F = lab.stage.flow, go = f => { const l = []; for (let i = 0; i < 9; i++) { void document.body.offsetHeight; const t = performance.now(); f(); l.push(performance.now() - t) } return l.sort((a, b) => a - b)[4] }; const scan = go(() => F.take()); let check = 0; const own = F.check; F.check = function () { const t = performance.now(), r = own.call(this); check = Math.max(check, performance.now() - t); return r }; lab.set.top([1]); await new Promise(r => setTimeout(r, 300)); delete F.check; return [scan, check] }); ok(t[0] < 8 && t[1] < 16, '太慢', t)
 })
 test('列表换了次序：各自滑到新的地方', async open => {
   const v = await open('/flow'); await v.rest(); const a = await v.box('#li-一'); await v.film('#li-一'); await sleep(40); await v.run(() => lab.set.order(['四', '三', '二', '一'])); await v.rest(); const f = await v.cut(), b = await v.box('#li-一'); ok(Math.hypot(a.x - b.x, a.y - b.y) > 60, '白测', [a, b]); ok(most(hops(f, 1, 0)) < Math.max(4, Math.abs(a.x - b.x) * .35) && most(hops(f, 1, 1)) < Math.max(4, Math.abs(a.y - b.y) * .35), '跳了', [most(hops(f, 1, 0)), most(hops(f, 1, 1))]); await clean(v)
+})
+test('小部件只用 CSS 换地方：选中的线、开关里的圆点自己滑过去；挨着字的不滑', async open => {
+  const v = await open('/parts'); await v.rest(); await sleep(500)
+  const go = async (q, press, far) => { const a = await v.box(q); await v.film(q); await sleep(40); await v.tap(press); await v.rest(); const f = await v.cut(), d = (await v.box(q)).x - a.x; ok(Math.abs(d) > far, q + ' 白测', d); const h = hops(f, 1, 0); ok(most(h) < Math.max(1.6, Math.abs(d) * .35), q + ' 跳了', [most(h), d]); ok(h.filter(x => Math.abs(x) > .05).length > 5, q + ' 没滑', h.length) }
+  await go('#line', '#tb', 20); await go('#line', '#ta', 20); await go('#knob', '#flip', 10); await go('#knob', '#flip', 10); await go('#bead', '#box', 10)
+  const a = await v.box('#heart'); await v.film('#heart'); await sleep(40); await v.tap('#count'); await v.rest(); const f = await v.cut(), d = (await v.box('#heart')).x - a.x; ok(Math.abs(d) > 5, '白测', d); ok(hops(f, 1, 0).filter(x => Math.abs(x) > .05).length === 1, '挨着字的图标自己滑了，会盖住字', hops(f, 1, 0).filter(Boolean)); await clean(v)
 })
 test('字变长，旁边的按钮滑过去', async open => {
   const v = await open('/flow'); await v.rest(); const a = await v.box('#after'); await v.film('#after'); await sleep(40); await v.run(() => lab.set.text('这一次长了很多很多')); await v.rest(); const f = await v.cut(), d = (await v.box('#after')).x - a.x; ok(d > 60, '白测', d); ok(most(hops(f, 1, 0)) < d * .35, '跳了', most(hops(f, 1, 0))); await clean(v)

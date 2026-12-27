@@ -8,7 +8,7 @@ const hops = f => f.slice(1).map((x, i) => Math.hypot(x[1] - f[i][1], x[2] - f[i
 // 开一页，带上几样常用的手脚
 async function visit(L, url, at = '/') {
   const p = await L.browser.newPage(), bad = [], run = (f, ...a) => p.evaluate(f, ...a)
-  p.on('pageerror', e => bad.push(String(e.stack ?? e).slice(0, 400))); p.on('console', m => { if (['error', 'warn'].includes(m.type())) bad.push(m.text().slice(0, 400)) })
+  p.on('pageerror', e => bad.push(String(e.stack ?? e).slice(0, 400))); p.on('console', m => { if (['error', 'warn'].includes(m.type()) && !/^kineko：.*写了 transition: all/.test(m.text())) bad.push(m.text().slice(0, 400)) }) // 卡片故意写了 transition-all，引擎开发时会提醒一句，不算报错
   await p.goto(url + at); await p.waitForFunction('window.lab?.stage?.begun'); await sleep(200)
   const state = () => run(() => {
     const s = lab.stage, anims = document.getAnimations().filter(a => !(a instanceof CSSAnimation))
@@ -91,7 +91,7 @@ test('使用者给圆盘挂了规则（往下 40 像素、放大一成）：等�
   }
 })
 test('飞的时候改 context：照样更新，照样坐准', async open => {
-  const v = await open(); await v.menu(); await v.tap('#tosongs'); await sleep(60); await v.run(() => lab.lang('English')); await sleep(60); eq(await v.run(() => lab.seen.disc.lang), 'English', '没更新'); await v.rest(); await v.seated()
+  const v = await open(); await v.menu(); await v.tap('#tosongs'); await sleep(60); await v.run(async () => { const t = performance.now(); lab.lang('English'); while (lab.seen.disc.lang !== 'English' && performance.now() - t < 400) await new Promise(r => setTimeout(r, 8)) }); eq(await v.run(() => [lab.seen.disc.lang, lab.stage.at.laid]), ['English', true], '没更新'); await v.rest(); await v.seated()
 })
 
 // ---- 晚到的都接得上 ----
@@ -248,8 +248,8 @@ test('新页先画“在读”，位子晚到，又不是点卡片来的：到�
     lab.come(); let n = 0; const t0 = performance.now(); while (performance.now() - t0 < 600) { await new Promise(r => requestAnimationFrame(r)); await new Promise(r => setTimeout(r)); const s = document.querySelector('#standin'); if (s && getComputedStyle(s).visibility !== 'hidden') n++ } return [!!document.querySelector('#standin'), n]
   }); eq(shown, [true, 0], '替身露出来了'); await v.rest(); await v.seated('song-7'); eq(await v.run(() => document.querySelector('.cover-big [data-song="7"]')?.mark), 7, '用的是替身')
 })
-test('新页来得比旧页退场还晚：焦点照样跟到新页；位子没写大小、没有替身，也借得到列表里那张', async open => {
-  const v = await open('/songs'); await v.run(() => { document.querySelector('[data-song="9"]').mark = 9 }); await v.p.focus('#home'); await v.go('/hang'); await sleep(1500); ok(await v.run(() => !lab.stage.at.body?.querySelector('#hang') && lab.stage.pages.get('/songs').phase === 'asleep'), '新页来早了，白测'); await v.run(() => { lab.arrive() }); await sleep(100); await v.rest()
+test('新页晚一秒半才来：旧页淡着等它，来了再换；焦点照样跟到新页；位子没写大小、没有替身，也借得到列表里那张', async open => {
+  const v = await open('/songs'); await v.run(() => { document.querySelector('[data-song="9"]').mark = 9 }); await v.p.focus('#home'); await v.go('/hang'); await sleep(1500); eq(await v.run(() => [!!lab.stage.at.body?.querySelector('#hang'), lab.stage.pages.get('/songs').phase, +getComputedStyle(lab.stage.pages.get('/songs').sheet).opacity]), [false, 'leaving', .4], '旧页没淡着等'); await v.run(() => { lab.arrive() }); await sleep(100); await v.rest()
   ok(await v.run(() => lab.stage.at.body.contains(document.activeElement)), '焦点没跟过来', await v.run(() => document.activeElement.outerHTML.slice(0, 80))); eq(await v.run(() => document.querySelector('[data-k-spot="song-9"] [data-song="9"]')?.mark), 9, '没借到'); await v.seated('song-9')
 })
 test('位子上写的点击：借来的卡片、替身，点了都响', async open => {

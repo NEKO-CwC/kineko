@@ -3,6 +3,7 @@
 //       node 28-stage.mjs <node_modules> 乱走 [几个种子，默认 20] [从几号起] [网址参数]   随机检查（28-stage/walk.mjs），二十个种子约四十秒
 //       node 28-stage.mjs <node_modules> 看 [端口，默认 4190]                自己打开来点，角上带悬浮窗。按 Ctrl+C 停
 //       node 28-stage.mjs <node_modules> <平常|读屏|慢,…>                     量快不快，一种状况约十分钟；换掉 datasets/28-stage.json 里同一状况的行
+//       node 28-stage.mjs <node_modules> 记错                                上次来的时候位子在别处，这次的内容又晚到：晚 100、200、400 毫秒，上次的在真去处后面 50、150、300 像素，另有记对的、没去过的各一格。约十分钟，存进 datasets/28-wrong.json
 //       node 28-stage.mjs 重算                                               只用存下来的每一帧，不开浏览器
 // <node_modules> 里要有 react、react-dom、esbuild
 // 过关线写在开跑以前，每一遍都要过：
@@ -18,20 +19,21 @@ import { fileURLToPath, pathToFileURL } from 'node:url'
 import { lab, median, sleep } from '../../benchmarks/src/lab.mjs'
 import { record } from '../../benchmarks/src/trace.mjs'
 import { load } from '../../benchmarks/src/analyse.mjs'
+import { sha } from '../kernel/源.mjs'
 
-const here = path.dirname(fileURLToPath(import.meta.url)), [, , NM, list = '平常', only] = process.argv, OUT = path.join(here, '../datasets/28-stage.json'), FRAMES = path.join(here, '../datasets/28-stage.frames.json')
+const here = path.dirname(fileURLToPath(import.meta.url)), [, , NM, list = '平常', only] = process.argv, WRONG = list === '记错', OUT = path.join(here, `../datasets/28-${WRONG ? 'wrong' : 'stage'}.json`), FRAMES = path.join(here, `../datasets/28-${WRONG ? 'wrong' : 'stage'}.frames.json`)
 const COND = { 平常: {}, 读屏: { args: ['--force-renderer-accessibility'] }, 慢: { slow: 4 } }, REPS = 5, NET = 400, K = 14, GAP = 1000 / 60, GRACE = 48, ease = ms => ms <= 0 ? 0 : 1 - (1 + K * ms / 1000) * Math.exp(-K * ms / 1000)
 
 // 一格：从哪一页、点什么、那一页原先是什么情形。then：点完以后再做的 [毫秒, 做什么]
 const PAGES = { songs: '选歌', settings: '设置', online: '联机', about: '关于' }, STATES = ['没去过', '去过', '备好']
-const CELLS = [
+const CELLS = WRONG ? [100, 200, 400].flatMap(net => [...[0, 50, 150, 300].map(wrong => ({ state: wrong ? `记错 ${wrong}` : '记对', wrong })), { state: '没去过' }].map(c => ({ name: `晚 ${net}`, from: '/far', to: '/wrong', tap: '#towrong', who: ['disc'], net, ...c }))) : [
   ...Object.keys(PAGES).flatMap(k => STATES.map(state => ({ name: PAGES[k], state, from: '/', to: '/' + k, tap: '#to' + k, who: ['disc'] }))),
   { name: '选歌到关于', state: '备好', from: '/songs', to: '/about', tap: '#about', who: ['disc'] }, // 两页的圆盘在同一处，该一动不动
   ...['没去过', '备好'].map(state => ({ name: '选歌，半路返回', state, from: '/', to: '/songs', tap: '#tosongs', who: ['disc'], then: [[120, 'back']] })),
   { name: '连着换三页', state: '没去过', from: '/', to: '/about', tap: '#tosongs', who: ['disc'], then: [[80, '/settings'], [80, '/about']] },
   ...['没去过', '备好'].map(state => ({ name: '点一张卡片', state, from: '/songs', to: '/songs/6', tap: '[data-song="6"] ', who: ['disc', 'song-6'] })),
   { name: '卡片还回去', state: '备好', from: '/songs/6', via: '/songs', by: '[data-song="6"]', to: '/songs', tap: '#back', who: ['disc', 'song-6'] }, // 点卡片过去的，不是输网址过去的：点了才会借出来
-].filter(c => !process.env.ONLY || process.env.ONLY.split(',').some(o => `${c.name}/${c.state}`.includes(o)))
+]; const RUN = CELLS.filter(c => !process.env.ONLY || process.env.ONLY.split(',').some(o => `${c.name}/${c.state}`.includes(o)))
 
 export async function serve(NM, { dev = false, port = 0, head = '' } = {}) {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), '28-')), { build } = await import(pathToFileURL(path.join(path.resolve(NM), 'esbuild/lib/main.js'))), links = [[path.join(here, '..'), path.join(tmp, 'research')], [process.env.SRC ?? path.join(here, '../../src'), path.join(tmp, 'src')], [path.resolve(NM), path.join(tmp, 'node_modules')]]; for (const [to, at] of links) fs.symlinkSync(to, at) // 理由见 26-four-way.mjs
@@ -43,10 +45,10 @@ export async function serve(NM, { dev = false, port = 0, head = '' } = {}) {
 
 // ---- 量 ----
 // 摆成要的情形：回到出发的那一页，停稳；要去的那一页扔掉，或者先备好
-const READY = async ({ from, via, by, to, state }) => {
+const READY = async ({ from, via, by, to, state, wrong }) => {
   const s = lab.stage, nap = ms => new Promise(r => setTimeout(r, ms)), rest = async () => { await nap(80); while (s.beat || s.R.raf) await nap(30) }, drop = k => { const P = s.pages.get(k); if (P && P !== s.at) { s.pages.delete(k); P.el.release() } if (state === '没去过') { s.memory.delete(k); s.memory.delete(s.kind(k)) } }
   if (via && s.at.key !== via) { navigation.navigate(via); await rest() } if (s.at.key !== from) { by ? document.querySelector(by).click() : navigation.navigate(from); await rest() } if (from === '/') { lab.menu(true); await rest() }
-  if (state !== '备好') { lab.forget(); for (const k of ['/songs', '/settings', '/online', '/about', '/songs/6']) if (k !== from) drop(k); s.paint(s.list()); await nap(150) } else { const P = s.prepare(to); for (let i = 0; i < 100 && !P.laid; i++) await nap(30) }
+  if (state !== '备好') { lab.forget(); if (wrong != null) { lab.far = wrong; navigation.navigate(to); await nap(50); while (!s.at.laid || s.at.key !== to) await nap(30); await rest(); await nap(500); navigation.navigate(from); await rest(); lab.far = 0; lab.forget() } for (const k of ['/songs', '/settings', '/online', '/about', '/songs/6', '/wrong']) if (k !== from) drop(k); s.paint(s.list()); await nap(150) } else { const P = s.prepare(to); for (let i = 0; i < 100 && !P.laid; i++) await nap(30) }
   await nap(1000)
 }
 // own：使用者自己给它写的横向位移，跟着放大
@@ -95,6 +97,7 @@ export function read(c) {
       let stop = 0, was = first; if (first) for (const x of l.slice(l.indexOf(first) + 1)) { if (l.indexOf(x) > still) break; if (far(x[1], was[1]) > .4) { let q = T(was[0]); while (q < T(x[0]) && far(at(q), at(T(was[0]))) < .5) q++; stop = Math.max(stop, Math.min(x[0].t - was[0].t, T(x[0]) - q + GAP)); was = x } }
       Object.assign(o, { [P + 'first_ms']: first && first[0].t - t0, [P + 'fly_ms']: fly && fly[0].t - t0, [P + 'arrive_ms']: l[still + 1]?.[0].t - t0, [P + 'stop_ms']: stop, [P + 'jump_px']: worst[1], [P + 'jump_at']: worst[0], [P + 'end_px']: r.end[i] && r.seat[i] ? far([r.end[i].x, r.end[i].y, r.end[i].w], [r.seat[i].x, r.seat[i].y, r.seat[i].w]) : null, [P + 'gone_frames']: gone })
     })
+    if (c.net) { const l = fr.filter(f => f.at[0]).map(f => f.at[0]), z = l.at(-1), n = l.findLastIndex(p => Math.hypot(p[0] - z[0], p[1] - z[1]) > 6) + 1, to = p => Math.hypot(p[0] - z[0], p[1] - z[1]), steps = l.slice(1, n + 1).map((p, i) => [Math.hypot(p[0] - l[i][0], p[1] - l[i][1]), to(p) > to(l[i]) + .2]); o.path_px = steps.reduce((a, [d]) => a + d, 0); o.away_px = steps.reduce((a, [d, w]) => a + (w ? d : 0), 0); o.straight_px = to(l[0]); o.away_share = 100 * o.away_px / o.path_px } // 一共走了多远，里面离位子越来越远的有多少、占百分之几
     return { ...o, same: r.same }
   })
 }
@@ -111,8 +114,8 @@ else if (list === '乱走') { const { walk } = await import('./28-stage/walk.mjs
 else if (list === '看') { const srv = await serve(NM, { port: +(only ?? 4190), head: '<script src="http://127.0.0.1:4180/hud.js"></script>' }), hud = spawn(process.execPath, [path.join(here, '../../benchmarks/src/live.mjs')], { stdio: 'ignore' }); for (const s of ['SIGINT', 'SIGTERM']) process.on(s, () => { hud.kill(); process.exit() }); console.log('打开 ' + srv.url) }
 else if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const srv = await serve(NM); try {
-    for (const cond of list.split(',')) {
-      const L = await lab({ args: COND[cond].args ?? [] }), rows = [], raw = []; try { for (const c of CELLS) { const d = await cell(L, srv.url, c, COND[cond].slow), r = row(cond, d, read(d)); rows.push({ ...r, date: new Date().toLocaleDateString('sv') }); raw.push({ cond, ...d }); say(r) } } finally { await L.close() }
+    for (const cond of WRONG ? ['平常'] : list.split(',')) {
+      const L = await lab({ args: COND[cond].args ?? [] }), rows = [], raw = []; try { for (const c of RUN) { srv.net = c.net ?? NET; const d = await cell(L, srv.url, c, COND[cond].slow), r = row(cond, d, read(d)); rows.push({ ...r, ...(WRONG ? { net: c.net, wrong: c.wrong ?? null, kernel: sha().slice(0, 8), machine: os.cpus()[0].model } : {}), date: new Date().toLocaleDateString('sv') }); raw.push({ cond, ...d }); say(r) } } finally { await L.close() }
       if (!process.env.DRY) { put(OUT, rows, key); put(FRAMES, raw, key) } else fs.writeFileSync(process.env.DRY, JSON.stringify(raw))
     }
   } finally { srv.close(); setTimeout(() => process.exit(), 50) }

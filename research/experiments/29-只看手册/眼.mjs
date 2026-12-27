@@ -17,7 +17,8 @@ const PREP = (inks, hues) => {
   new MutationObserver(l => { for (const m of l) m.type === 'attributes' ? mark(m.target) : m.addedNodes.forEach(all) }).observe(document, { subtree: true, childList: true, attributes: true, attributeFilter: ['data-testid'] })
   const css = Object.entries(hues).map(([k, v]) => `[data-ink="${k}"]{background:${v}!important;color:transparent!important;border-color:${v}!important;box-shadow:none!important;outline:none!important;filter:none!important}`).join('') + '[data-ink] *,:is([data-testid^="cover-"],[data-testid=avatar],[data-testid=mark]) *{visibility:hidden!important}:is([data-testid^="cover-"],[data-testid=avatar],[data-testid=mark]):not([data-ink]){background:#999!important}*{accent-color:#777!important}::-webkit-scrollbar{display:none}'
   const put = () => { const s = document.createElement('style'); s.textContent = css; document.head.append(s) }; document.head ? put() : addEventListener('DOMContentLoaded', put)
-  addEventListener('click', e => performance.mark('go:点', { startTime: e.timeStamp }), true)
+  // 点下去的那一刻，哪几页已经在 DOM 里：要去的那一页备没备好，从这里看
+  window.__clicks = []; addEventListener('click', e => { performance.mark('go:点', { startTime: e.timeStamp }); __clicks.push([...document.querySelectorAll('[data-testid$="-page"]')].map(n => n.dataset.testid)) }, true)
   new PerformanceObserver(l => { for (const e of l.getEntries()) if (/\/api\/|-large/.test(e.name)) performance.mark('go:到', { startTime: e.responseEnd }) }).observe({ type: 'resource' })
 }
 // 一张张截图里，每种颜色的每一块：[左, 上, 右, 下, 最深处多深, 多少个点, 再是边取在三成深、七成半深时的八个数]。一种颜色有多“纯”，看它那一路比另外两路高多少
@@ -103,9 +104,9 @@ function broken(p, m) {
 // 从别的东西底下露出来，或者被盖住：一头是它本来的长宽比，另一头是里面的一截。画面上那条边一下变了，它自己没有挪。ratios：它本来是几比几
 export const bared = (was, now, ratios) => { const area = v => (v[2] - v[0]) * (v[3] - v[1]), [big, small] = area(was) > area(now) ? [was, now] : [now, was], whole = v => ratios.some(r => Math.abs((v[2] - v[0]) / Math.max(1, v[3] - v[1]) / r - 1) < .08); return whole(big) && !whole(small) && small[0] > big[0] - 4 && small[1] > big[1] - 4 && small[2] < big[2] + 4 && small[3] < big[3] + 4 }
 export const worst = (l, i = 0) => l.reduce((a, b) => b[i] > a[i] ? b : a, [0, 0, 0, 0])
-// 动起来以后最长停了多久：停下以前、停下以后都还在动的才算
-export function stops(p) { const l = p.filter(f => f.v); let was = null, on = false, worst = 0; for (const f of l) { if (!was) { was = f; continue } if (far(f.v, was.v) > STILL) { if (on) worst = Math.max(worst, f.t - was.t); on = true; was = f } } return worst }
-// 点下去多久看得见动；多久停稳
+// 动起来以后最长停了多久：停下以前、停下以后都还在动的才算。离最后停下的地方不到 6 像素的不算在路上，和实验 28、30 一样：弹簧末尾一格挪不到 STILL，坐下那一刻字的虚实又会变一下，都不是停顿
+export function stops(p) { const all = p.filter(f => f.v), end = all.at(-1)?.v, l = all.slice(0, all.findLastIndex(f => far(f.v, end) > 6) + 2); let was = null, on = false, worst = 0; for (const f of l) { if (!was) { was = f; continue } if (far(f.v, was.v) > STILL) { if (on) worst = Math.max(worst, f.t - was.t); on = true; was = f } } return worst }
+// 点下去多久看得见动；多久停稳（离最后停下的地方不到 2 像素）
 export const begins = (p, t0) => { const l = p.filter(f => f.v), i = l.findLastIndex(f => f.t <= t0), v = (l[i] ?? l[0])?.v; return l.slice(i + 1).find(f => far(f.v, v) > 2)?.t - t0 }
-export const settles = (p, t0) => { const l = p.filter(f => f.v), end = l.at(-1).v, i = l.findLastIndex(f => far(f.v, end) > STILL); return (l[i + 1] ?? l.at(-1)).t - t0 }
+export const settles = (p, t0) => { const l = p.filter(f => f.v), end = l.at(-1).v, i = l.findLastIndex(f => far(f.v, end) > 2); return (l[i + 1] ?? l.at(-1)).t - t0 }
 export { far, median, sleep }

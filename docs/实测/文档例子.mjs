@@ -5,7 +5,7 @@ import path from 'node:path';
 import { cleanup, open, sleep, tap } from './浏览器.mjs';
 import { project } from './装包.mjs';
 
-const here = import.meta.dirname, nm = process.argv[2], doc = fs.readFileSync(process.env.DOC ?? path.join(here, '../使用文档.md'), 'utf8');
+const here = import.meta.dirname, nm = process.argv[2], doc = fs.readFileSync(process.env.DOC ?? path.join(here, '../旧稿/旧库/使用文档.md'), 'utf8');
 let bad = 0; const judge = (ok, what, more = '') => { if (!ok) bad++; console.log(`  ${ok ? '过' : '坏'}  ${what}${more ? '：' + more : ''}`); };
 // 一段代码前面最近的标题，就是它的名字
 const blocks = []; let title = ''; for (const m of doc.matchAll(/^#+ (.+)$|^```(\w+)\n([\s\S]*?)^```$/gm)) if (m[1]) title = m[1]; else blocks.push({ title, lang: m[2], code: m[3].trim(), used: false });

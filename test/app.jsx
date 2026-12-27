@@ -1,5 +1,5 @@
 // 检查用的小应用。写法就是使用者的写法；window.lab 是给检查用的把手
-import { Component, StrictMode, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { Component, lazy, StrictMode, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { Door, Panel, Spot, Stage, Thing, useOpen, useStage, useUrl } from 'kineko'
 
@@ -27,6 +27,8 @@ function Scroll() { const top = useLab('top', []), rows = useLab('rows', +(q.get
 // 各种样子的卡片，点开到 /k/<名字>
 function Switch() { const [on, set] = useState(false); return <button role="switch" aria-checked={on} onClick={() => set(!on)} className="switch">{on ? '已关注' : '关注'}</button> }
 function Photo({ id }) { const open = useOpen(); lab.count('photo'); return <div className="photo"><img src="/img/teal-400x300.svg" alt="" className="small" />{open && <img src={`/img/teal-1600x1200.svg?ms=${q.get('img') ?? 0}`} alt="" className="large" />}</div> }
+// 点开以后才去取的一段说明，照平常的写法排在名字下面。?stay：来了就不走，收回去以后也还在
+function More() { const open = useOpen(), [text, set] = useState(null); useEffect(() => { if (!open) return q.has('stay') ? undefined : set(null); const t = setTimeout(() => set('灯罩是亚麻的，光落在桌上是一圈暖黄。底座能转，不用起身就能把光挪开。'), +(q.get('more') ?? 150)); return () => clearTimeout(t) }, [open]); return (open || q.has('stay')) && text && <p className="tell">{text}</p> }
 const faces = {
   dash: () => <><span className="star">★</span><b>什么都没标</b></>,
   rtl: () => <div dir="rtl" className="rtl"><i className="mark" /><h2 className="line">موسيقى هادئة</h2></div>,
@@ -34,6 +36,10 @@ const faces = {
   inner: () => <article className="inner"><i className="mark" /><h2>底色写在里面</h2><p>一句话</p></article>,
   goods: () => <article className="goods"><Photo id="goods" /><h2>台灯</h2><span>¥ 328</span></article>,
   person: () => <article className="person"><i className="avatar">林</i><h2>林</h2><Switch /></article>,
+  more: () => <article className="goods"><h2>台灯</h2><More /><span>¥ 328</span></article>,
+  side: () => <article className="side"><b>左边的名字</b><button className="like">赞</button></article>,
+  flush: () => <article className="flush"><img src="/img/teal-400x300.svg" alt="" /><h2>贴边的图</h2></article>,
+  film: () => <article className="flush"><video className="clip" style={{ display: 'block', width: '100%', height: 120, background: '#333' }} /><h2>视频当封面</h2></article>,
 }
 const Kind = ({ id }) => { const F = faces[id]; return <Door id={id} href={'/k/' + id} className={'kind k-' + id}><F /></Door> }
 function Kinds() { return <main id="kinds"><h1>各种样子</h1><div className="grid">{Object.keys(faces).map(id => <Kind key={id} id={id} />)}</div><a href="/" id="home">首页</a></main> }
@@ -42,28 +48,49 @@ function KindPage({ id }) { const F = faces[id]; return <main id="kind">{id === 
 function Boom() { if (!lab.fixed) throw new Error('这一页写坏了'); return <main id="boom"><Spot of="boom"><b>好了</b></Spot></main> }
 function Tools() {
   const [tab, set] = useState('a'); lab.set.tab = set; const { after } = useStage()
-  return <main id="tools"><h1>零碎</h1><Door id="boom" href="/boom" className="card"><b id="boomface">点了会出错</b></Door><Thing id="chip"><a href="/chip" className="chip">借出去的</a></Thing>
+  return <main id="tools"><h1>零碎</h1><Door id="boom" href="/boom" className="card"><b id="boomface">点了会出错</b></Door><Thing id="chip"><a href="/chip" className="chip">借出去的</a></Thing><a href="/lid" id="wrap" style={{ display: 'block', width: 300 }}><Thing id="rim"><i id="rimface" className="lid">边</i></Thing> <Thing id="lid"><b id="lidface" className="lid">盖子</b></Thing></a>
     <div className="row"><button onClick={() => set('a')}>甲</button><button onClick={() => set('b')}>乙</button></div>
     <div id="tabs"><Panel open={tab === 'a'} from="left" className="box" id="pa"><p style={{ height: 160 }}>甲的内容</p></Panel><Panel open={tab === 'b'} from="right" className="box" id="pb"><p style={{ height: 60 }}>乙的内容</p></Panel></div>
     <p id="below">页签下面的</p><i className="spin" /><button id="fade" className="fade">变色</button><button id="busy" onClick={() => { navigation.navigate('/chip'); after(() => { lab.after = performance.now(); for (const end = performance.now() + 120; performance.now() < end;); }) }}>先走，再干重活</button></main>
 }
 function Chip() { return <main id="chippage"><h1>借来的放大</h1><Spot of="chip" className="chipspot" /><input id="field" /><a href="/tools" id="totools">零碎</a></main> }
 
+// 代码晚 400 毫秒才到的一页
+const Lid = lazy(() => new Promise(r => { setTimeout(r, 400, { default: () => <main id="lidpage"><h1>盖子</h1><Spot of="lid" className="chipspot" /></main> }) }))
+// 路由那一节写的几种特例
+function Links() {
+  const deep = useRef(null); useEffect(() => { const l = [['deep', {}], ['near', { root: deep.current.closest('[data-page]'), rootMargin: '300px' }]].map(([name, how]) => { const o = new IntersectionObserver(l => { for (const e of l) if (e.isIntersecting) lab.count(name) }, how); o.observe(deep.current); return o }); return () => { for (const o of l) o.disconnect() } }, [])
+  return <main id="links"><h1>链接</h1><form action="/find"><input name="q" id="q" defaultValue="豆腐" /><button id="search">搜</button></form><p><a href="/img/teal-10x10.svg" download="a.svg" id="down">下载</a> <a href="/flow" target="_blank" id="blank">另开一页</a> <a href="/flow" id="leave">走</a> <a href="/find?q=x" id="tofind">找</a></p><div style={{ height: 1600 }} /><p ref={deep}>很靠下</p></main>
+}
+const Find = ({ q }) => <main id="find"><h1>找“{q}”</h1><input id="eager" autoFocus /></main>
+// 同一首歌在一页里出现两次
+const Twice = () => <main id="twice"><h1>最近听过</h1><section className="grid" id="recent"><Card id="a" /></section><h1>全部</h1><section className="grid" id="every"><Card id="b" /><Card id="a" /></section></main>
+
 // 故意违反规矩的
 const wrong = {
   all: () => <Door id="x" href="/chip" className="card" style={{ transition: 'all .3s' }}><b>写了 transition: all</b></Door>,
   far: () => <div className="far"><Door id="x" href="/chip" className="card"><h2>样子靠外层</h2></Door></div>,
-  same: () => <><Door id="x" href="/chip" className="card"><b>一</b></Door><Door id="x" href="/tools" className="card"><b>二</b></Door></>,
+  same: () => <><Thing id="x"><b>一</b></Thing><Thing id="x"><b>二</b></Thing></>,
   late: () => <button id="late" onClick={() => { for (const end = performance.now() + 90; performance.now() < end;); navigation.navigate('/chip') }}>先算再走</button>,
   nest: () => <Door id="x" href="/chip" className="card"><Thing id="y"><b>套着</b></Thing></Door>,
   good: () => <Door id="x" href="/chip" className="card" style={{ transition: 'background-color .3s, box-shadow .3s' }}><h2 style={{ color: 'red' }}>没有毛病</h2></Door>,
 }
 const Wrong = ({ id }) => { const W = wrong[id]; return <main id="wrong"><W /></main> }
 
-const views = { '/': Home, '/flow': Plain, '/scroll': Scroll, '/kinds': Kinds, '/tools': Tools, '/chip': Chip, '/boom': Boom }
-const view = url => { const V = views[url.pathname], m = url.pathname.match(/^\/songs\/(\w)$/), k = url.pathname.match(/^\/k\/(\w+)$/), w = url.pathname.match(/^\/wrong\/(\w+)$/); if (w) return <Wrong id={w[1]} />; return V ? <V /> : m ? <Song id={m[1]} /> : k && faces[k[1]] ? <KindPage id={k[1]} /> : <main><p id="missing">没有这一页</p><a href="/">回去</a></main> }
+// 使用者自己的小部件：换了样子就换了地方，全靠 CSS 摆，不写过渡、不写位移。样子写在 aria-*、data-state、:checked 上的都有
+function Parts() {
+  const [tab, set] = useState('a'), [on, flip] = useState(false), [n, add] = useState(1)
+  return <main id="parts"><h1>小部件</h1>
+    <div className="tabs2"><button id="ta" onClick={() => set('a')}>做法</button><button id="tb" onClick={() => set('b')}>窍门</button><i id="line" data-state={tab} /></div>
+    <button id="flip" role="switch" aria-checked={on} onClick={() => flip(!on)}><span className="track"><span id="knob" /></span>打开</button>
+    <label className="check"><input type="checkbox" id="box" /><span className="track"><span id="bead" /></span></label>
+    <button id="count" onClick={() => add(n => n * 1000)}><i id="heart" />{'喜欢 ' + n}</button><Card id="a" /></main>
+}
+const views = { '/': Home, '/parts': Parts, '/flow': Plain, '/scroll': Scroll, '/kinds': Kinds, '/tools': Tools, '/chip': Chip, '/boom': Boom, '/lid': Lid, '/links': Links, '/twice': Twice }
+const view = url => { const V = views[url.pathname], m = url.pathname.match(/^\/songs\/(\w)$/), k = url.pathname.match(/^\/k\/(\w+)$/), w = url.pathname.match(/^\/wrong\/(\w+)$/); if (w) return <Wrong id={w[1]} />; if (url.pathname === '/find') return <Find q={url.searchParams.get('q')} />; return V ? <V /> : m ? <Song id={m[1]} /> : k && faces[k[1]] ? <KindPage id={k[1]} /> : <main><p id="missing">没有这一页</p><a href="/">回去</a></main> }
+const hooked = url => { useState(0); return view(url) } // 手册说不要这样写：view 里用了 Hook
 const Peek = () => { const s = useStage(); useLayoutEffect(() => { lab.stage = s }, [s]); return null }
 function Disc() { const [n, set] = useState(0); return <button className="disc" onClick={() => set(n + 1)}>{n}</button> }
 function Where() { const { pathname } = useUrl(); lab.count('where'); return <nav id="where">{pathname}</nav> }
-function App() { const slow = useLab('slow', +(q.get('slow') ?? 1)), keep = +(q.get('keep') ?? 5); const [n, again] = useState(0); lab.again = () => again(n + 1); return <><Stage view={q.has('inline') ? url => view(url) : view} slow={slow} keep={keep} manners={q.has('nopress') ? { press: 0 } : undefined}><Thing id="disc" role="anchor"><Disc /></Thing><Peek /></Stage>{q.has('where') && <Where />}{q.has('two') && <Stage view={() => <p>第二个</p>} style={{ height: 100 }} />}</> }
+function App() { const slow = useLab('slow', +(q.get('slow') ?? 1)), keep = +(q.get('keep') ?? 5), press = useLab('press', q.has('nopress') ? 0 : undefined); const [n, again] = useState(0); lab.again = () => again(n + 1); return <><Stage view={q.has('inline') ? url => view(url) : q.has('hooked') ? hooked : view} slow={slow} keep={keep} ahead={q.get('ahead') !== 'no'} manners={press === undefined ? undefined : { press }}><Thing id="disc" role="anchor"><Disc /></Thing><Peek /></Stage>{q.has('where') && <Where />}{q.has('aside') && <nav id="aside" style={{ position: 'fixed', top: 0, right: 0 }}><a href="/links">旁边的链接</a></nav>}{q.has('two') && <Stage view={() => <p>第二个</p>} style={{ height: 100 }} />}</> }
 createRoot(document.querySelector('#root')).render(q.has('strict') ? <StrictMode><App /></StrictMode> : <App />)

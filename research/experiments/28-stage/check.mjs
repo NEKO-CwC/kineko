@@ -151,8 +151,8 @@ test('没有一页要它：淡掉、停下，回来还是那一个', async open 
 test('借出去的卡片被原来那页删了：淡掉，不留尸体', async open => {
   const v = await open('/songs'); await v.tap('[data-song="6"] b'); await v.rest(); await v.run(() => lab.drop(6)); await sleep(80); await v.rest(); await sleep(60); const s = await v.state(); eq([s.things, s.trays, await v.run(() => document.querySelectorAll('[data-song="6"]').length)], [1, 1, 0], '还留着'); await v.tap('#back'); await v.rest(); await v.seated()
 })
-test('一页写坏了：只空那一页，别的照走', async open => {
-  const v = await open(); await v.go('/bad'); await sleep(300); await v.rest(3000); ok(v.bad.length > 0, '没报出来'); v.bad.length = 0; await v.back(); await v.rest(); await v.seated('disc', '回来'); await v.run(() => { lab.fixed = true }); await v.go('/bad'); await v.rest(); ok(await v.run(() => !!document.querySelector('#fixed')), '修好了，再来还是空的')
+test('一页写坏了：照常报出来，按来路退回去，别的照走', async open => {
+  const v = await open(); await v.go('/bad'); await sleep(900); await v.rest(3000); ok(v.bad.length > 0, '没报出来'); v.bad.length = 0; eq(await v.run(() => [lab.stage.at.key, location.pathname]), ['/', '/'], '没退回来'); await v.seated('disc', '回来'); await v.run(() => { lab.fixed = true }); await v.go('/bad'); await v.rest(); ok(await v.run(() => !!document.querySelector('#fixed')), '修好了，再来还是空的')
 })
 test('不会多出横向滚动，圆盘旁边的东西点得到', async open => {
   const v = await open('/songs/3'); await v.rest(); eq(await v.run(() => { const b = lab.stage.at.body; return [b.scrollWidth - b.clientWidth, b.scrollHeight - b.clientHeight] }), [0, 0], '撑出滚动了'); await v.tap('#back'); await v.rest(6000); await v.tap('.songs #home'); await v.rest(); eq((await v.state()).at, '/', '返回点不到')

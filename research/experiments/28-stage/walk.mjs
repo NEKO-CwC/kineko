@@ -18,8 +18,10 @@ const play = async (seed, rounds) => {
   // x、y、w 画面上的；ex、ey、ew 要去的；v、vw 照眼下的打算，往后 0.12 秒里最快多快；page 坐在页里的，页滚到哪了；owed：约好的一截还没放上去；wait：浏览器还没说几时开始的，说了以后主线程读到的会往前跳一点，画面没有
   const where = X => {
     const n = X.box.querySelector('.disc,.card') ?? X.box, r = n.getBoundingClientRect(), p = X.tray.parentNode, o = p.getBoundingClientRect(), c = k => X.el.cell(k), now = document.timeline.currentTime, most = f => Math.max(...[0, 16, 33, 50, 80, 120].map(d => f(now + d)))
-    return { x: r.x + r.width / 2, y: r.y + r.height / 2, w: r.width, ex: o.x + p.clientLeft + c('x').top.to, ey: o.y + p.clientTop + c('y').top.to, ew: c('scale').top.to * X.W, size: [X.W, X.H, X.box.offsetWidth, X.box.offsetHeight].join(), v: most(t => Math.hypot(c('x').vel(t), c('y').vel(t))), vw: most(t => Math.abs(c('scale').vel(t))) * X.W, page: p !== s.air && s.at.body?.contains(p) ? s.at.body.scrollTop : null, owed: [...s.R.slots.values()].some(l => l.element === X.el && (l.owe || l.steps.some(p => !p.anim))), wait: [...X.tray.getAnimations(), ...X.box.getAnimations()].filter(a => a.startTime === null) }
+    return { x: r.x + r.width / 2, y: r.y + r.height / 2, w: r.width, ex: o.x + p.clientLeft + c('x').top.to, ey: o.y + p.clientTop + c('y').top.to, ew: c('scale').top.to * X.W, size: [X.W, X.H, X.box.offsetWidth, X.box.offsetHeight].join(), v: most(t => Math.hypot(c('x').vel(t), c('y').vel(t))), vw: most(t => Math.abs(c('scale').vel(t))) * X.W, page: p !== s.air && s.at.body?.contains(p) ? s.at.body.scrollTop : null, ride: ride(X), owed: [...s.R.slots.values()].some(l => l.element === X.el && (l.owe || l.steps.some(p => !p.anim))), wait: [...X.tray.getAnimations(), ...X.box.getAnimations()].filter(a => a.startTime === null) }
   }
+  // 坐着的，位子外面几层正滑着多快（流动）
+  const ride = X => { const p = X.tray.parentNode, now = s.E.now(); return p === s.air ? 0 : s.flow.over(p).reduce((v, [, el]) => v + Math.max(...[0, 16, 33, 50].map(d => Math.hypot(...['x', 'y'].map(k => el.cells.has(k) ? el.cell(k).vel(now + d) : 0)))), 0) }
   let book = new Map(), stamp = -1, due = false, skip = 0
   const note = () => { stamp = document.timeline.currentTime; book = new Map([...s.things.values()].filter(X => X.on && X.box.isConnected && X.W).map(X => [X, { ...where(X), o: solid(X.box) }])) }
   const compare = why => {
@@ -28,7 +30,7 @@ const play = async (seed, rounds) => {
       if (s.things.get(X.id) !== X || !X.on || a.o < .3) continue; a.kick ||= X.kick; const b = where(X); if (a.size !== b.size || a.owed || a.wait.some(x => x.startTime !== null)) continue
       const ago = performance.now() - stamp, gap = Math.max(0, ago - 34) + (a.wait.length ? Math.min(34, ago) : 0), sp = k => Math.abs(X.el.cell(k).base.vel(performance.now())) // 主线程忙过了头：换上去的那条从 34 毫秒前写起，量的那一刻更早，差的是这段时间里走的。一条还没被画过就被换掉的，主线程读到的是没上过屏的位置，也差这段
       const along = a.page !== null && b.page !== null ? b.page - a.page : 0, far = Math.hypot(a.x - b.x, a.y - b.y - along), wide = Math.abs(a.w - b.w); a.went = Math.max(a.went ?? 0, Math.hypot(a.ex - b.ex, a.ey - b.ey - along)); a.wider = Math.max(a.wider ?? 0, Math.abs(a.ew - b.ew)) // 同一帧里先后动了几次手：前面几次该走的那一格也算上
-      const room = 1.5 + gap * 1.1 * Math.max(a.v, Math.hypot(sp('x'), sp('y'))) + .026 * a.went, roomw = 1.5 + gap * 1.1 * Math.max(a.vw, sp('scale') * X.W) + .026 * a.wider + (a.kick ? .05 * a.w : 0)
+      const room = 1.5 + gap * 1.1 * (Math.max(a.v, Math.hypot(sp('x'), sp('y'))) + Math.max(a.ride, b.ride)) + (a.ride || b.ride ? 17 * Math.max(a.ride, b.ride) : 0) + .026 * a.went, roomw = 1.5 + gap * 1.1 * Math.max(a.vw, sp('scale') * X.W) + .026 * a.wider + (a.kick ? .05 * a.w : 0)
       if (far > room || wide > roomw) say('动手那一下跳了：' + why, [X.id, X.goal.kind, X.tray.parentNode === s.air ? '空中' : '坐着', ...[far, room, wide, roomw].map(x => +x.toFixed(1))])
     }
   }

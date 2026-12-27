@@ -25,10 +25,11 @@ import { lab, sleep, median } from '../../benchmarks/src/lab.mjs'
 import { load, analyse } from '../../benchmarks/src/analyse.mjs'
 import { BASE, GPU, record } from '../../benchmarks/src/trace.mjs'
 import { judge } from '../../benchmarks/src/compare.mjs'
+import { at as source } from '../kernel/源.mjs'
 
-const HERE = path.dirname(fileURLToPath(import.meta.url)), KERNEL = path.join(HERE, '../kernel'), FILES = ['motion.js', 'model.js', 'compile.js', 'run.js', 'idle.js', 'coordinate.js']
+const HERE = path.dirname(fileURLToPath(import.meta.url)), FILES = ['motion.js', 'model.js', 'compile.js', 'run.js', 'idle.js', 'coordinate.js']
 const args = process.argv.slice(2), DRY = args.includes('试'), LOOK = args.includes('看'), CALC = args.includes('算')
-const sha = f => crypto.createHash('sha256').update(fs.readFileSync(f)).digest('hex'), shas = Object.fromEntries(FILES.map(f => [f, sha(path.join(KERNEL, f))])), version = crypto.createHash('sha256').update(FILES.map(f => shas[f]).join('\n')).digest('hex').slice(0, 8)
+const sha = f => crypto.createHash('sha256').update(fs.readFileSync(f)).digest('hex'), shas = Object.fromEntries(FILES.map(f => [f, sha(source(f))])), version = crypto.createHash('sha256').update(FILES.map(f => shas[f]).join('\n')).digest('hex').slice(0, 8)
 const STATE = path.join(HERE, '../../benchmarks/runs', '24-' + (process.env.VERSION ?? version) + (DRY ? '-试' : '')), SNAP = path.join(STATE, 'kernel'), at = f => path.join(STATE, f), has = f => fs.existsSync(at(f)), read = f => JSON.parse(fs.readFileSync(at(f), 'utf8')), put = (f, x) => { fs.writeFileSync(at(f) + '.tmp', JSON.stringify(x)); fs.renameSync(at(f) + '.tmp', at(f)) } // 先写旁边再换名：断在半路也不会留下半份
 const say = (...a) => console.log(new Date().toTimeString().slice(0, 8), ...a), r2 = x => x == null || !isFinite(x) ? null : Math.round(x * 100) / 100
 const GAP = 1000 / 60, HOLD = 200, DEFAULT = { instant: 48, budget: 2 }, CAP = 4
@@ -193,7 +194,7 @@ function finish() {
 }
 
 if (LOOK || CALC) { if (!has('meta.json')) { console.log('还没开始：' + path.basename(STATE)); process.exit(0) } const left = plan.filter(([id]) => !has(id + '.json')).map(([id]) => id); console.log(path.basename(STATE), '做完', plan.length - left.length, '/', plan.length, left.length ? '还差 ' + left.join(' ') : ''); if (CALC) finish(); process.exit(0) }
-fs.mkdirSync(SNAP, { recursive: true }); if (!has('meta.json')) { for (const f of FILES) fs.copyFileSync(path.join(KERNEL, f), path.join(SNAP, f)); put('meta.json', { shas, started: new Date().toISOString() }) }
+fs.mkdirSync(SNAP, { recursive: true }); if (!has('meta.json')) { for (const f of FILES) fs.copyFileSync(source(f), path.join(SNAP, f)); put('meta.json', { shas, started: new Date().toISOString() }) }
 if (process.platform === 'darwin') spawn('/usr/bin/caffeinate', ['-is', '-w', String(process.pid)], { stdio: 'ignore', detached: true }).unref() // 量的时候别让机器睡着
 await new Promise(r => server.listen(0, '127.0.0.1', r)); say('内核', Object.values(shas).map(s => s.slice(0, 8)).join(' '), '存在', path.basename(STATE))
 let failed = 0

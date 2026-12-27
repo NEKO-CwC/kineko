@@ -6,7 +6,7 @@ import fs from 'node:fs'; import http from 'node:http'; import os from 'node:os'
 import { lab } from '../../../benchmarks/src/lab.mjs'
 import { film, follow, jumps, worst, begins, stops, median, sleep } from './眼.mjs'
 
-const here = path.dirname(fileURLToPath(import.meta.url)), up = path.join(here, '..'), NM = path.resolve(process.argv[2]), REPS = +(process.env.REPS ?? 3), tmp = fs.mkdtempSync(path.join(os.tmpdir(), '29-')), links = [[path.join(up, '..'), path.join(tmp, 'research')], [NM, path.join(tmp, 'node_modules')]]
+const here = path.dirname(fileURLToPath(import.meta.url)), up = path.join(here, '..'), NM = path.resolve(process.argv[2]), REPS = +(process.env.REPS ?? 3), tmp = fs.mkdtempSync(path.join(os.tmpdir(), '29-')), links = [[path.join(up, '..'), path.join(tmp, 'research')], [path.join(up, '../../src'), path.join(tmp, 'src')], [NM, path.join(tmp, 'node_modules')]]
 const { build } = await import(pathToFileURL(path.join(NM, 'esbuild/lib/main.js'))); for (const [to, at] of links) fs.symlinkSync(to, at)
 await build({ entryPoints: [path.join(tmp, 'research/experiments/27-late-landing/app.jsx')], absWorkingDir: tmp, preserveSymlinks: true, bundle: true, minify: true, format: 'esm', jsx: 'automatic', define: { 'process.env.NODE_ENV': '"production"' }, outfile: path.join(tmp, 'app.js'), logLevel: 'error' })
 const HTML = { '/': `<!doctype html><meta charset="utf-8"><style>${fs.readFileSync(path.join(up, '27-late-landing/style.css'))}</style><div id="root"></div><script type="module" src="/app.js"></script>`, '/own': '<!doctype html><meta charset="utf-8"><style>body{margin:0;background:#fff}div{position:absolute;left:60px;top:60px;width:120px;height:120px;border-radius:12px;will-change:translate}</style><div data-ink="蓝"></div>' }

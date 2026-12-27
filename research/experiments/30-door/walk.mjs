@@ -32,7 +32,8 @@ const play = async (seed, rounds) => {
   // 换动画的那一刻：前后两张画面在同一刻比。页藏着的时候自己摆起点的、从静止起步的、跟着页滚当场挪的不算
   let rolling = false; { const f = s.slide; s.slide = function (...x) { rolling = true; return f.apply(this, x) } }
   { const f = s.R.changed; s.R.changed = function (cells, t) { if (rolling) { rolling = false; return f.call(this, cells, t) }
-    const was = new Map(); for (const c of cells) { if (!c.css || !c.element?.node || c.element.key.startsWith('page')) continue; const l = this.slots.get(c.element.born + ':' + c.css); if (l && ours(l) && !was.has(l)) was.set(l, pic(l)) } f.call(this, cells, t)
+    const was = new Map(); for (const c of cells) { if (!c.css || !c.element?.node || /^(page|flow)/.test(c.element.key)) continue; // 流动的改起点，是为了抵消版面挪的那一截，画面有没有断在下面比
+      const l = this.slots.get(c.element.born + ':' + c.css); if (l && ours(l) && !was.has(l)) was.set(l, pic(l)) } f.call(this, cells, t)
     for (const [l, a] of was) { if (a.still || a.new || !ours(l)) continue; const b = pic(l), wait = [...a.steps, ...b.steps].filter(([, t0]) => t0 === null).map(([p]) => p), both = new Set(wait), lost = a.steps.filter(([p, t0]) => t0 === null && p.seen && !l.steps.includes(p)); for (const c of l.cells) { swaps++; const d = off(l, b.at(c.name, t, both) - a.at(c.name, t, both)); if (d > 1.6) once('换动画那一刻画面断了', l, c, d); for (const [p] of lost) if (off(l, p.d[c.name] ?? 0) > 1.6) once('画过了、还没听到几时开始就撤了', l, c, off(l, p.d[c.name])) } }
   } }
   // 账和画面：说好了还欠着的、还没听到几时开始的先不比
@@ -41,8 +42,10 @@ const play = async (seed, rounds) => {
 
   // ---- 动手前后 ----
   const box = n => { const r = n.getBoundingClientRect(); return [r.x, r.y, r.right, r.bottom] }
+  // 外面几层正滑着的内容（流动）；排版给的位置，不算滑
+  const riding = n => s.flow.over(n).map(([, el], i) => ['流' + i, el]), ranked = (n, end) => { let x = 0, y = 0; for (; n && n !== end; n = n.offsetParent) { x += n.offsetLeft; y += n.offsetTop } return [x, y] }
   // 一样东西在它那一页里排在哪：和页自己滑到哪没有关系
-  const laid = (page, spot) => { if (!spot?.isConnected || !page.nest) return {}; const r = spot.getBoundingClientRect(), o = page.nest.getBoundingClientRect(); return { page, spot, lay: [r.x - o.x, r.y - o.y] } }
+  const laid = (page, spot) => { if (!spot?.isConnected || !page.nest) return {}; const r = spot.getBoundingClientRect(), o = page.nest.getBoundingClientRect(); return { page, spot, lay: [r.x - o.x, r.y - o.y], rank: ranked(spot, page.body), rides: s.flow.over(spot).length } }
   // 脸不在的卡片，露着的替身
   const stand = n => { const g = n.querySelector(':scope>[data-k-ghost]'); return g && getComputedStyle(g).visibility === 'visible' ? g : null }
   // 套在外面的几层，每层正放着什么。by：左上两条边归哪几层管，右下两条边归哪几层管
@@ -54,12 +57,12 @@ const play = async (seed, rounds) => {
       l.forEach((n, i) => {
         if (n.tagName === 'SMALL' || n.classList.contains('disc')) return; const k = n.className || n.tagName, t = w[i], cut = n.tagName === 'IMG' && pane, twin = !cut && t?.style.visibility === 'visible' && +getComputedStyle(t).opacity > .5
         if (cut) { const c = pane.bits.slice(-3, -1).map(b => box(b.i.firstElementChild?.hasAttribute('data-k-bit') ? b.i.firstElementChild : b.i)); at[k] = [c[0][0], c[0][1], c[1][2], c[1][3], ''] } else at[k] = box(twin ? t : n).concat(twin ? '换' : '')
-        if (F.flying) { const own = [...F.blocks].filter(([, b]) => cut ? b.pane : b.node === (twin ? t : n)).map(([key, b]) => [key, b.el]), all = [...frame, ['脸', F.face]]; by[k] = cut ? [layers([...all, ...own.slice(0, -2)]), layers([...all, ...own.slice(0, -1)])] : Array(2).fill(layers([...all, ...own])) } else by[k] = Array(2).fill(layers([page]))
+        if (F.flying) { const own = [...F.blocks].filter(([, b]) => cut ? b.pane : b.node === (twin ? t : n)).map(([key, b]) => [key, b.el]), all = [...frame, ['脸', F.face]]; by[k] = cut ? [layers([...all, ...own.slice(0, -2)]), layers([...all, ...own.slice(0, -1)])] : Array(2).fill(layers([...all, ...own])) } else by[k] = Array(2).fill(layers([page, ...(spot ? riding(spot) : [])]))
       }); out.set(F.id + F.P.key + F.Q.key, { F, at, by, el: F.box, flying: F.flying, wait: F.wait, ...laid(F.P, spot) })
     } // 还没端起来的：眼前这一页里的卡片，跟着整页的内容滑
     if (s.at.sheet && +getComputedStyle(s.at.sheet).opacity > .05) { const G = D.faces.get(s.at), slide = layers([['页', s.at.el], ...(G?.flying && G.placed ? [['滑', G.slide], ...G.frame.slice(0, 3).map((b, i) => ['外框' + i, b.el])] : [])]); for (const n of s.at.body?.querySelectorAll('[data-k-door]') ?? []) {
       const b = n.querySelector(':scope>[data-k-box]'), g = b ?? stand(n); if (!g || !n.checkVisibility()) continue; const l = [...g.querySelectorAll('.song>*')].filter(n => n.tagName !== 'SMALL' && !n.classList.contains('disc')).map(n => [n.className || n.tagName, [...box(n), '']])
-      out.set((b ? '卡 ' : '替 ') + n.dataset.kDoor, { el: g, door: n, stand: !b, at: Object.fromEntries(l), by: Object.fromEntries(l.map(([k]) => [k, [slide, slide]])), ...laid(s.at, n) })
+      out.set((b ? '卡 ' : '替 ') + n.dataset.kDoor, { el: g, door: n, stand: !b, at: Object.fromEntries(l), by: Object.fromEntries(l.map(([k]) => { const all = new Map([...slide, ...layers(riding(n))]); return [k, [all, all]] })), ...laid(s.at, n) })
     } } return out
   }
   // 照动画算，主线程前后两读该差多少。q 是它认的此刻，now 是真的此刻
@@ -87,6 +90,7 @@ const play = async (seed, rounds) => {
         deep--; audit(); if (a) { ops++; const b = eyes(), q = s.E.tell(t), now = s.E.now(), byBox = new Map([...b.values()].map(v => [v.el, v])), byDoor = new Map([...b.values()].filter(v => v.door).map(v => [v.door, v])); for (const [id, p] of a) {
           const r = p.stand ? byDoor.get(p.door) : byBox.get(p.el); if (!r || !p.el.isConnected && !p.stand || !r.el.firstElementChild?.checkVisibility({ contentVisibilityAuto: true })) continue
           if (p.F && !p.flying && !p.wait && r.door) { if (p.F.P.phase !== 'asleep') say('还露着就搬走了', [id, p.F.P.phase]); continue } // 坐着的那一页藏起来了，脸还回眼前这一页：原来的地方早被盖住，看得见的是替身，另比
+          { const now = p.spot?.isConnected && p.page?.body ? ranked(p.spot, p.page.body) : null; if (now && Math.hypot(now[0] - p.rank[0], now[1] - p.rank[1]) >= 1 && (p.rides || r.rides || s.flow.over(p.spot).length)) continue } // 这一下里版面正好挪了、又由流动接着滑的：test/flow.mjs 逐帧看
           const flow = laid(p.page, p.spot).lay?.map((x, i) => x - p.lay[i]) ?? [0, 0]; if (!(Math.abs(flow[0]) < .5 && Math.abs(Math.abs(flow[1]) - 96) < .5)) flow.fill(0) // 通知正好在这一下里到，整页当场往下挪 96，不是引擎挪的
           for (const k in p.at) {
             if (p.wait && !r.wait) continue; const u = p.at[k], v = r.at[k], land = p.flying && !r.flying, lift = !p.flying && r.flying; if (!v || (!land && u[4] !== v[4]) || u[0] === u[2] || !(u[2] > 0 && u[3] > 0 && u[0] < innerWidth && u[1] < innerHeight)) continue

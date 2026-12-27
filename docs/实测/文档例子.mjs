@@ -13,7 +13,7 @@ const code = blocks.filter(b => b.lang === 'jsx' || b.lang === 'css'), of = (t, 
 const bare = s => s.replace(/^import .*$/gm, '').trim(), Q = '快速开始', start = of(Q);
 
 // ---------- 一、名字对得上 ----------
-const lib = fs.readFileSync(path.join(here, '../../src/index.js'), 'utf8'), has = new Set([...lib.matchAll(/^export (?:function (\w+)|const (.+)|\{ (\w+) \})/gm)].flatMap(m => (m[1] ? [m[1]] : m[3] ? [m[3]] : [...m[2].matchAll(/(?:^|, )(\w+) = (?:\(|async)/g)].map(x => x[1]))));
+const lib = fs.readFileSync(path.join(here, '../旧稿/旧库/src/index.js'), 'utf8'), has = new Set([...lib.matchAll(/^export (?:function (\w+)|const (.+)|\{ (\w+) \})/gm)].flatMap(m => (m[1] ? [m[1]] : m[3] ? [m[3]] : [...m[2].matchAll(/(?:^|, )(\w+) = (?:\(|async)/g)].map(x => x[1]))));
 const asked = new Set(code.flatMap(b => [...b.code.matchAll(/import \{([^}]+)\} from "kineko"/g)].flatMap(m => m[1].split(',').map(s => s.trim()))));
 judge([...asked].every(n => has.has(n)), '例子里引用的名字，库里都有', [...asked].join('、')); judge([...has].every(n => doc.includes('`' + n) || asked.has(n)), '库给出来的，文档里都讲到了', [...has].join('、'));
 // 库的属性写在函数的参数里，文档的表里都得有

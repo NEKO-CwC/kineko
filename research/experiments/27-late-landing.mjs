@@ -22,7 +22,7 @@ const REPS = 5, K = 14, GAP = 1000 / 60, s = ms => ms <= 0 ? 0 : 1 - (1 + K * ms
 let tmp, srv, url
 async function open() {
   tmp = fs.mkdtempSync(path.join(os.tmpdir(), '27-')) ; const { build } = await import(pathToFileURL(path.join(NM, 'esbuild/lib/main.js')))
-  const links = [[path.join(here, '..'), path.join(tmp, 'research')], [path.resolve(NM), path.join(tmp, 'node_modules')]]; for (const [to, at] of links) fs.symlinkSync(to, at) // 理由见 26-four-way.mjs
+  const links = [[path.join(here, '..'), path.join(tmp, 'research')], [path.join(here, '../../src'), path.join(tmp, 'src')], [path.resolve(NM), path.join(tmp, 'node_modules')]]; for (const [to, at] of links) fs.symlinkSync(to, at) // 理由见 26-four-way.mjs
   await build({ entryPoints: [path.join(tmp, 'research/experiments/27-late-landing/app.jsx')], absWorkingDir: tmp, preserveSymlinks: true, bundle: true, minify: true, format: 'esm', jsx: 'automatic', define: { 'process.env.NODE_ENV': '"production"' }, outfile: path.join(tmp, 'app.js'), logLevel: 'error' }).finally(() => { for (const [, at] of links) fs.unlinkSync(at) })
   const html = `<!doctype html><meta charset="utf-8"><style>${fs.readFileSync(path.join(here, '27-late-landing/style.css'))}</style><div id="root"></div><script type="module" src="/app.js"></script>`
   srv = http.createServer((q, s) => { const js = q.url === '/app.js'; s.setHeader('content-type', js ? 'text/javascript' : 'text/html'); s.end(js ? fs.readFileSync(path.join(tmp, 'app.js')) : html) }).listen(0, '127.0.0.1'); await new Promise(r => srv.once('listening', r)); url = `http://127.0.0.1:${srv.address().port}/`

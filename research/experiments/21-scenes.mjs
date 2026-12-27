@@ -9,6 +9,7 @@ import { createHash } from 'node:crypto'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { execFileSync } from 'node:child_process'
 import { lab, sleep } from '../../benchmarks/src/lab.mjs'
+import { at as source } from '../kernel/源.mjs'
 
 const HERE = path.dirname(fileURLToPath(import.meta.url)), ROOT = path.join(HERE, '..'), DIR = path.join(HERE, '21-scenes')
 const argv = process.argv.slice(2), opt = (name, or) => { const i = argv.indexOf('--' + name); return i < 0 ? or : argv.splice(i, 2)[1] }
@@ -20,7 +21,7 @@ const names = argv.length ? argv : all
 
 // ---- 内核的指纹：六个文件，照这个次序接起来算 ----
 const KERNEL = ['motion.js', 'model.js', 'compile.js', 'run.js', 'idle.js', 'coordinate.js']
-const sha = x => createHash('sha256').update(x).digest('hex'), kernel = () => sha(Buffer.concat(KERNEL.map(f => fs.readFileSync(path.join(ROOT, 'kernel', f)))))
+const sha = x => createHash('sha256').update(x).digest('hex'), kernel = () => sha(Buffer.concat(KERNEL.map(f => fs.readFileSync(source(f)))))
 
 // ---- 数行：空行和整行注释不算；一行超过 120 个字的，按 120 个字一行折算。“// ---- 页面”以后算搭页面，“// ---- 动效”以后算动效；行尾标了 //! 的是推给应用的活 ----
 const KINDS = { 先后: 'order', 冲突: 'conflict', 打断: 'interrupt', 其他: 'other' }
@@ -41,11 +42,12 @@ function lines(file) {
 const shell = name => `<!doctype html><meta charset="utf-8"><title>${name}</title><link rel="icon" href="data:,"><script src="/experiments/21-scenes/probe.js"></script><body><script type="module">
 import * as S from '/experiments/21-scenes/${name}.js'
 window.S = S; window.s = await S.default(document.body); window.ready = true</script>`
+const file = p => p.startsWith('/kernel/') ? source(path.basename(p)) : path.join(ROOT, p)
 const server = http.createServer((req, res) => {
   const p = decodeURIComponent(new URL(req.url, 'http://x').pathname), page = p.match(/^\/page\/([\w-]+)$/)
   if (page) return res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' }).end(shell(page[1]))
-  if (!/^\/(kernel|experiments\/21-scenes)\/[\w.-]+\.js$/.test(p) || !fs.existsSync(path.join(ROOT, p))) return res.writeHead(404).end()
-  res.writeHead(200, { 'content-type': 'text/javascript; charset=utf-8', 'cache-control': 'no-store' }).end(fs.readFileSync(path.join(ROOT, p)))
+  if (!/^\/(kernel|experiments\/21-scenes)\/[\w.-]+\.js$/.test(p) || !fs.existsSync(file(p))) return res.writeHead(404).end()
+  res.writeHead(200, { 'content-type': 'text/javascript; charset=utf-8', 'cache-control': 'no-store' }).end(fs.readFileSync(file(p)))
 })
 await new Promise(r => server.listen(0, '127.0.0.1', r))
 const base = `http://127.0.0.1:${server.address().port}`

@@ -1,0 +1,14 @@
+{
+  "name": "kineko",
+  "version": "0.0.1-alpha",
+  "private": true,
+  "description": "2026-12-27 以前的旧库，只留着查和重跑旧检查，不发布",
+  "type": "module",
+  "exports": {
+    ".": { "types": "./src/index.d.ts", "default": "./src/index.js" }
+  },
+  "types": "./src/index.d.ts",
+  "files": ["src"],
+  "sideEffects": ["./src/css.js"],
+  "peerDependencies": { "react": ">=19.2", "react-dom": ">=19.2" }
+}

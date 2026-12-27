@@ -14,10 +14,11 @@ import { Oracle, Clock, STEP } from './22-oracle.mjs'
 import { Engine } from '../kernel/model.js' // 只给 --check 用，标准答案不碰它
 import { cycle, func } from '../kernel/motion.js'
 import { compile } from '../kernel/compile.js'
+import { at as source } from '../kernel/源.mjs'
 
-const HERE = path.dirname(fileURLToPath(import.meta.url)), KERNEL = path.join(HERE, '../kernel'), DATA = path.join(HERE, '../datasets')
+const HERE = path.dirname(fileURLToPath(import.meta.url)), DATA = path.join(HERE, '../datasets')
 const arg = (n, d) => { const i = process.argv.indexOf('--' + n); return i < 0 ? d : process.argv[i + 1]?.startsWith('--') || process.argv[i + 1] === undefined ? true : +process.argv[i + 1] || process.argv[i + 1] }
-const FILES = ['motion.js', 'model.js', 'compile.js', 'run.js', 'idle.js', 'coordinate.js'], SRC = Object.fromEntries(FILES.map(f => [f, fs.readFileSync(path.join(KERNEL, f))])), sha = f => crypto.createHash('sha256').update(SRC[f]).digest('hex') // 内核开头读一次，跑到一半有人改也不会混进来
+const FILES = ['motion.js', 'model.js', 'compile.js', 'run.js', 'idle.js', 'coordinate.js'], SRC = Object.fromEntries(FILES.map(f => [f, fs.readFileSync(source(f))])), sha = f => crypto.createHash('sha256').update(SRC[f]).digest('hex') // 内核开头读一次，跑到一半有人改也不会混进来
 const KSHA = crypto.createHash('sha256').update(FILES.slice(0, 4).map(sha).join('')).digest('hex').slice(0, 12) // 这个实验用到的四个文件合起来的指纹
 const PARTS = path.join(HERE, '../../benchmarks/runs/22-' + (arg('kernel') || KSHA)) // 每个种子一份，按内核的指纹分开放；内核改了就从头录
 

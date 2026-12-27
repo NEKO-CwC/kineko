@@ -21,7 +21,7 @@
 | 排版 | 库里写死位置 | 内容和排列由使用者写，库不写死像素 | 12-22 |
 
 - 发起人定了新的（还在谈的不算），和发起人说话的那个会话当场改这张表。旧的挪到下面，写明哪天被哪句顶掉。这里只写意思，不逐字引用。
-- `docs/` 里的架构、设计文档和 README 写在这张表之前，讲的还是换页和节拍。和这张表不一样的，以这张表为准；改到哪篇，就把哪篇跟着改过来。
+- `docs/` 里的技术架构、设计文档和开销账本写在这张表之前，讲的是旧库，头上标明了。和这张表不一样的，以这张表为准。
 - 旧的：“新页的内容”那一行，12-22 起只写提前备好，12-25 定下没备好也先动。
 - 旧的：“兼容”那一行，12-22 起写的是先只管 Chrome，别的先不管；12-26 定下从零用我们的写法，不求兼容。
 - 旧的：12-22 起先叫前端组件库，后来写成“页面切换库”；12-24 起按引擎说。
@@ -38,33 +38,45 @@
 
 | 要做的事 | 去哪里 |
 |---|---|
-| 看或改新引擎：内核和管东西的那一层（舞台） | [research/kernel](research/kernel/README.md)、[research/stage](research/stage/README.md)。论文和实验也在 [research](research/README.md) |
-| 看或改库的代码 | [docs/实测/骨架](docs/实测/骨架)：`react.jsx` 和 `engine/`，正式版本从这里开始写。同目录的其他文件是检查和示例应用 |
-| 改引擎之前 | [docs/技术架构.md](docs/技术架构.md)，实现以它为准 |
-| 查一项设计的理由、比较过的方案 | [docs/设计文档.md](docs/设计文档.md) |
+| 看或改引擎的代码 | [src](src)：`kernel/` 管怎么动，`stage/` 管东西本身，`react.js` 是接到 React 上的那一层，`index.d.ts` 是类型 |
+| 改引擎之前 | [research/stage](research/stage/README.md)和 [research/kernel](research/kernel/README.md)：里面怎么运转、哪几条不能破、改完跑什么 |
 | 查接口和写法 | [docs/使用文档.md](docs/使用文档.md) |
+| 看论文、实验和数据 | [research](research/README.md) |
 | 看一个网页快不快、每帧花在哪 | [benchmarks/README.md](benchmarks/README.md)：悬浮窗挂在网页角上边用边看，要准数用录制 |
+| 查旧库，和它的设计理由 | [docs/旧稿/旧库](docs/旧稿/旧库/README.md)、[docs/设计文档.md](docs/设计文档.md) |
 | 查进度和其他文档 | [docs/README.md](docs/README.md) |
 
-`docs/旧稿/` 和 `docs/实测/舞台.jsx` 是上一版，不再改。`docs/实测/数据/` 是按日期存的记录，只加新的，不改旧的。
+`docs/旧稿/` 和 `docs/实测/` 里的代码是旧库和更早的原型，不再改。`docs/实测/数据/` 和 `research/datasets/` 是量出来的记录，旧的不改；重量过的，旧数挪进 `superseded/`。
 
 ## 改完之后的检查
 
-需要 Node 22 以上和本机的 Chrome。仓库还没有自己的依赖，`<node_modules>` 传任意一个装好它们的目录，清单见[实测](docs/实测/README.md)。
+需要 Node 22 以上和本机的 Chrome。仓库还没有自己的依赖，`<node_modules>` 传任意一个装好它们的目录，要有哪些写在 `package.json` 的 `devDependencies` 里。
 
-改了引擎，约五分钟：
+改了引擎：
 
 ```bash
-node docs/实测/骨架/全跑.mjs <node_modules>
+node --test research/kernel/test/*.test.mjs
 ```
+
+```bash
+HEADED=1 node test/run.mjs <node_modules>
+```
+
+改了 `src/stage/` 或者 `src/kernel/`，再加两套随机检查和两套实验里的检查，命令在[舞台的说明](research/stage/README.md#改完以后跑什么)里。
 
 改了接口、写法或使用文档：
 
 ```bash
-node docs/实测/文档例子.mjs <node_modules>
+HEADED=1 node test/manual.mjs <node_modules>
 ```
 
-几条同时不过，先单独重跑：浏览器开得太多会误报。
+改了检查本身，拿故意改坏的引擎考一遍，看它照不照得出来：
+
+```bash
+HEADED=1 node test/mutants.mjs <node_modules>
+```
+
+`HEADED=1` 是开真窗口。有的机器上无头浏览器一秒只画十来帧，会冒出假毛病。几条同时不过，先单独重跑：浏览器开得太多也会误报。
 
 ## 规矩
 

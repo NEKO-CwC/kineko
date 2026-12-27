@@ -10,8 +10,9 @@ import path from 'node:path'
 import { fork } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import { fileURLToPath, pathToFileURL } from 'node:url'
+import { at as source } from '../kernel/源.mjs'
 
-const here = path.dirname(fileURLToPath(import.meta.url)), KERNEL = path.join(here, '../kernel'), OUT = path.join(here, '../datasets/23a-order.json')
+const here = path.dirname(fileURLToPath(import.meta.url)), OUT = path.join(here, '../datasets/23a-order.json')
 const K = .014, EPS = { x: .02, y: .02, a: 1e-3 }, VEL = { x: 2e-3, y: 2e-3, a: 1e-5 }, HEAD = 50, CAP = 160, TT = .1, TINY = 1e-6 // TT：出发时刻差这么多毫秒以内算同时
 const S = s => s <= 0 ? 0 : 1 - (1 + K * s) * Math.exp(-K * s), inv = r => { let lo = 0, hi = 3000; for (let i = 0; i < 44; i++) { const m = (lo + hi) / 2; S(m) < r ? lo = m : hi = m } return (lo + hi) / 2 }
 const mid = r => [r.x + r.w / 2, r.y + r.h / 2], near = ([x, y], r) => Math.hypot(Math.max(r.x - x, 0, x - r.x - r.w), Math.max(r.y - y, 0, y - r.y - r.h))
@@ -194,8 +195,8 @@ const BREAK = {
   own_scene: { zh: '全场的反应各自起步', o: { ownScene: true } },
   no_give: { zh: '不让位', o: { noGive: true } },
 }
-const load = async (dir = KERNEL) => ({ ...await import(pathToFileURL(path.join(dir, 'model.js'))), ...await import(pathToFileURL(path.join(dir, 'coordinate.js'))) })
-async function broken(b) { if (!b.model) return load(); const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'k23-')); for (const f of ['motion.js', 'coordinate.js', 'package.json']) fs.copyFileSync(path.join(KERNEL, f), path.join(dir, f)); fs.writeFileSync(path.join(dir, 'model.js'), b.model(fs.readFileSync(path.join(KERNEL, 'model.js'), 'utf8'))); const l = await load(dir); fs.rmSync(dir, { recursive: true }); return l }
+const load = async (dir = path.dirname(source('model'))) => ({ ...await import(pathToFileURL(path.join(dir, 'model.js'))), ...await import(pathToFileURL(path.join(dir, 'coordinate.js'))) })
+async function broken(b) { if (!b.model) return load(); const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'k23-')); for (const f of ['motion.js', 'coordinate.js']) fs.copyFileSync(source(f), path.join(dir, f)); fs.writeFileSync(path.join(dir, 'package.json'), '{"type":"module"}'); fs.writeFileSync(path.join(dir, 'model.js'), b.model(fs.readFileSync(source('model'), 'utf8'))); const l = await load(dir); fs.rmSync(dir, { recursive: true }); return l }
 const blank = () => ({ events: 0, interrupted: 0, unsure: 0, waves: 0, groupGive: 0, groupTorn: 0, planGap: 0, rules: Object.fromEntries(Object.keys(RULES).map(k => [k, { judged: 0, bad: 0, layouts: new Set(), examples: [] }])) })
 const METERS = ['covered_px2_ms', 'covered_item_ms', 'stale_ms', 'stale_px', 'unheard_ms', 'settle_ms', 'first_ms', 'last_ms', 'neighbour_add_ms', 'neighbour_drop_ms']
 
@@ -219,7 +220,7 @@ else if (process.argv[2] === '看') { // 只看一个版面：node 23a-order.mjs
   const parts = await Promise.all(Array.from({ length: P }, (_, i) => new Promise((ok, no) => { const c = fork(fileURLToPath(import.meta.url), { serialization: 'advanced' }); let got; c.on('message', m => { got = m }); c.on('exit', code => got ? ok(got) : no(new Error('有一份没跑完，退出码 ' + code))); c.send({ from: Math.floor(N * i / P), to: Math.floor(N * (i + 1) / P), bad }) })))
   const join = l => l.reduce((a, b) => { for (const k of ['events', 'interrupted', 'unsure', 'waves', 'groupGive', 'groupTorn']) a[k] += b[k]; a.planGap = Math.max(a.planGap, b.planGap); for (const r in RULES) { a.rules[r].judged += b.rules[r].judged; a.rules[r].bad += b.rules[r].bad; a.rules[r].layouts = [...a.rules[r].layouts, ...b.rules[r].layouts]; a.rules[r].examples = [...a.rules[r].examples, ...b.rules[r].examples].slice(0, 3) } return a })
   const check = join(parts.map(p => p.check)), at = (l, q) => l.length ? l[Math.min(l.length - 1, Math.floor(l.length * q))] : null, r2 = x => x === null ? null : +x.toFixed(2)
-  const sha = createHash('sha256').update(['motion.js', 'model.js', 'compile.js', 'run.js', 'idle.js', 'coordinate.js'].map(f => fs.readFileSync(path.join(KERNEL, f), 'utf8')).join('')).digest('hex')
+  const sha = createHash('sha256').update(['motion.js', 'model.js', 'compile.js', 'run.js', 'idle.js', 'coordinate.js'].map(f => fs.readFileSync(source(f), 'utf8')).join('')).digest('hex')
   const rows = [{ part: 'meta', date: new Date().toISOString(), node: process.version, cpu: os.cpus()[0].model, kernel_sha256: sha, layouts: N, events: check.events, events_interrupting_motion: check.interrupted, events_not_judged_for_order: check.unsure, waiting_teams_ordered: check.waves, plan_vs_trajectory_max_ms: +check.planGap.toFixed(4), group_gave_way: check.groupGive, group_scattered: check.groupTorn, took_s: null }]
   for (const [k, r] of Object.entries(check.rules)) rows.push({ part: 'check', rule: k, rule_zh: RULES[k], judged: r.judged, violations: r.bad, layouts_with_violation: r.layouts.length, examples: r.examples })
   for (const [k, b] of Object.entries(BREAK)) { const j = join(parts.map(p => p.breaks[k])), by = Object.entries(j.rules).filter(([, r]) => r.bad), real = parts.flatMap(p => p.breaks[k].real), got = new Set(by.flatMap(([, r]) => r.layouts)); rows.push({ part: 'break', kind: k, kind_zh: b.zh, layouts: Math.min(N, bad * P), layouts_changed: real.length, layouts_caught: got.size, changed_and_caught: real.filter(s => got.has(s)).length, changed_but_missed: real.filter(s => !got.has(s)).slice(0, 5), caught_by: Object.fromEntries(by.map(([n, r]) => [n, r.layouts.length])) }) }

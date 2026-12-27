@@ -1,4 +1,4 @@
-// 把仓库根目录打成 npm 包，装进一个全新的 Vite + Tailwind 项目，照平常的命令构建。lib 换成 docs/实测 下的某个文件时，测的是以前的原型。
+// 把旧库（docs/旧稿/旧库）打成 npm 包，装进一个全新的 Vite + Tailwind 项目，照平常的命令构建。lib 换成 docs/实测 下的某个文件时，测的是以前的原型。
 // 只借用传进来的 node_modules，一个字都不往里写。新项目建在系统的临时目录，用完由调用的人删。
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
@@ -6,7 +6,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 
-const here = import.meta.dirname, root = path.join(here, '../..');
+const here = import.meta.dirname, root = path.join(here, '../旧稿/旧库');
 // 检查要读引擎内部的状态、放慢动画，包本身不公开这些。照文件路径引入，和应用用的是同一份
 const debug = `import { stage } from '../node_modules/kineko/src/instance.js';import { pace } from '../node_modules/kineko/src/engine/motion.js';import { beat } from '../node_modules/kineko/src/engine/beat.js';globalThis.kineko = { stage, pace, beat };`;
 const theme = `@import "tailwindcss";

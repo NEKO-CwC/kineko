@@ -119,7 +119,7 @@ test('朝同一处再说一遍：半路上、约好了转弯还没转、已经�
 test('半路上一格一改大小：约好的转弯一次接一次，不会改得越勤越不动；哪一次交晚了也不跳', () => {
   for (const block of [0, 20, 40]) page({}, P => {
     const w = boxes(P), a = P.E.begin(), s = w.e.cell('scale'), x = w.e.cell('x'); watch(P, [w]); a.to(s, 1).to(x, 0); P.run(50); a.to(s, 2).to(x, 100); P.run(120)
-    for (let i = 0; i < 30; i++) { a.to(s, 2 + i / 10).to(x, 100 + i * 10); if (i % 7 === 3) P.block(block); P.frame() } near((w.size(P.now) - 1) * 100, w.at(P.now - 48)[0], 6, '比位置晚三格，不是站着不动'); for (const g of w.gaps) assert.ok(g.size < .003, '跳了 ' + g.size); P.run(2500); near(w.size(P.now), 4.9, .002)
+    const past = []; for (let i = 0; i < 30; i++) { a.to(s, 2 + i / 10).to(x, 100 + i * 10); if (i % 7 === 3) P.block(block); P.frame(); past.push([P.now, w.at(P.now)[0]]) } const [t0, x0] = past.findLast(([t]) => t <= P.now - 48 - P.STEP), [t1, x1] = past.find(([t]) => t > P.now - 48 - P.STEP); near((w.size(P.now) - 1) * 100, x0 + (x1 - x0) * (P.now - 48 - P.STEP - t0) / (t1 - t0), 4, '比位置晚三格，加上等那一帧交出去的一格，不是站着不动'); for (const g of w.gaps) assert.ok(g.size < .003, '跳了 ' + g.size); P.run(2500); near(w.size(P.now), 4.9, .002)
   })
 })
 test('state 的 b、w 是没算规则的基准：拿它们接着走，画面不跳；拿画面上的数，规则就算了两遍', () => page({}, P => {
@@ -129,7 +129,7 @@ test('state 的 b、w 是没算规则的基准：拿它们接着走，画面不�
 test('只有“只换了终点”才另起：换了规律、延迟出发、挂上转个不停的，都整条重编，账和画面还是一致', () => {
   for (const [name, f, kind] of [['照常', (a, x) => a.to(x, -200), 'step'], ['换了规律', (a, x) => a.to(x, -200, { law: glide }), 'once'], ['延迟出发', (a, x) => a.to(x, -200, { delay: 80 }), 'once'], ['甩出去', (a, x) => a.to(x, -200, { v: 3 }), 'once'], ['转个不停', (a, x, host, v) => host.rule({ on: x, op: 'add', inputs: [v], fn: b => 20 * b }), 'lease'], ['终点没变', (a, x) => a.to(x, 600), 'step']])
     page({}, P => {
-      const w = boxes(P), a = P.E.begin(), host = P.E.begin(), x = w.e.cell('x'), v = P.E.value('v'); host.feed(v, cycle(500, p => Math.sin(2 * Math.PI * p)), { change: 'now' }); watch(P, [w]); a.to(x, 0); P.run(50); a.to(x, 600); P.run(120); f(a, x, host, v); assert.equal(P.R.report().find(g => g.group.endsWith('translate')).kinds[0], kind, name)
+      const w = boxes(P), a = P.E.begin(), host = P.E.begin(), x = w.e.cell('x'), v = P.E.value('v'); host.feed(v, cycle(500, p => Math.sin(2 * Math.PI * p)), { change: 'now' }); watch(P, [w]); a.to(x, 0); P.run(50); a.to(x, 600); P.run(120); f(a, x, host, v); if (name === '延迟出发') P.frame(); assert.equal(P.R.report().find(g => g.group.endsWith('translate')).kinds[0], kind, name)
       for (let i = 0; i < 60; i++) { P.frame(); if (i > 2) near(w.at(P.now)[0], x.y(P.now), .4, name) } if (['step', 'lease'].includes(kind) || name === '延迟出发') for (const g of w.gaps) assert.ok(g.pos < 1, `${name} 跳了 ${g.pos}`)
     })
 })

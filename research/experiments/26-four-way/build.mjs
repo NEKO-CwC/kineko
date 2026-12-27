@@ -12,7 +12,7 @@ const FOUR = ['native', 'react', 'motion', 'ours'], SCENES = [
   { id: 'move', name: '换页', n: 300, unit: '个组件', who: FOUR, do: '点「换页」：300 个带输入框的组件从一页搬到另一页' },
   { id: 'hot', name: '冷热', n: 5000, unit: '张不动的', who: ['native', 'react', 'react-lean', 'motion', 'ours'], do: '不用点：50 个每帧都在变，旁边 5000 张不动' },
 ]
-const tmp = fs.mkdtempSync(path.join(os.tmpdir(), '26-')), links = [[path.join(here, '../..'), path.join(tmp, 'research')], [NM, path.join(tmp, 'node_modules')]]; for (const [to, at] of links) fs.symlinkSync(to, at) // 理由见 26-four-way.mjs
+const tmp = fs.mkdtempSync(path.join(os.tmpdir(), '26-')), links = [[path.join(here, '../..'), path.join(tmp, 'research')], [path.join(here, '../../../src'), path.join(tmp, 'src')], [NM, path.join(tmp, 'node_modules')]]; for (const [to, at] of links) fs.symlinkSync(to, at) // 理由见 26-four-way.mjs
 await build({ entryPoints: [path.join(tmp, 'research/experiments/26-four-way/app.jsx')], absWorkingDir: tmp, preserveSymlinks: true, bundle: true, minifySyntax: true, minifyWhitespace: true, format: 'esm', jsx: 'automatic', define: { 'process.env.NODE_ENV': '"production"' }, outfile: path.join(OUT, 'app.js'), logLevel: 'error' }).finally(() => { for (const [, at] of links) fs.unlinkSync(at); fs.rmdirSync(tmp) })
 fs.copyFileSync(path.join(here, 'style.css'), path.join(OUT, 'app.css'))
 

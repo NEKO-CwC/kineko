@@ -11,7 +11,7 @@ import { load } from '../../benchmarks/src/analyse.mjs'
 const here = path.dirname(fileURLToPath(import.meta.url)), [, , NM, list = '', arg] = process.argv, OUT = path.join(here, '../datasets/26-four-way.json')
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), '26-')), { build } = await import(pathToFileURL(path.join(NM, 'esbuild/lib/main.js')))
 // 在临时目录里链接过去再打包：上级目录里要是有别人的 .pnp.cjs，esbuild 会照它的清单拦住 react。打完先拆链接，免得清理时碰到真的目录
-const links = [[path.join(here, '..'), path.join(tmp, 'research')], [path.resolve(NM), path.join(tmp, 'node_modules')]]; for (const [to, at] of links) fs.symlinkSync(to, at)
+const links = [[path.join(here, '..'), path.join(tmp, 'research')], [path.join(here, '../../src'), path.join(tmp, 'src')], [path.resolve(NM), path.join(tmp, 'node_modules')]]; for (const [to, at] of links) fs.symlinkSync(to, at)
 await build({ entryPoints: [path.join(tmp, 'research/experiments/26-four-way/app.jsx')], absWorkingDir: tmp, preserveSymlinks: true, bundle: true, minify: true, format: 'esm', jsx: 'automatic', define: { 'process.env.NODE_ENV': '"production"' }, outfile: path.join(tmp, 'app.js'), logLevel: 'error' }).finally(() => { for (const [, at] of links) fs.unlinkSync(at) })
 const html = `<!doctype html><meta charset="utf-8"><style>${fs.readFileSync(path.join(here, '26-four-way/style.css'))}</style><div id="root"></div><script type="module" src="/app.js"></script>`
 const srv = http.createServer((q, s) => { const js = q.url === '/app.js'; s.setHeader('content-type', js ? 'text/javascript' : 'text/html'); s.end(js ? fs.readFileSync(path.join(tmp, 'app.js')) : html) }).listen(0, '127.0.0.1')

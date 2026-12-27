@@ -1,8 +1,8 @@
 {
   "name": "kineko",
   "version": "0.0.1-alpha",
-  "description": "Page transitions for React: a card grows into its page and shrinks back, and every motion can be interrupted.",
-  "keywords": ["react", "page-transition", "shared-element-transition", "animation", "motion", "router"],
+  "description": "A motion engine for whole web pages in React. Cards grow into pages, shared elements travel between them, late content slides into place, and every motion can be interrupted.",
+  "keywords": ["react", "animation", "motion", "engine", "shared-element-transition", "page-transition", "router"],
   "license": "PolyForm-Noncommercial-1.0.0",
   "repository": { "type": "git", "url": "git+https://github.com/NEKO-CwC/kineko.git" },
   "type": "module",
@@ -11,12 +11,11 @@
   },
   "types": "./src/index.d.ts",
   "files": ["src"],
-  "sideEffects": ["./src/css.js"],
+  "sideEffects": false,
   "publishConfig": { "access": "public", "tag": "alpha" },
   "scripts": {
-    "test": "node docs/实测/骨架/全跑.mjs node_modules",
-    "test:docs": "node docs/实测/文档例子.mjs node_modules",
-    "test:types": "tsc -p docs/实测/类型"
+    "test": "node --test 'research/kernel/test/*.test.mjs' && node test/run.mjs node_modules",
+    "test:types": "tsc -p test/types"
   },
   "peerDependencies": { "react": ">=19.2", "react-dom": ">=19.2" },
   "devDependencies": {
@@ -26,6 +25,7 @@
     "@vitejs/plugin-react": "^6.3.1",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
+    "esbuild": "^0.28.2",
     "lucide-react": "^1.88.0",
     "radix-ui": "^1.8.3",
     "react": "^19.3.1",

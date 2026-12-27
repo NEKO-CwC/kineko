@@ -21,7 +21,7 @@ const CLEAR = 'body{background:#fff!important}.card,[data-k-sheet]{background:tr
   a: BASE + CLEAR + '.page .grid [data-k-door=a] .cover{opacity:0!important}', b: BASE + CLEAR + '.home [data-k-door=b] .cover{opacity:0!important}' }
 
 export async function serve(NM, { dev = false, port = 0 } = {}) {
-  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), '30-')), { build } = await import(pathToFileURL(path.join(path.resolve(NM), 'esbuild/lib/main.js'))), links = [[path.join(here, '..'), path.join(tmp, 'research')], [path.resolve(NM), path.join(tmp, 'node_modules')]]; for (const [to, at] of links) fs.symlinkSync(to, at, 'junction')
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), '30-')), { build } = await import(pathToFileURL(path.join(path.resolve(NM), 'esbuild/lib/main.js'))), links = [[path.join(here, '..'), path.join(tmp, 'research')], [process.env.SRC ?? path.join(here, '../../src'), path.join(tmp, 'src')], [path.resolve(NM), path.join(tmp, 'node_modules')]]; for (const [to, at] of links) fs.symlinkSync(to, at, 'junction')
   await build({ entryPoints: [path.join(tmp, 'research/experiments/30-door/app.jsx')], absWorkingDir: tmp, preserveSymlinks: true, bundle: true, minify: !dev, format: 'esm', jsx: 'automatic', define: { 'process.env.NODE_ENV': dev ? '"development"' : '"production"' }, outfile: path.join(tmp, 'app.js') })
   const js = fs.readFileSync(path.join(tmp, 'app.js')), css = fs.readFileSync(path.join(here, '30-door/style.css')); fs.rmSync(tmp, { recursive: true, force: true })
   const srv = http.createServer((q, s) => {

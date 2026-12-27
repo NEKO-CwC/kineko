@@ -1,6 +1,6 @@
 // node 多久.mjs <node_modules>
 // 每种切换从动手到第一帧交出去，主线程要干多少活。量的是处理器时间，不含等屏幕刷新、被别的程序打断的时间，机器忙的时候也比得出高低。
-// 需要单独运行，约一分钟。REPS 次数，SET=影院 换成有真图片的应用，LIB=骨架/react.jsx 量以前的原型
+// 需要单独运行，约一分钟。REPS 次数，SET=影院 换成有真图片的应用，LIB=../旧稿/旧库/骨架/react.jsx 量以前的原型
 import fs from 'node:fs'; import path from 'node:path'; import { cleanup, median, open, sleep } from '../浏览器.mjs'; import { project } from '../装包.mjs';
 const nm = process.argv[2], reps = +(process.env.REPS ?? 7), film = process.env.SET === '影院', dir = path.join(import.meta.dirname, '../数据/2026-12-24-外人试/小影院-第二次');
 const app = await project(nm, { lib: process.env.LIB, ...(film ? { files: Object.fromEntries(fs.readdirSync(dir).filter(f => /\.(jsx?|css)$/.test(f)).map(f => [f, fs.readFileSync(path.join(dir, f), 'utf8')])) } : { app: '骨架/小应用.jsx' }) }); app.clean();

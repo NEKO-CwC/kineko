@@ -11,6 +11,7 @@ import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import { pathToFileURL } from 'node:url'
+import { at as source } from '../kernel/源.mjs'
 
 const [modules, helper] = process.argv.slice(2), opt = (k, d) => { const i = process.argv.indexOf('--' + k); return i < 0 ? d : process.argv[i + 1] }
 const here = import.meta.dirname, nm = path.resolve(modules), TRIPS = +opt('trips', 20), OUT = path.resolve(opt('out', path.join(here, '../datasets/20-identity' + (opt('part', 'trips') === 'trips' ? '' : '.checks') + '.json')))
@@ -18,7 +19,7 @@ const { cleanup, open, sleep, tap } = await import(pathToFileURL(path.resolve(he
 const K = 14 / 1000, when = p => { let lo = 0, hi = 2000; for (let i = 0; i < 40; i++) { const t = (lo + hi) / 2; 1 - (1 + K * t) * Math.exp(-K * t) < p ? lo = t : hi = t } return lo } // 弹簧走到几成要多久
 const rand = seed => () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296 }
 const SETTLE = 1300
-const KERNEL = createHash('sha256').update(['motion', 'model', 'compile', 'run', 'idle', 'coordinate'].map(f => fs.readFileSync(path.join(here, '../kernel', f + '.js'), 'utf8')).join('')).digest('hex').slice(0, 12) // 量的是哪一版内核
+const KERNEL = createHash('sha256').update(['motion', 'model', 'compile', 'run', 'idle', 'coordinate'].map(f => fs.readFileSync(source(f), 'utf8')).join('')).digest('hex').slice(0, 12) // 量的是哪一版内核
 const CONNECTOR = createHash('sha256').update(fs.readFileSync(path.join(here, '20-identity/react.jsx'))).digest('hex').slice(0, 12)
 
 // ---- 打包：两种构建，严格模式只在开发构建里跑两遍 ----
@@ -26,7 +27,7 @@ const DIST = opt('dist')
 function build(dev) {
   const kept = DIST && path.join(path.resolve(DIST), dev ? 'dev' : 'prod'); if (kept && fs.existsSync(kept)) return serve(kept)
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'identity-')), web = path.join(dir, 'experiments/20-identity')
-  fs.cpSync(path.join(here, '20-identity'), web, { recursive: true }); fs.cpSync(path.join(here, '../kernel'), path.join(dir, 'kernel'), { recursive: true })
+  fs.cpSync(path.join(here, '20-identity'), web, { recursive: true }); for (const f of ['motion', 'model', 'compile', 'run', 'idle', 'coordinate']) { fs.mkdirSync(path.join(dir, 'kernel'), { recursive: true }); fs.copyFileSync(source(f), path.join(dir, 'kernel', f + '.js')) } fs.copyFileSync(path.join(here, '../kernel/package.json'), path.join(dir, 'kernel/package.json'))
   for (const name of ['react', 'react-dom', 'vite', '@vitejs/plugin-react']) { const to = path.join(dir, 'node_modules', name); fs.mkdirSync(path.dirname(to), { recursive: true }); fs.symlinkSync(path.join(nm, name), to) }
   fs.writeFileSync(path.join(web, 'vite.config.mjs'), `import react from '@vitejs/plugin-react';export default{plugins:[react()],cacheDir:'.cache',build:{target:'esnext',minify:false,modulePreload:false}}`)
   execFileSync(process.execPath, [path.join(nm, 'vite/bin/vite.js'), 'build', '--mode', dev ? 'development' : 'production'], { cwd: web, env: { ...process.env, NODE_ENV: dev ? 'development' : 'production' }, stdio: ['ignore', 'pipe', 'inherit'] })

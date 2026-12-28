@@ -25,7 +25,7 @@ test('底色、边框、裁切写了 !important，还带过渡：路上照样藏
 })
 test('从右往左排：标题的右边一直贴着它该在的地方，不从左边窜过来', async open => {
   const v = await start(open); const a = await v.run(() => { const r = document.createRange(); r.selectNodeContents(document.querySelector('.k-rtl .line')); return r.getBoundingClientRect().right }); await v.tap(link('rtl'), [.1, .1]); await sleep(40)
-  const f = await v.run(async () => { const out = [], F = [...lab.stage.doors.faces.values()][0]; while (F.flying && out.length < 40) { const n = F.box.querySelector('.line'), t = F.twin?.querySelector('.line'), of = n => { const r = document.createRange(); r.selectNodeContents(n); return r.getBoundingClientRect().right }; out.push([of(n), t ? of(t) : null]); await new Promise(requestAnimationFrame) } return out }), z = await v.run(() => { const n = document.querySelector('#kind [data-k-ghost] .line') ?? document.querySelector('#kind .line'), r = document.createRange(); r.selectNodeContents(n); return r.getBoundingClientRect().right })
+  const f = await v.run(async () => { const out = [], F = [...lab.stage.doors.faces.values()][0]; while (F.flying && out.length < 40) { const n = F.box.querySelector('.line'), t = F.twin?.querySelector('.line'), of = n => { const r = document.createRange(); r.selectNodeContents(n); return r.getBoundingClientRect().right }; out.push([of(n), t ? of(t) : null]); await new Promise(requestAnimationFrame) } return out }), z = await v.run(() => { const n = lab.stage.at.body.querySelector('[data-k-ghost] .line') ?? lab.stage.at.body.querySelector('.line'), r = document.createRange(); r.selectNodeContents(n); return r.getBoundingClientRect().right })
   const gap = Math.max(...f.filter(x => x[1] !== null).map(x => Math.abs(x[0] - x[1]))); ok(f.some(x => x[1] !== null) && gap < 3, '新旧两份的右边没对齐', [gap, a, z, f.slice(0, 5)]); await v.rest(); await home(v, 'rtl')
 })
 for (const id of ['rtl', 'goods', 'post', 'person', 'side']) test(`${id}：路上动的每一样都交给了合成线程，新旧两份才对得齐`, async open => {
@@ -76,7 +76,7 @@ test('圆盘在两页的同一个角上，放慢 3 倍点开、返回：一直�
 }, 40000)
 test('内容正好不用挪的卡片，点开：整页里钉在角上的，路上也在角上', async open => {
   const v = await open('/'); await v.rest(); await v.run(() => { document.head.append(Object.assign(document.createElement('style'), { textContent: '#home h1{display:none}' })) }); await sleep(300); await v.rest(); await sleep(600)
-  const film = v.run(() => new Promise(done => { const out = [], t0 = performance.now(), see = () => { const F = [...lab.stage.doors.faces.values()].find(F => F.flying), n = document.querySelector('#song [data-k-spot=disc]'); if (F && n) { const r = n.getBoundingClientRect(); out.push([Math.round(r.x), Math.round(r.y), F.slid ? F.slide.cells.size : -1]) } performance.now() - t0 < 1500 ? requestAnimationFrame(see) : done(out) }; see() })); await sleep(50); await v.tap('[data-k-door=a]'); const f = await film; await v.rest(); const end = await v.box('#song [data-k-spot=disc]')
+  const film = v.run(() => new Promise(done => { const out = [], t0 = performance.now(), see = () => { const F = [...lab.stage.doors.faces.values()].find(F => F.flying), n = F?.P.body?.querySelector('[data-k-spot=disc]'); if (F && n) { const r = n.getBoundingClientRect(); out.push([Math.round(r.x), Math.round(r.y), F.slid ? F.slide.cells.size : -1]) } performance.now() - t0 < 1500 ? requestAnimationFrame(see) : done(out) }; see() })); await sleep(50); await v.tap('[data-k-door=a]'); const f = await film; await v.rest(); const end = await v.box('#song [data-k-spot=disc]')
   ok(f.length > 20, '白测', f.length); eq(f.filter(([x, y]) => Math.abs(x - end.x) > 1 || Math.abs(y - end.y) > 13).slice(0, 4), [], `该在 ${end.x},${end.y}`)
 })
 test('整页里没给它留位子：停稳了再返回，也收回那张卡片，里面的淡回来；直接打开的也一样', async open => {
@@ -132,7 +132,44 @@ test('返回的同一刻就点下来：点到的是底下那一页，不是正�
 })
 test('几千个节点的整页：点开的一路、返回的头一帧，都不把整页的样式重算一遍', async open => {
   const v = await start(open, '/'); await v.p.addStyleTag({ content: ':root{--line:#ccc}*{border-color:var(--line)}' }); // shadcn 的起手式。这样写，外面传进来的东西一变，每个节点都要重算
-  await v.tap('[data-k-door=a]'); await v.rest(); await v.run(() => { const n = document.createElement('div'); n.innerHTML = '<p><b>一</b><i>句</i>话</p>'.repeat(1500); document.querySelector('#song').append(n); const s = lab.stage, go = s.go.bind(s); s.go = (...a) => { performance.mark('k-go'); s.after(() => performance.mark('k-one')); return go(...a) } }); await sleep(600)
+  await v.tap('[data-k-door=a]'); await v.rest(); await v.run(() => { const n = document.createElement('div'); n.innerHTML = '<p><b>一</b><i>句</i>话</p>'.repeat(1500); lab.stage.at.body.querySelector('#song').append(n); const s = lab.stage, go = s.go.bind(s); s.go = (...a) => { performance.mark('k-go'); s.after(() => performance.mark('k-one')); return go(...a) } }); await sleep(600)
   const count = async (act, all) => { await v.p.tracing.start({ categories: ['-*', 'devtools.timeline', 'blink.user_timing'] }); await act(); await v.rest(); const { traceEvents: l } = JSON.parse(Buffer.from(await v.p.tracing.stop()).toString()), when = k => l.find(e => e.name === k)?.ts, from = when('k-go'), to = all ? Infinity : when('k-one'), n = l.filter(e => e.name === 'UpdateLayoutTree' && e.ts >= from && e.ts < to).map(e => e.args.elementCount ?? 0); ok(from && to && n.length, '白测', [from, to, n]); return Math.max(...n) }
   const shut = await count(() => v.back()); await sleep(900); await v.rest(); const open1 = await count(() => v.tap('[data-k-door=a]'), true); ok(shut < 1000 && open1 < 1000, '整页重算了', [shut, open1]); await v.back(); await v.rest()
 })
+// 抓的是：点错了，马上按返回再点对的那张，那一处还被正收着的图盖着，结果又开了点错的那张
+test('刚按了返回就点下来，那一处还被正收着的图盖着：算点底下那张；过了一会儿再点它，算又点开它', async open => {
+  const out = []; for (const wait of [40, 420]) {
+    const v = await start(open, '/'); await v.tap('[data-k-door=a]'); await v.rest(); await v.run(() => { lab.stage.slow(6) }); await v.back()
+    const at = await v.run(async wait => { while (lab.stage.at.key !== '/') await new Promise(requestAnimationFrame); await new Promise(r => setTimeout(r, wait)); for (const id of ['b', 'c', 'd']) { const r = lab.stage.at.body.querySelector(`[data-k-door=${id}]`)?.getBoundingClientRect(); for (let i = 1; r && i < 12; i++) for (let j = 1; j < 12; j++) { const x = r.x + r.width * i / 12, y = r.y + r.height * j / 12, n = document.elementFromPoint(x, y); if (n?.closest('[data-k-host]>[data-k-box]') && !n.closest('a,button,input')) { n.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, view: window, detail: 1, clientX: x, clientY: y })); return id } } } return null }, wait)
+    ok(at, '白测：找不到一处被正收着的图盖着的', wait); await sleep(60); const key = await v.run(() => lab.stage.at.key); await v.run(() => { lab.stage.slow(1) }); await v.rest(); out.push([key === '/songs/' + at ? '底下那张' : key === '/songs/a' ? '正收着的' : key, !!await seat(v, key.slice(7), 'data-k-spot')]); await home(v, key.slice(7)); await v.p.close()
+  } eq(out, [['底下那张', true], ['正收着的', true]], '点到了别处，或者没坐进位子')
+})
+// 抓的是：窗靠三层套着裁，外面两层挪多少，最里面那层就要倒着挪多少。底下那一页自己还浮着的时候点开，几层起步差了几格，窗里的内容就跟着偏；凑齐了再一起走，又白等三格
+test('刚到这一页、它自己还浮着，就点开一张：窗当场就长，不多等三格；裁窗的几层同一刻走，窗里的内容不偏', async open => {
+  const v = await start(open), out = []; for (const id of ['goods', 'inner']) for (const ms of [60, 90]) {
+    await v.go('/'); await v.rest(); await sleep(150); await v.go('/kinds'); await sleep(ms); out.push([id, ms, ...await v.run(async id => {
+      const s = lab.stage, y0 = Math.abs(s.at.el.cell('y').y(s.E.now())), off = []; document.querySelector(`[data-k-door=${id}]>[data-k-link]`).click(); const t = s.E.now(); let wide = 0; for (let i = 0; i < 40; i++) {
+        await new Promise(requestAnimationFrame); const F = [...s.doors.faces.values()].find(F => F.id === id && F.goal === 'B'); if (!F?.flying || !F.placed) continue
+        const R = i => F.frame[i].i.getBoundingClientRect(), o = s.root.getBoundingClientRect(), r = R(2); off.push(Math.hypot(r.x - o.x, r.y - o.y)); if (!wide && R(1).right - R(0).left > F.S.w + 24) wide = s.E.now() - t
+      } return [+y0.toFixed(1), off.length, +Math.max(...off).toFixed(1), Math.round(wide)] }, id)]); await v.rest(); await v.back(); await v.rest()
+  } ok(out.every(([, , y0, n]) => y0 > 2 && n > 20), '底下那一页没浮着，或者没飞起来，白测', out); ok(out.every(([, , , , off, wide]) => off < 1 && wide > 0 && wide < 55), '偏了，或者走晚了（哪张、点以前隔几毫秒、底下浮着几像素、量了几帧、最多偏多少、几毫秒长出 24 像素）', out)
+}, 30000)
+// 抓的是：头一帧还没交出去就滚了，要跟着挪的只有外面、里面两层，中间那层不用动；挪的两层重新起步，就比中间那层慢了一格
+test('刚按返回、头一帧还没出去，底下那页就滚了一下：裁窗的几层还是同一刻走，窗里的内容不偏', async open => {
+  const v = await start(open), out = []; for (const [id, by] of [['goods', 71], ['person', -40]]) {
+    await v.run(() => { lab.stage.at.body.scrollTop = 60 }); await sleep(80); await v.run(id => document.querySelector(`[data-k-door=${id}]>[data-k-link]`).click(), id); await v.rest(); await sleep(200); out.push([id, by, ...await v.run(async (id, by) => {
+      const s = lab.stage, D = s.doors, go = D.go, off = []; let F = null, top = 0; D.go = function () { go.call(this); if (F) return; F = [...this.faces.values()].find(F => F.id === id && F.goal === 'S' && F.placed) ?? null; if (F) { const b = s.at.body; top = b.scrollTop; b.scrollTop += by; top = b.scrollTop - top } }; history.back()
+      for (let i = 0; i < 50; i++) { await new Promise(requestAnimationFrame); if (!F?.flying) continue; const r = F.frame[2].i.getBoundingClientRect(), o = F.P.box.getBoundingClientRect(); off.push(Math.hypot(r.x - o.x, r.y - o.y)) } delete D.go; return [Math.round(top), off.length, +Math.max(...off).toFixed(1)]
+    }, id, by)]); await v.rest()
+  } ok(out.every(([, by, top, n]) => top === by && n > 15), '没滚动，或者没飞起来，白测', out); ok(out.every(x => x[4] < 1), '偏了（哪张、滚多少、真滚了多少、量了几帧、最多偏多少）', out)
+}, 30000)
+// 抓的是：窗当场掉头，里面的块晚三格才掉头，左右一反，图甩到窗外面，被切掉一截
+// 图在整页里排在最右边：它的右边和窗的右边挨着，一路跑得一样快
+test('点开到一半返回，几个时刻都试：卡片里的图不跑出窗', async open => {
+  const out = []; for (const ms of [90, 140, 200]) {
+    const v = await start(open); await v.p.addStyleTag({ content: '[data-spot] .goods{grid-template-columns:1fr 480px}[data-spot] .photo{order:2}' }); await v.rest(); await sleep(400); await v.tap(link('goods'), [.95, .9]); await sleep(ms); out.push([ms, ...await v.run(async () => {
+      let far = 0, n = 0; history.back(); for (let i = 0; i < 60; i++) {
+        await new Promise(requestAnimationFrame); const w = document.querySelector('[data-k-win]'), pic = [...w?.querySelectorAll('[data-k-loft] img') ?? []].find(n => !n.closest('[data-k-host]')); if (!pic) continue; const R = n => n.getBoundingClientRect(), a = R(w.querySelector('[data-k-cut=tl]')), z = R(w.querySelector('[data-k-cut=br]')), r = R(pic); n++; far = Math.max(far, a.left - r.left, a.top - r.top, r.right - z.right, r.bottom - z.bottom)
+      } return [Math.round(far), n] })]); await v.rest()
+  } ok(out.every(([, far, n]) => far <= 1 && n > 4), '跑出去了（几毫秒后退、多少像素、量了几帧）', out)
+}, 30000)

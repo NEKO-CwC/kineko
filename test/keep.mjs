@@ -25,7 +25,7 @@ const EYES = () => {
   }
   const row = (t, id, more) => {
     const l = [...document.querySelectorAll('[data-k-page]')].map(b => [key(b), pane(b), +b.style.zIndex || 0]).filter(x => x[1]).reverse().sort((a, b) => b[2] - a[2]), d = document.querySelector('#disc')
-    return { t, slow: lab.pace ?? 1, soft: document.getAnimations().some(a => a.pending), roll: lab.stage.at.body?.scrollTop ?? 0, panes: Object.fromEntries(l), own: share(l), parts: id ? parts(id) : {}, disc: d && shown(d) ? [...box(d), solid(d)] : null, ...more?.() }
+    return { t, slow: lab.pace ?? 1, soft: document.getAnimations().some(a => a.pending), roll: lab.stage.at.body?.scrollTop ?? 0, panes: Object.fromEntries(l), own: share(l), parts: id ? parts(id) : {}, disc: d && shown(d) ? [...box(d), solid(d)] : null, from: [...lab.stage.doors.faces.values()].filter(F => F.flying && F.goal === 'B').map(F => F.Q.key), ...more?.() }
   }
   const keep = window.keep = { solid, pane,
     film(id, more) { const f = keep.reel = [], go = t => { if (keep.reel !== f) return; if (window.lab?.stage?.at) f.push(row(t, id, more)); requestAnimationFrame(go) }; requestAnimationFrame(go) }, cut() { const f = keep.reel; keep.reel = null; return f },
@@ -74,10 +74,15 @@ const begin = async (open, at = '/songs', { before, ...o } = {}) => {
 const gaps = f => { let hard = f[0]?.t; return f.map((r, i) => { const n = i ? Math.max(1, (r.t - hard) / 16.7) : 1; if (!r.soft) hard = r.t; return n }) }
 // 一帧里画面换掉太多：哪一页忽然铺满、忽然没了、没有动画就在那了。走得最快的一帧，一页也只换一成多
 // 从最上面那页往下数，上面的窗盖住的、让出来的，不算在下面那页头上：几扇窗可以同时走
+// 点回正收着的那扇，它当场提到最上面，和另一扇叠着的那块就换成了它的。这是换层次，不是闪：照两扇叠着多大减掉（lap）
+const lap = (p, r) => {
+  const l = Object.keys(p.panes).filter(k => p.panes[k][5] && r.panes[k]?.[5]), now = Object.keys(r.panes), whole = Object.values(r.panes).find(x => !x[5]), over = (a, b) => [0, 1].map(i => Math.max(0, Math.min(a[i + 2], b[i + 2]) - Math.max(a[i], b[i]))).reduce((x, y) => x * y); if (!whole) return 0
+  return Math.max(0, ...l.flatMap((a, i) => l.slice(i + 1).filter(b => now.indexOf(a) > now.indexOf(b)).map(b => over(p.panes[a], p.panes[b]) / over(whole, whole))))
+}
 const pops = f => {
   const n = gaps(f); return f.flatMap((r, i) => {
     if (!i) return []; const p = f[i - 1], by = k => Math.abs((r.own[k] ?? 0) - (p.own[k] ?? 0)); let above = 0, d = 0
-    for (const k of [...Object.keys(p.panes).filter(k => !r.panes[k]), ...Object.keys(r.panes)]) { d = Math.max(d, by(k) - above); above += by(k) } return d > .17 + .13 * n[i] / Math.min(1, r.slow) ? [[Math.round(r.t - f[0].t), +d.toFixed(2), p.own, r.own]] : []
+    for (const k of [...Object.keys(p.panes).filter(k => !r.panes[k]), ...Object.keys(r.panes)]) { d = Math.max(d, by(k) - above); above += by(k) } return d - lap(p, r) > .17 + .13 * n[i] / Math.min(1, r.slow) ? [[Math.round(r.t - f[0].t), +d.toFixed(2), p.own, r.own]] : []
   })
 }
 // 窗没收完就没了：没到它的卡片，没淡完，也没被别的盖住
@@ -121,9 +126,16 @@ test('返回的时候机器正忙，底下那页晚一截才掀开：窗外先�
   const v = await begin(open); await v.here(link('moon')); await v.watch('moon'); await v.run(() => { const soon = window.setTimeout; lab.soon = soon; window.setTimeout = (f, ms, ...a) => soon(f, ms || 120, ...a) }); await v.back(); await sleep(300); await v.run(() => { window.setTimeout = lab.soon }); await v.rest(); const f = await v.seen()
   ok(f.filter(r => r.panes[song('moon')]?.[5] && r.t < f[0].t + 260).length > 6, '没拍到往回收，白测', f.length); eq(f.filter(r => r.own[''] >= .02).slice(0, 4).map(r => [r.t | 0, r.own]), [], '露出空白'); await tidy(v)
 })
-// 先点的抢了回去；后点的窗开在底下；先点的那扇被掐掉
-test('点了一张，马上改点另一张：以后一张为准', async open => {
-  const v = await begin(open); await v.watch('hill'); await v.slip('moon', 'hill'); const f = await v.seen(); eq([pops(f), cuts(f), strays(f)], [[], [], []], '不对'); await tidy(v, 1)
+// 点错了改点旁边那张：头一张赖着不走，两扇窗一起开、返回时一起收；头一扇已经盖住第二张了，第二下就点不到它；后点的窗开在底下
+test('点错了，隔 40、150、300 毫秒改点旁边那张：头一张当场掉头退回卡片，后点的照开；返回只收一扇，一次就回到歌单', async open => {
+  for (const gap of [40, 150, 300]) {
+    const v = await begin(open), at = async id => { const r = await v.box(link(id)); return [r.x + r.w * .4, r.y + r.h / 2] }, a = await at('moon'), b = await at('hill'), wins = f => [...new Set(f.flatMap(r => Object.entries(r.panes).filter(([, p]) => p[5]).map(([k]) => k)))]; await v.watch('hill'); await v.p.mouse.click(...a); await sleep(gap); await v.p.mouse.click(...b); await v.rest(); const f = await v.seen(), c = closed(f, 'moon')
+    eq([await v.at(), pops(f), cuts(f), strays(f)], [song('hill'), [], [], []], `隔 ${gap} 毫秒：不对`); ok(c.how === 2 && c.off < 3 && c.dim > .9, `隔 ${gap} 毫秒：头一张没退回它的卡片`, c); await tidy(v, 1); await v.watch('hill'); await v.home(); eq([await v.at(), wins(await v.seen())], ['/songs', [song('hill')]], `隔 ${gap} 毫秒：返回收的不是这一扇`); await tidy(v, 0); await v.p.close()
+  }
+}, 30000)
+// 改了主意又改回来：头一张正往回退，再点它，要从眼下接着开，另一张退回去
+test('点一张，改点旁边那张，又点回头一张：从眼下接着开，旁边那张退回去', async open => {
+  const v = await begin(open); await v.watch('moon'); await v.run((a, b) => { const hit = q => document.querySelector(q).click(); hit(a); setTimeout(hit, 90, b); setTimeout(hit, 200, a) }, link('moon'), link('hill')); await sleep(260); await v.rest(); const f = await v.seen(), c = closed(f, 'hill'); eq([await v.at(), pops(f), cuts(f)], [song('moon'), [], []], '不对'); ok(c.how === 2 && c.off < 3, '旁边那张没退回去', c); await tidy(v, 1); await v.home(); eq(await v.at(), '/songs', '返回没到歌单')
 })
 // 旧页一下子没了，新页还没来，中间空着一段；或者点了以后什么反应也没有
 test('点普通链接，新页的代码晚 600 毫秒才到：旧页马上变淡应一声，留着等，新页到了再换；等的时候又点了别的，以后点的为准', async open => {
@@ -140,9 +152,9 @@ test('点击里自己写跳转的卡片，误点了马上改点它：网址对�
 // 旧页刚开始淡就又要它，圆盘看它还实着就坐了进去，接着跟它一起暗一下。只在变淡的头十几毫秒里会出，所以放慢五倍来看
 test('点了普通链接马上又退回来：旧页暗一下，圆盘不跟着暗', async open => {
   const low = []; for (const gap of [6, 12, 15, 18]) {
-    const v = await begin(open, '/songs?wait=600'); await v.slow(5); low.push([gap, ...await v.run(async gap => {
-      lab.stage.manners.answer = 0; const d = document.querySelector('#disc'), page = lab.stage.pages.get('/songs').sheet, wait = ms => new Promise(r => setTimeout(r, ms)), low = [1, 1]; let on = true
-      const see = () => { low[0] = Math.min(low[0], keep.solid(d)); low[1] = Math.min(low[1], +getComputedStyle(page).opacity); if (on) requestAnimationFrame(see) }; requestAnimationFrame(see); document.querySelector('#barabout').click(); await wait(gap); history.back(); await wait(2600); on = false; return low.map(x => +x.toFixed(3))
+    const v = await begin(open, '/menu?wait=600'); await v.slow(5); low.push([gap, ...await v.run(async gap => {
+      lab.stage.given.answer = 0; const d = document.querySelector('#disc'), page = lab.stage.pages.get('/menu').sheet, wait = ms => new Promise(r => setTimeout(r, ms)), low = [1, 1]; let on = true
+      const see = () => { low[0] = Math.min(low[0], keep.solid(d)); low[1] = Math.min(low[1], +getComputedStyle(page).opacity); if (on) requestAnimationFrame(see) }; requestAnimationFrame(see); document.querySelector('#barsongs').click(); await wait(gap); history.back(); await wait(2600); on = false; return low.map(x => +x.toFixed(3))
     }, gap)]); await v.slow(1); await v.rest(); await tidy(v, 0); await v.p.close()
   } ok(low.filter(x => x[2] < .97).length > 1, '旧页没暗，白测', low); eq(low.filter(x => x[1] < .97), [], '圆盘跟着暗了')
 }, 30000)
@@ -264,7 +276,11 @@ test('卡片正开着就去了别的页，马上退回来，快盖满时又去�
 for (const [seed, at, how] of [[5, '/songs', ''], [23, '/songs?strict', '，严格模式']]) test(`乱点、乱退、乱进二十四下（第 ${seed} 组${how}）：路上不闪，停得下来，画面和网址对得上`, async open => {
   const v = await begin(open, at), rnd = dice(seed); await v.watch(); for (let i = 0; i < 24; i++) {
     const k = rnd(10), n = rnd(997); if (k < 6) { const at = await v.run(n => { const l = [...document.querySelectorAll('[data-k-door],.bar a,.back,.row button,#disc,.menu a')].filter(e => e.checkVisibility({ contentVisibilityAuto: true, visibilityProperty: true }) && !e.closest('[inert]')).map(e => e.getBoundingClientRect()).filter(r => r.width && r.top > 0 && r.bottom < innerHeight), r = l[n % l.length]; return r && [r.x + r.width * .4, r.y + r.height / 2] }, n); if (at) await v.p.mouse.click(...at) } else if (k < 9) await v.run(() => { if (navigation.currentEntry.index > 1) history.back() }); else await v.forward(); await sleep(20 + rnd(180))
-  } await v.rest(); const f = await v.seen(); eq([pops(f), cuts(f)], [[], []], '闪了，或者没走完就没了'); eq(await v.run(() => [location.pathname === lab.stage.at.key, [...document.querySelectorAll('[data-k-page]')].filter(b => !b.querySelector('[data-k-sheet][data-k-off]') && b.querySelector('[data-k-body]')).length]), [true, 1], '对不上'); eq(await v.dead(), [], '卡片空了'); await tidy(v)
+  } await v.rest(); const f = await v.seen(); eq([pops(f), cuts(f)], [[], []], '闪了，或者没走完就没了'); eq(f.filter(r => new Set(r.from).size < r.from.length).slice(0, 2).map(r => [r.t | 0, r.from]), [], '同一页里有两扇窗在往外开'); eq(await v.run(() => [location.pathname === lab.stage.at.key, [...document.querySelectorAll('[data-k-page]')].filter(b => !b.querySelector('[data-k-sheet][data-k-off]') && b.querySelector('[data-k-body]')).length]), [true, 1], '对不上'); eq(await v.dead(), [], '卡片空了'); await tidy(v)
+})
+// 开发的时候 React 会把每个组件拆了马上又装一遍，圆盘被当成新出现的，刚打开又淡进来一次
+test('严格模式下直接打开：圆盘只出来一次', async open => {
+  const v = await begin(open, '/songs?strict', { before: p => p.evaluateOnNewDocument(() => { const f = window.dawn = [], t0 = performance.now(), go = () => { const d = document.querySelector('#disc'); if (d?.checkVisibility({ visibilityProperty: true })) { let o = 1; for (let n = d; n?.nodeType === 1; n = n.parentNode) o *= +getComputedStyle(n).opacity; f.push(+o.toFixed(2)) } if (performance.now() - t0 < 2500) requestAnimationFrame(go) }; go() }) }); await sleep(500); const f = await v.run(() => window.dawn); ok(f.length > 20, '没拍到，白测', f.length); eq(f.slice(f.findIndex(x => x === 1)).filter(x => x < .99), [], '又淡了一遍'); ok(f.findIndex(x => x === 1) < 3, '是淡进来的', f.slice(0, 12))
 })
 // 前一张还没走完就点下一张，前面的被掐掉
 for (const [n, slow, gap] of [[6, 5, 150], [8, 1, 50]]) test(`${slow > 1 ? `放慢 ${slow} 倍` : '正常速度'}连点 ${n} 张，再一下退回歌单：没有一张被掐掉`, async open => {

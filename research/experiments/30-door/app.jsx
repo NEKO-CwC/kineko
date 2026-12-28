@@ -1,7 +1,7 @@
 // 四首歌的卡片，点开是整页；整页里有另外两首的卡片。写法就是使用者的写法，window.lab 是给检查用的把手
 import { StrictMode, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
-import { Door, Spot, Stage, useStage } from '../../stage/react.jsx'
+import { Back, Door, grow, pages, rise, Spot, Stage, useStage } from '../../stage/react.jsx'
 
 const q = new URLSearchParams(location.search), lab = window.lab = { live: {}, mounts: {}, renders: {}, built: {} }, count = (o, k, n = 1) => { o[k] = (o[k] ?? 0) + n }
 const songs = [['a', '夜里开车去看海的那一次', '蓝色信号'], ['b', '把窗户打开', '纸飞机乐队'], ['c', '我们在楼顶等一场很晚才来的雨', '小满'], ['d', '早班车', '四点半']].map(([id, name, by]) => ({ id, name, by }))
@@ -34,8 +34,9 @@ function SongPage({ song }) {
     <Late><Spot of={song.id}><SongFace song={song} /></Spot></Late><p className="words">{'副歌只有一句，唱了四遍，每一遍都比前一遍慢一点。'.repeat(3)}</p>
     <h3>再听两首</h3><div className="grid">{songs.filter(s => s !== song).slice(0, 2).map(s => <Card key={s.id} song={s} />)}</div></main>
 }
-const view = url => { const s = songs.find(s => url.pathname === `/songs/${s.id}`); return s ? <SongPage song={s} /> : url.pathname === '/' ? <Home /> : url.pathname === '/plain' ? <main><a href="/" id="home">回去</a><a href="/songs/a" id="toa">直接去 a</a></main> : null }
+const row = (path, why, page, back = 'home') => ({ path, why, page, ways: { '*': grow, direct: { in: rise, back } } }) // 哪一页去哪一页都行：这里看的是怎么动，不是谁能去谁那儿
+const site = pages({ home: row('/', '挑一首', Home, null), song: row('/songs/:id', '听这一首', ({ id }) => { const s = songs.find(s => s.id === id); return s ? <SongPage song={s} /> : null }), plain: row('/plain', '从没有卡片的一页去', () => <main><a href="/" id="home">回去</a><a href="/songs/a" id="toa">直接去 a</a></main>) })
 
-const Peek = () => { const s = useStage(); useLayoutEffect(() => { lab.stage = s }, [s]); return null }
-function App() { const [slow, set] = useState(+(q.get('slow') ?? 1)); lab.slow = set; return <Stage view={view} slow={slow} ahead={!q.has('late') && !q.has('lazy')} keep={q.has('late') ? 0 : 5}><Peek /></Stage> }
+const Peek = () => { const s = useStage(); useLayoutEffect(() => { lab.stage = s }, [s]); return <Back /> } // 返回放在页外面，各页的排法照旧
+function App() { const [slow, set] = useState(+(q.get('slow') ?? 1)); lab.slow = set; return <Stage pages={site} slow={slow} ahead={!q.has('late') && !q.has('lazy')} keep={q.has('late') ? 0 : 5}><Peek /></Stage> }
 createRoot(document.querySelector('#root')).render(q.has('strict') ? <StrictMode><App /></StrictMode> : <App />)

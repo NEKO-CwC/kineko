@@ -45,20 +45,24 @@ const play = async (seed, rounds) => {
   const box = n => { const r = n.getBoundingClientRect(); return [r.x, r.y, r.right, r.bottom] }
   // 外面几层正滑着的内容（流动）；排版给的位置，不算滑
   const riding = n => s.flow.over(n).map(([, el], i) => ['流' + i, el]), ranked = (n, end) => { let x = 0, y = 0; for (; n && n !== end; n = n.offsetParent) { x += n.offsetLeft; y += n.offsetTop } return [x, y] }
+  // 从它里面开出去的窗，把它整个盖住了没有
+  const under = page => [...D.faces.values()].some(F => { if (!F.flying || !F.placed || F.Q !== page) return false; const [p, q] = F.frame.map(b => box(b.i)); return p[0] < 1 && p[1] < 1 && q[2] > innerWidth - 1 && q[3] > innerHeight - 1 })
   // 一样东西在它那一页里排在哪：和页自己滑到哪没有关系
-  const laid = (page, spot) => { if (!spot?.isConnected || !page.nest) return {}; const r = spot.getBoundingClientRect(), o = page.nest.getBoundingClientRect(); return { page, spot, lay: [r.x - o.x, r.y - o.y], rank: ranked(spot, page.body), rides: s.flow.over(spot).length } }
+  const laid = (page, spot) => { if (!spot?.isConnected || !page.nest) return {}; const r = spot.getBoundingClientRect(), o = page.nest.getBoundingClientRect(); return { page, spot, top: page.body.scrollTop, under: under(page), lay: [r.x - o.x, r.y - o.y], rank: ranked(spot, page.body), rides: s.flow.over(spot).length } }
   // 脸不在的卡片，露着的替身
   const stand = n => { const g = n.querySelector(':scope>[data-k-ghost]'); return g && getComputedStyle(g).visibility === 'visible' ? g : null }
   // 套在外面的几层，每层正放着什么。by：左上两条边归哪几层管，右下两条边归哪几层管
   const layers = l => new Map(l.map(([key, el]) => [key, Object.fromEntries([['born', el.born], ...['x', 'y', 'scale'].map(k => { const c = el.cells.get(k), l = c && s.R.slots.get(el.born + ':' + c.css); return [k, l && (ours(l) ? pic(l) : hand(l))] })])]))
+  // 跟着滚的那一层：窗往回收时带着整扇窗，往外开时只带着脸。不是内核的动画，数照滚动量算。两边都写上，没挂的是 0，差多少才算得进去
+  const roll = (F, all) => { const { ride: r } = F, o = r && (all || r.back) ? r.by : { x: 0, y: 0 }, one = v => ({ at: () => v, steps: [], from: null }); return ['跟', { born: '跟', x: one(o.x), y: one(o.y) }] }
   const eyes = () => {
     const out = new Map(); for (const F of D.faces.values()) {
-      if (F.flying && !F.placed) continue; const at = {}, by = {}, spot = F.flying ? null : F.B?.place, page = ['页', (F.live === 'B' ? F.P : F.Q).el], frame = F.flying && F.frame.slice(0, 3).map((b, i) => ['框' + i, b.el]); if (F.flying) { const [p, q] = F.frame.map(b => box(b.i)); at.窗 = [p[0], p[1], q[2], q[3]]; by.窗 = [layers(frame.slice(0, 1)), layers(frame.slice(0, 2))] } // 飞着的，窗和脸都在“页自己浮的那几像素”外面，不算那一层
+      if (F.flying && !F.placed) continue; const at = {}, by = {}, spot = F.flying ? null : F.B?.place, page = ['页', (F.live === 'B' ? F.P : F.Q).el], frame = F.flying && F.frame.slice(0, 3).map((b, i) => ['框' + i, b.el]); if (F.flying) { const [p, q] = F.frame.map(b => box(b.i)); at.窗 = [p[0], p[1], q[2], q[3]]; by.窗 = [1, 2].map(n => new Map([...layers(frame.slice(0, n)), roll(F)])) } // 飞着的，窗和脸都在“页自己浮的那几像素”外面，不算那一层
       const l = [...F.box.querySelectorAll('.song>*')], w = F.flying && F.twin ? [...F.twin.querySelectorAll('.song>*')] : [], pane = F.flying && [...F.blocks.values()].find(b => b.pane)?.pane
       l.forEach((n, i) => {
         if (n.tagName === 'SMALL' || n.classList.contains('disc')) return; const k = n.className || n.tagName, t = w[i], cut = n.tagName === 'IMG' && pane, twin = !cut && t?.style.visibility === 'visible' && +getComputedStyle(t).opacity > .5
         if (cut) { const c = pane.bits.slice(-3, -1).map(b => box(b.i.firstElementChild?.hasAttribute('data-k-bit') ? b.i.firstElementChild : b.i)); at[k] = [c[0][0], c[0][1], c[1][2], c[1][3], ''] } else at[k] = box(twin ? t : n).concat(twin ? '换' : '')
-        if (F.flying) { const own = [...F.blocks].filter(([, b]) => cut ? b.pane : b.node === (twin ? t : n)).map(([key, b]) => [key, b.el]), all = [...frame, ['脸', F.face]]; by[k] = cut ? [layers([...all, ...own.slice(0, -2)]), layers([...all, ...own.slice(0, -1)])] : Array(2).fill(layers([...all, ...own])) } else by[k] = Array(2).fill(layers([page, ...(spot ? riding(spot) : [])]))
+        if (F.flying) { const own = [...F.blocks].filter(([, b]) => cut ? b.pane : b.node === (twin ? t : n)).map(([key, b]) => [key, b.el]), all = [...frame, ['脸', F.face]]; const tied = l => new Map([...layers(l), roll(F, true)]); by[k] = cut ? [tied([...all, ...own.slice(0, -2)]), tied([...all, ...own.slice(0, -1)])] : Array(2).fill(tied([...all, ...own])) } else by[k] = Array(2).fill(layers([page, ...(spot ? riding(spot) : [])]))
       }); out.set(F.id + F.P.key + F.Q.key, { F, at, by, el: F.box, flying: F.flying, wait: F.wait, ...laid(F.P, spot) })
     } // 还没端起来的：眼前这一页里的卡片，跟着整页的内容滑
     if (s.at.phase === 'shown' && s.at.sheet && +getComputedStyle(s.at.sheet).opacity > .05) { // 还没进场的不算：React 刚放进来，一次都没画过
@@ -82,6 +86,8 @@ const play = async (seed, rounds) => {
   // 眼前这一页里，看得见的卡片都得有内容：活的在，或者替身露着。脸正往回飞的，那张本来就空着
   const blank = () => { for (const F of D.faces.values()) if (F.flying && F.S.ghost?.hasAttribute('data-k-seen') && !bad.has('露' + F.id)) { bad.add('露' + F.id); say('脸在飞，拿来量的替身却露着', [F.id, F.Q.key + '→' + F.P.key, F.goal]) }
     for (const F of D.faces.values()) if (F.flying && F.placed && !bad.has('层' + F.clock) && F.frame.slice(0, 3).every(b => s.R.slots.get(b.el.born + ':translate')?.steps.every(p => p.sure) ?? true)) { const t = s.E.now(), d = ['x', 'y'].map(k => F.frame.slice(0, 3).reduce((x, b) => x + b.el.cell(k).y(t), 0)); if (Math.hypot(...d) > 1) { bad.add('层' + F.clock); say('裁窗的三层没对齐', [F.id, F.goal, ...d.map(x => +x.toFixed(1))]) } } // 三层的偏移加起来是 0，窗里的内容才不跟着偏。几时开始还没听到的先不比：每层各估各的，账上会差一格，画面上不差
+    // 从同一页里点开的，后点的一开，先点的就得往回退：同时只有一扇在往外开
+    { const from = new Map(); for (const F of D.faces.values()) if (F.flying && F.goal === 'B') { const G = from.get(F.Q), k = '两扇' + F.Q.key; if (G && !bad.has(k)) { bad.add(k); say('同一页里有两扇窗在往外开', [F.Q.key, G.id, F.id]) } from.set(F.Q, F) } }
     // 刚离开、又不淡的页，要靠眼前这一页盖住，不能反过来压在它上面
     for (const Q of s.pages.values()) if (Q !== s.at && Q.phase === 'leaving' && Q.leave && (Q.z ?? 0) > (s.at.z ?? 0) && (Q.el.cells.get('opacity')?.top.to ?? 1) > .5 && !bad.has('压' + Q.key + s.at.key)) { bad.add('压' + Q.key + s.at.key); say('不淡的页压在眼前这一页上面', [[Q.key, Q.z], [s.at.key, s.at.z], [...D.faces.values()].map(F => [F.Q.key + '→' + F.P.key, F.goal, F.flying, F.P.z])]) }
     for (const n of s.at.body?.querySelectorAll('[data-k-door]') ?? []) { if (n.querySelector(':scope>[data-k-box]') || stand(n)) continue; const F = [...D.faces.values()].find(F => F.door === n), r = n.getBoundingClientRect(); if (F?.flying && F.goal === 'S' || !(r.width && r.bottom > 0 && r.y < innerHeight && r.right > 0 && r.x < innerWidth)) continue; const k = '空' + n.dataset.kDoor + s.at.key; if (!bad.has(k)) { bad.add(k); say('路上有一张卡片空着', [n.dataset.kDoor, F && [F.Q.key + '→' + F.P.key, F.goal, F.flying]]) } } }
@@ -94,7 +100,7 @@ const play = async (seed, rounds) => {
           const r = p.stand ? byDoor.get(p.door) : byBox.get(p.el); if (!r || !p.el.isConnected && !p.stand || !r.el.firstElementChild?.checkVisibility({ contentVisibilityAuto: true })) continue
           if (p.F && !p.flying && !p.wait && r.door) { if (p.F.P.phase !== 'asleep') say('还露着就搬走了', [id, p.F.P.phase]); continue } // 坐着的那一页藏起来了，脸还回眼前这一页：原来的地方早被盖住，看得见的是替身，另比
           { const now = p.spot?.isConnected && p.page?.body ? ranked(p.spot, p.page.body) : null; if (now && Math.hypot(now[0] - p.rank[0], now[1] - p.rank[1]) >= 1 && (p.rides || r.rides || s.flow.over(p.spot).length)) continue } // 这一下里版面正好挪了、又由流动接着滑的：test/flow.mjs 逐帧看
-          const flow = laid(p.page, p.spot).lay?.map((x, i) => x - p.lay[i]) ?? [0, 0]; if (!(Math.abs(flow[0]) < .5 && Math.abs(Math.abs(flow[1]) - 96) < .5)) flow.fill(0) // 通知正好在这一下里到，整页当场往下挪 96，不是引擎挪的
+          const flow = laid(p.page, p.spot).lay?.map((x, i) => x - p.lay[i]) ?? [0, 0]; const went = p.under && p.page.body ? p.page.body.scrollTop - p.top : 0; if (!(Math.abs(flow[0]) < .5 && (Math.abs(Math.abs(flow[1]) - 96) < .5 || (went && Math.abs(flow[1] + went) < .5)))) flow.fill(0) // 通知正好在这一下里到，整页当场往下挪 96，不是引擎挪的。went：窗还整个盖着，底下那页先滚到要收回去的那张卡片，看不见的。没盖严就滚，那是真跳
           for (const k in p.at) {
             if (p.wait && !r.wait) continue; const u = p.at[k], v = r.at[k], land = p.flying && !r.flying, lift = !p.flying && r.flying; if (!v || (!land && u[4] !== v[4]) || u[0] === u[2] || !(u[2] > 0 && u[3] > 0 && u[0] < innerWidth && u[1] < innerHeight)) continue
             const A = p.by[k] ?? none, B = r.by[k] ?? none, sure = [0, 1].map(i => due(A[i], B[i], q, now, land ? '坐下' : lift ? '端起' : '')), wide = Math.max(u[2] - u[0], u[3] - u[1]); cmp++
@@ -134,7 +140,7 @@ export async function walk(srv, count = 20, from = 1) {
   const seeds = Array.from({ length: +count }, (_, i) => +from + i), queue = [...seeds], t0 = Date.now(); let bad = 0, sum = { ops: 0, acts: 0, books: 0, swaps: 0 }
   await Promise.all(Array.from({ length: Math.min(+process.env.JOBS || 4, queue.length) }, async () => { for (let seed; (seed = queue.shift()) !== undefined;) {
     const L = await lab({ alone: false }), errs = []; try {
-      const p = await L.browser.newPage(); p.on('pageerror', e => errs.push(String(e.stack ?? e).slice(0, 400))); p.on('console', m => { if (m.type() === 'error') errs.push(m.text().slice(0, 300)) }); await p.goto(srv.url + '/?long'); await p.waitForFunction('window.lab?.stage?.begun'); await sleep(300)
+      const p = await L.browser.newPage(); p.on('pageerror', e => errs.push(String(e.stack ?? e).slice(0, 400))); p.on('console', m => { if (m.type() === 'error') errs.push(m.text().slice(0, 300)) }); await p.goto(srv.url + '/?long'); await p.waitForFunction('window.lab?.stage?.begun'); await sleep(300); await p.waitForFunction('!lab.stage.beat && !lab.stage.R.raf') // 直接打开的那一页自己要浮上来，等它停稳再开始
       const r = await p.evaluate(play, seed, 3).catch(e => ({ odd: [{ what: '页面没了', x: String(e).slice(0, 300) }] })); for (const k in sum) sum[k] += r[k] ?? 0; if (!r.odd.length && !errs.length) continue; bad++; console.log('✗ 种子', seed, errs.slice(0, 2).join('；')); for (const o of r.odd.slice(0, 4)) console.log('   ', JSON.stringify(o).slice(0, 900))
     } finally { await L.close() }
   } })); console.log(`${bad ? '✗' : '✓'} ${seeds.length} 个种子，有毛病的 ${bad}。做了 ${sum.acts} 下，动手前后比了 ${sum.ops} 样，换动画 ${sum.swaps} 次，对账 ${sum.books} 笔，用 ${((Date.now() - t0) / 1000).toFixed(0)} 秒`); return bad

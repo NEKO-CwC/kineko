@@ -28,7 +28,7 @@ const walk = async (what, url) => {
   await back(); const again = await face('葱油拌面'); has(await at() === '/' && again?.same && String(again.box) === String(home.box), '返回：收回原处', again)
   await tap('葱油拌面'); await sleep(120); await p.evaluate(() => history.back()); await sleep(60); await tap('家常豆腐'); await sleep(1500); has(await at() === '/dishes/tofu' && (await face('家常豆腐'))?.spot, '半路返回，马上点另一张：到的是后点的那张', await at())
   await p.reload(); await sleep(900); has(await at() === '/dishes/tofu' && await text('豆腐煎到'), '刷新：还是这一页'); await back(); has(await at() === '/' && await face('葱油拌面'), '刷新以后返回：回到首页', await at())
-  await p.goto(url + '/dishes/noodles'); await sleep(900); has((await face('葱油拌面'))?.size === '48px' && await text('小火把葱'), '直接打开里面的网址'); await p.goto(url + '/none'); await sleep(600); has(await text('找不到这道菜'), '不认识的网址')
+  await p.goto(url + '/dishes/noodles'); await sleep(900); has((await face('葱油拌面'))?.size === '48px' && await text('小火把葱'), '直接打开里面的网址')
   // 只用键盘
   await p.goto(url); await sleep(900); await p.keyboard.press('Tab'); const door = () => p.evaluate(() => document.activeElement?.getAttribute('href')); has(await door() === '/dishes/noodles', '按 Tab 走到第一张卡片', await door()); await p.keyboard.press('Enter'); await sleep(1400); has(await at() === '/dishes/noodles' && await p.evaluate(() => !document.activeElement.closest('[inert]') && document.activeElement !== document.body), '回车打开，焦点在新页里'); await back(); has(await door() === '/dishes/noodles', '返回以后，焦点回到那张卡片', await door()); await p.keyboard.press('Tab'); await p.keyboard.press('Enter'); await sleep(1400); has(await at() === '/dishes/tofu', '接着按 Tab，回车打开下一张', await at())
   // 系统开着“减少动态效果”

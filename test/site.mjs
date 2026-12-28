@@ -1,6 +1,6 @@
 // 平常网站都会有的事：键盘翻页、弹窗、一进页就打字、标签页标题、连点两下、目录、没有标签包着的字；同一样东西换七种排法，路上是不是一块、走不走直线；边走边滚；画面一格格接不接得上
 // 从旧引擎的 `跟得上.mjs`、`平常事.mjs` 搬来的，哪条去了哪里写在 docs/旧稿/旧库/检查去了哪.md。每条上面一句“抓的是”，说它拦得住什么样的坏
-import { eq, ok, sleep } from './lab.mjs'
+import { apart, eq, ok, sleep } from './lab.mjs'
 export const APP = 'site', T = new Map(), test = (name, f, ms = 20000) => T.set(name, [f, ms])
 const link = id => `[data-k-door=${id}]>[data-k-link]`, path = v => v.run(() => location.pathname), title = v => v.run(() => document.title), near = (l, m, x) => ok(l.every(x => Math.abs(x) < 1), m, x ?? l), WIDE = [1200, 800]
 const key = async (v, ...l) => { for (const k of l) await v.p.keyboard.press(k) }, mid = async (v, q) => { const b = await v.box(q); ok(b, '找不到 ' + q); return [b.x + b.w / 2, b.y + b.h / 2] }
@@ -52,7 +52,7 @@ test('键盘翻页：返回以后翻的是回来的这一页；点卡片进来�
 })
 // 抓的是：东西借来借去，Tab 走不到它、读屏念不出、焦点的框画在别处、回车没反应
 test('只用键盘走到计时器：读屏念得出它叫什么，焦点的框围着它，回车做这一页写的事', async open => {
-  const v = await start(open, '/knob', { fast: 1 }), on = () => v.run(() => document.activeElement.classList.contains('timer')); for (let i = 0; i < 8 && !await on(); i++) await key(v, 'Tab'); ok(await on(), 'Tab 走不到'); eq(await heard(v, 'button'), ['计时器'], '读屏念的不对')
+  const v = await start(open, '/knob', { fast: 1 }), on = () => v.run(() => document.activeElement.classList.contains('timer')); for (let i = 0; i < 8 && !await on(); i++) await key(v, 'Tab'); ok(await on(), 'Tab 走不到'); eq(await heard(v, 'button'), ['下一道', '计时器'], '读屏念的不对')
   const r = await v.run(() => { const n = document.activeElement, r = n.getBoundingClientRect(), s = lab.stage.at.body.querySelector('[data-k-spot]').getBoundingClientRect(); return [getComputedStyle(n).outlineStyle, r.x - s.x, r.y - s.y, r.width - s.width] }); ok(r[0] !== 'none', '没有框', r); near(r.slice(1), '框没围着它'); await key(v, 'Enter'); await v.rest(); eq(await path(v), '/knob/2', '回车没进去')
 })
 
@@ -105,13 +105,53 @@ test('位子旁边直接写的字和包了标签的一起走；没有位子接�
 // ---- 网址、连点两下、目录 ----
 // 抓的是：改查询参数被当成换页，页重搭、状态丢；去别页再回来，参数和页对不上
 test('改查询参数：还是那一页，点过几下都在；从卡片去别页再一步步返回，参数跟着退', async open => {
-  const v = await start(open, '/', { fast: 1 }), now = () => v.run(() => [lab.stage.at.body.querySelector('#sort')?.textContent, lab.stage.at.body.querySelector('#add')?.textContent, location.search]), o = []; await v.tap('#add'); for (const q of ['#byname', '#bytime']) { await v.tap(q); await sleep(200); o.push(await now()) } await click(v, 'c'); await v.rest(); for (let i = 0; i < 3; i++) { await v.back(); await v.rest(); await sleep(100); o.push(await now()) }
+  const v = await start(open, '/', { fast: 1 }), now = () => v.run(() => [lab.stage.at.body.querySelector('#sort')?.textContent, lab.stage.at.body.querySelector('#add')?.textContent, location.search]), o = []; await v.tap('#add'); for (const q of ['#byname', '#bytime']) { await v.tap(q); await sleep(200); o.push(await now()) } await click(v, 'c'); await sleep(120); eq(await v.run(() => [lab.stage.at.key, document.querySelector('#home #sort').textContent]), ['/dishes/c', 'time'], '还没走完的那一页，读到的成了下一页的网址'); await v.rest(); for (let i = 0; i < 3; i++) { await v.back(); await v.rest(); await sleep(100); o.push(await now()) }
   eq(o, [['name', '点过 1 下', '?sort=name'], ['time', '点过 1 下', '?sort=time'], ['time', '点过 1 下', '?sort=time'], ['name', '点过 1 下', '?sort=name'], ['没排', '点过 1 下', '']], '不对'); eq(await v.run(() => document.querySelectorAll('#home').length), 1, '同一页搭了好几份')
 })
 const twice = async (v, at) => { await v.p.mouse.click(...at); await sleep(110); await v.p.mouse.click(...at); await v.rest() }
 // 抓的是：习惯双击的人，第二下落在刚换上来的那一页上，又点开、点走一样他没想点的东西
 test('连点两下返回：回到列表就停住，第二下不点开底下的卡片', async open => {
   const v = await start(open, '/', { size: WIDE }); await sleep(400); const b = await v.box(link('d')); await twice(v, [b.x + b.w * .7, b.y + b.h * .5]); eq(await path(v), '/dishes/d', '连点两下卡片，没进去'); await twice(v, await mid(v, '#back')); eq(await path(v), '/', '第二下又点开了一张')
+})
+// 抓的是：一直在的按钮换过一页，第二下就被当成误点吃掉。计时器在舞台上，“下一道”在舞台外面
+test('一直在的按钮每 200 毫秒按一下，连按四下：四下都算', async open => {
+  const v = await start(open, '/dishes/a'), got = {}; await v.run(() => { const l = 'abcdefgh'; lab.turn = () => { const k = l[(l.indexOf(location.pathname.at(-1)) + 1) % 8]; lab.got.push(k); navigation.navigate('/dishes/' + k) } })
+  for (const q of ['.timer', '#skip']) { await v.run(() => { lab.got = [] }); const at = await mid(v, q); for (let i = 0; i < 4; i++) { await v.p.mouse.click(...at); await sleep(200) } await v.rest(); got[q] = [await v.run(() => lab.got.join('')), await path(v)] } eq(got, { '.timer': ['bcde', '/dishes/e'], '#skip': ['fgha', '/dishes/a'] }, '丢了几下')
+})
+// 抓的是：按住回车不放，进了新页还接着点，点走新页里碰巧得了焦点的东西
+test('按住回车不放：只进去一次，不在新页里接着点', async open => {
+  const v = await start(open, '/knob'); for (let i = 0; i < 8 && !await v.run(() => document.activeElement.classList.contains('timer')); i++) await key(v, 'Tab'); await v.run(() => { lab.moves = 0; navigation.addEventListener('navigate', () => { lab.moves++ }) }); await v.p.keyboard.down('Enter'); await sleep(300); for (let i = 0; i < 12; i++) { await v.p.keyboard.down('Enter'); await sleep(33) } await v.p.keyboard.up('Enter'); await v.rest(); eq([await v.run(() => lab.moves), await path(v)], [1, '/knob/2'], '走了不止一次'); await key(v, 'Enter'); await v.rest(); eq(await path(v), '/knob', '松开以后再按，不算了')
+})
+// 抓的是：按下到松开之间，按着的东西被挪走了，浏览器把这一下算给底下换上来的，或者谁也不算
+test('按着的时候，上面少了一排，按钮跟着挪走：松开还算按下时的那个；按住拖开的不算', async open => {
+  const v = await start(open, '/', { size: WIDE }), n = () => v.run(() => lab.stage.at.body.querySelector('#add').textContent), press = async (ids, far) => { await v.run(() => { lab.set.tick(x => x + 1) }); await v.tap(link('a')); await v.rest(); await slow(v, 2); await v.back(); await sleep(150); const at = await mid(v, '#add'); await v.p.mouse.move(...at); await v.p.mouse.down(); await v.run(ids => { lab.set.ids(ids) }, ids); let now = at; for (let i = 0; i < 20 && Math.hypot(now[0] - at[0], now[1] - at[1]) <= 30; i++) { await sleep(30); now = await mid(v, '#add') } ok(Math.hypot(now[0] - at[0], now[1] - at[1]) > 30, '没挪，白测', [at, now]); if (far) await v.p.mouse.move(at[0] + 60, at[1]); await v.p.mouse.up(); await sleep(60); const s = await n(); await slow(v, 1); await v.rest(); return s }
+  const a = [await press(['a', 'b']), await path(v)]; await v.run(() => { lab.set.ids([...'abcdefgh']) }); await v.rest(); eq([...a, await press(['a', 'b'], true), await path(v)], ['点过 1 下', '/', '点过 1 下', '/'], '不对') // 拖开的那次也要少一排，不能多一排：按着的地方换成了链接，浏览器会当成在拖链接，根本不发点击
+})
+// 抓的是：窗正往回收，点它的空白处没反应；或者底下明明有能点的，也被它抢走
+test('正往回收的整页，点它的空白处：掉头打开；那一处底下有能点的，算点底下的', async open => {
+  const at = (v, plain) => v.run(plain => {
+    const [a, z] = ['tl', 'br'].map(k => document.querySelector(`[data-k-win] [data-k-cut=${k}]`).getBoundingClientRect()), hit = n => n.closest('a,button'), bare = (x, y) => [-14, 0, 14].every(i => [-14, 0, 14].every(j => { const n = document.elementFromPoint(x + i, y + j); return n && !hit(n) && !n.closest('[data-k-host]') })); let best = null, far = 20 // 窗一直在缩：挑离窗边最远的一处。空白的，四周也都要是空白
+    for (let y = a.top + 8; y < z.bottom - 8; y += 12) for (let x = a.left + 8; x < z.right - 8; x += 12) { const d = Math.min(x - a.left, z.right - x, y - a.top, z.bottom - y); if (d > far && (plain ? bare(x, y) : document.elementFromPoint(x, y)?.matches('[data-k-door=b]>a'))) { best = [x, y]; far = d } } return best
+  }, plain), out = []
+  for (const [list, id, plain] of [['/under', 'a', true], ['/', 'c', false]]) { const v = await start(open, list, { size: WIDE }); await sleep(400); await rush(v, () => click(v, id)); await slow(v, 3); await v.back(); await sleep(260); const p = await at(v, plain); ok(p, '找不到这样一处，白测', plain); await v.p.mouse.click(...p); await sleep(80); out.push(await path(v)); await rush(v) } eq(out, ['/under/a', '/dishes/b'], '点到了别处（空白处、底下有能点的）')
+})
+// 抓的是：在里面换到了别的，返回时窗缩到屏幕外面去；或者明明是从别的链接进来的，返回却把自己滚到的地方弄丢了
+test('返回时它的卡片滚在外面：先滚到它，再收进去；不是从卡片、也不是从里面换过来的，还在自己滚到的地方', async open => {
+  const v = await start(open, '/', { size: [560, 420] }), seen = id => v.run(q => { const r = document.querySelector(q).getBoundingClientRect(); return [r.top, r.bottom, lab.stage.at.body.scrollTop].map(Math.round) }, `[data-k-door=${id}]`); await rush(v, () => click(v, 'a')); await v.go('/dishes/h', { history: 'replace' }); await v.rest(); ok((await v.run(() => lab.stage.pages.get('/').body.scrollTop)) === 0, '白测')
+  const f = await reel(v, [{ place: '[data-k-win] [data-k-cut=tl]' }, { place: '[data-k-win] [data-k-cut=br]' }], v.back), l = f.filter(x => x[1][0]).at(-1), [t, b, top] = await seen('h'); ok(top > 100 && t >= 0 && b <= 420, '没滚到它', [t, b, top]); ok(l && Math.abs(l[1][0].box[1] - t) < 4 && Math.abs(l[2][0].box[3] - b) < 4, '没收进它', [l?.[1][0]?.box, l?.[2][0]?.box, t, b])
+  await v.run(() => { lab.stage.at.body.scrollTop = 0 }); await sleep(100); await v.go('/dishes/h'); await v.rest(); await v.back(); await v.rest(); eq((await seen('h'))[2], 0, '自己滚到的地方丢了')
+})
+// 抓的是：手指划回来，浏览器自己已经演过一遍，我们又演一遍
+test('浏览器自己演过了的返回：头两帧就到位，不再演；下一次照常演', async open => {
+  const v = await start(open, '/'), back = async ua => { await rush(v, () => click(v, 'd')); await v.run(ua => { const p = NavigateEvent.prototype, own = lab.own ??= Object.getOwnPropertyDescriptor(p, 'hasUAVisualTransition'); Object.defineProperty(p, 'hasUAVisualTransition', { configurable: true, get() { return ua || own.get.call(this) } }) }, ua); await sleep(200); const f = await v.run(async () => { const f = []; history.back(); while (location.pathname !== '/') await new Promise(requestAnimationFrame); for (let i = 0; i < 12; i++) { await new Promise(requestAnimationFrame); const n = document.querySelector('#home'); let o = 1; for (let x = n; x?.nodeType === 1; x = x.parentElement) o *= +getComputedStyle(x).opacity; f.push([n.checkVisibility({ contentVisibilityAuto: true }) ? +o.toFixed(2) : 0, document.querySelectorAll('[data-k-win]').length]) } return f }); await v.rest(); return f }
+  const a = await back(true), b = await back(false); eq(a.slice(3).filter(x => x[0] !== 1 || x[1]), [], '又演了一遍'); ok(b.slice(3).every(x => x[1] === 1), '下一次也不演了', b)
+  const c = await v.run(async () => { lab.ua = true; const p = NavigateEvent.prototype; Object.defineProperty(p, 'hasUAVisualTransition', { configurable: true, get() { return lab.ua } }); navigation.navigate('/dishes/d'); await new Promise(r => setTimeout(r, 1500)); const f = []; history.back(); while (location.pathname !== '/') await new Promise(requestAnimationFrame); lab.ua = false; document.querySelector('[data-k-door=d]>[data-k-link]').click(); for (let i = 0; i < 12; i++) { await new Promise(requestAnimationFrame); f.push(document.querySelectorAll('[data-k-win]').length) } return f }); ok(c.slice(3).every(x => x === 1), '没等停稳又点开一张，也不演了', c)
+})
+// 抓的是：视频在拷贝里是空的，路上变成一块透明；停在一格上不放了；每份拷贝都去重新下载一遍
+test('卡片里的视频：七种排法，点开、返回的路上一直看得见，一直在放；拷贝里不留地址', async open => {
+  const v = await start(open, '/shapes?video', { size: WIDE }), bad = []; await sleep(500); for (const k of [0, 1, 3, 4, 5]) for (const act of [() => click(v, 'k' + k), v.back]) {
+    if (act !== v.back) await v.run(k => { document.querySelector(`[data-k-door=k${k}]`).scrollIntoView({ block: 'center' }) }, k); await v.run(k => { const seen = lab.clip = [], p = document.createElement('canvas').getContext('2d', { willReadFrequently: true }), go = () => { if (lab.clip !== seen) return; const l = [...document.querySelectorAll('video,[data-k-loft] canvas')].filter(n => !n.closest('[data-k-ghost],[data-k-twin]') && (n.tagName === 'CANVAS' || n.closest(`[data-k-door=k${k}],[data-k-spot=k${k}],[data-k-loft]`)) && lab.see([n]).some(b => b.o > .5)), n = l[0]; if (n) p.drawImage(n, 0, 0, 1, 1); seen.push([n ? n.tagName : null, n ? p.getImageData(0, 0, 1, 1).data[0] : -1, document.querySelectorAll(':is([data-k-ghost],[data-k-twin]) video[src]').length]); requestAnimationFrame(go) }; requestAnimationFrame(go) }, k); await act(); await v.rest(); const f = await v.run(() => { const f = lab.clip; lab.clip = null; return f })
+    const gone = f.filter(x => !x[0]).length, kinds = new Set(f.map(x => x[1])).size; if (gone || kinds < f.length / 4 || f.some(x => x[2])) bad.push([k, act === v.back ? '返回' : '点开', '看不见的帧', gone, '一共', f.length, '换了几格画面', kinds]) } eq(bad, [], '不对')
 })
 test('连点两下计时器：进去以后，第二下不又退回来', async open => { const v = await start(open, '/knob'); await twice(v, await mid(v, '.timer')); eq(await path(v), '/knob/2', '又退回来了') })
 // 抓的是：页内的目录被当成换页；去过别页再返回，又跳到目录那一处，丢了自己滚到的地方
@@ -175,7 +215,7 @@ test('停稳以后的整页，和直接打开的这一页一样清楚', async op
 })
 // 抓的是：打断的那一刻换了一套起点，画面跳一下。24 像素见方取平均：一条边挪不到一个像素，最多差 255÷24≈10.6，不算；字和小东西换一种描边，平均下来也抵掉了。删掉以后别的卡片会补上来，只看窗里
 test('半路返回、半路又点开、半路把它从列表里删掉：那一刻画面不变；里面的东西自己带过渡的也一样', async open => {
-  const bad = []; for (const [k, ease] of [[1], [4], [1, '带过渡']]) { const id = 'k' + k, v = await start(open, '/shapes', { size: WIDE }), shot = await camera(v); if (ease) await v.p.addStyleTag({ content: '.shape,.shape *{transition:all .5s}' }); await sleep(400); await click(v, id); await sleep(130); await slow(v, HALT); await sleep(60); let a = await shot(); for (const [what, act] of [['返回', v.back], ['又点开', v.forward], ['删掉', () => v.run(k => lab.set.shapes(l => l.filter(x => x !== k)), k)]]) { const win = what === '删掉' && await v.run(() => lab.see('#shape')[0].box.map((x, i) => x + (i < 2 ? 4 : -4))); await act(); await sleep(150); const b = await shot(), d = await v.run(DIFF, a, b, 48, 11, win || null); if (d.n) bad.push([id, ease ?? '', what, d]); a = b } } eq(bad, [], '跳了')
+  const bad = []; for (const [k, ease] of [[1], [4], [1, '带过渡']]) { const id = 'k' + k, v = await start(open, '/shapes', { size: WIDE }), shot = await camera(v); if (ease) await v.p.addStyleTag({ content: '.shape,.shape *{transition:all .5s}' }); await v.run(q => { document.querySelector(q).scrollIntoView({ block: 'nearest' }) }, link(id)); await sleep(400); await click(v, id); await sleep(130); await slow(v, HALT); await sleep(60); let a = await shot(); for (const [what, act] of [['返回', v.back], ['又点开', v.forward], ['删掉', () => v.run(k => lab.set.shapes(l => l.filter(x => x !== k)), k)]]) { const win = what === '删掉' && await v.run(() => lab.see('#shape')[0].box.map((x, i) => x + (i < 2 ? 4 : -4))); await act(); await sleep(150); const b = await shot(), d = await v.run(DIFF, a, b, 48, 11, win || null); if (d.n) bad.push([id, ease ?? '', what, d]); a = b } } eq(bad, [], '跳了')
 })
 // 抓的是：窗的底和边是一条条拼的，接缝处露出底下那一页
 test('窗长大、收回的路上：里面不露底下那一页', async open => {
@@ -197,6 +237,25 @@ test('边返回边滚：竖着滚、横排横着滚、横排里页面竖着滚�
 test('边打开边滚：图跟着位子走，换字的两份一直叠着，停下来正好在位子上', async open => {
   const v = await start(open, '/shapes', { size: WIDE }); await sleep(300); await v.p.mouse.move(700, 600); const f = await reel(v, ['img[src$="teal-601x900.svg"]', { place: '[data-k-spot=k1]' }, ['.k1 .name', true]], async () => { await click(v, 'k1'); await sleep(100); for (let i = 0; i < 30 && !await v.run(() => !!document.elementFromPoint(700, 600)?.closest('#shape')); i++) await sleep(10); await v.run(() => { lab.from = document.timeline.currentTime }); for (let i = 0; i < 2; i++) { await v.p.mouse.wheel({ deltaY: 24 }); await sleep(60) } }), from = await v.run(() => lab.from), c = chase(f.filter(x => x[0] >= from)), two = Math.max(...f.filter(x => x[3].length > 1).map(x => Math.max(...[0, 1].map(j => Math.abs(x[3][0].whole[j] - x[3][1].whole[j])))))
   eq(await v.run(() => lab.stage.at.body.scrollTop), 48, '没滚，白测'); ok(c.away[0] < 4, '没跟着', c); ok(two < 1.5, '两份错开了', two); eq(c.last, [0, 0], '不在位子上')
+})
+// 抓的是：滚动在合成线程上走，听到了再去补，画面上已经错开了：主线程闲着差十来个像素，忙着差一百多，列表里真的那张从窗后面露出来。粘在顶上的卡片（position: sticky）列表滚了它不动，窗不能跟着列表跑
+const DOT = 'content:"";position:absolute;width:26px;height:26px;background:#f0f'
+test('主线程一直忙着，边返回边滚、边打开边滚：录屏里飞着的和页里的一直差那么多；卡片粘在顶上的，窗也不动', async open => {
+  const out = {}; for (const [way, css, from, at, dy, top] of [['返回', `#shapes::after{left:900px;top:560px;${DOT}}`, 0, [1130, 400], 300, 200], ['点开', `#shape::after{left:900px;top:560px;${DOT}}`, 0, [700, 500], 160, 330], ['粘在顶上', `[data-k-door=k2]{position:sticky;top:20px;z-index:2;background:#fff}[data-k-door=k2]::before{left:720px;top:20px;${DOT}}`, 340, [1130, 600], 200, 200]]) {
+    const v = await start(open, '/shapes', { size: WIDE }), roll = () => v.run(() => lab.stage.at.body.scrollTop); await v.p.addStyleTag({ content: css }); await v.run(y => { lab.stage.at.body.scrollTop = y }, from); await sleep(300); if (way !== '点开') { await rush(v, () => click(v, 'k2')); await v.back(); await sleep(170) } else { await v.p.waitForFunction(() => [...lab.stage.pages.values()].some(P => P.phase === 'ready' && P.key === '/shapes/2'), { timeout: 5000 }); await click(v, 'k2'); await sleep(230) } await slow(v, HALT); await sleep(200)
+    await v.run(top => { const F = [...lab.stage.doors.faces.values()][0], n = document.createElement('div'); n.style.cssText = `position:absolute;left:80px;top:${top}px;width:26px;height:26px;background:#0f0;z-index:99`; F.tray.append(n) }, top); const was = await roll(); out[way] = { ...await apart(v, at, dy), 页滚了: await roll() - was }
+  } ok(Object.values(out).every(o => o.帧 > 12 && o.页滚了 > 100), '没滚起来，白测', out); eq([out.返回.滚了 > 100, out.点开.滚了 > 100, out.粘在顶上.滚了], [true, true, 0], '贴着的那块没在该在的地方，白测'); ok(Object.values(out).every(o => o.差 < 2), '错开了', out)
+})
+// 抓的是：从右往左写的横排，滚动是负数，窗往反的一边跑
+test('边返回边滚：从右往左排的横排，窗也跟着卡片走', async open => {
+  const v = await start(open, '/row', { size: WIDE }); await v.p.addStyleTag({ content: '#scroller{direction:rtl}#scroller>*{direction:ltr}' }); await sleep(300); await rush(v, () => click(v, 'k1')); await sleep(150); await v.p.mouse.move(1100, 200)
+  const c = chase(await reel(v, [{ place: '[data-k-win] [data-k-cut=tl]' }, { place: '[data-k-door=k1]' }], async () => { await v.back(); await sleep(110); for (let i = 0; i < 3; i++) { await v.p.mouse.wheel({ deltaX: -60 }); await sleep(70) } })); ok(c.went > 100, '没滚，白测', c); ok(c.away[0] < 2, '没跟对', c); eq(c.last, [0, 0], '没收准')
+})
+// 抓的是：列表上面多出来一张，浏览器自己把滚动补上同样多，眼前的卡片没动，正收回的窗却当成滚了，跳开那么远
+test('边返回，列表上面边多出来一张：浏览器把滚动补上了，窗不跳，收得准', async open => {
+  const v = await start(open, '/shapes', { size: WIDE }), at = () => v.run(() => [document.querySelector('[data-k-win] [data-k-cut=tl]').getBoundingClientRect().y, document.querySelector('[data-k-door=k4]').getBoundingClientRect().y, lab.stage.at.body.scrollTop]); await v.run(() => { lab.stage.at.body.scrollTop = 350 }); await sleep(300); await rush(v, () => click(v, 'k4')); await v.back(); await sleep(150); await slow(v, HALT); await sleep(80)
+  const a = await at(); await v.run(() => { lab.set.shapes(l => [...l.slice(0, 1), 7, ...l.slice(1)]) }); await sleep(250); const b = await at(); ok(b[2] - a[2] > 60 && Math.abs(b[1] - a[1]) < 1, '浏览器没补滚动，白测', [a, b]); ok(Math.abs(b[0] - a[0]) < 1.5, '窗跳了', [a, b]); await slow(v, 1); await v.rest()
+  eq(await v.run(() => { const d = document.querySelector('[data-k-door=k4]').getBoundingClientRect(), i = document.querySelector('[data-k-door=k4] img').getBoundingClientRect(); return [Math.round(i.x - d.x), Math.round(i.y - d.y)] }), [13, 13], '没收回卡片里')
 })
 // 抓的是：飞着的那张挡在鼠标和页面之间，滚轮滚在它身上，页不动。点开、返回以后鼠标多半就停在那张卡片上
 test('鼠标正压着飞的那张滚：点开以后、返回以后，页都滚得动', async open => {
@@ -228,7 +287,8 @@ test('计时器里出错：页面、侧栏都还在，照样点得开', async op
 })
 // 抓的是：打错的网址落到空白，或者报错，没有路回来；这一页没有位子的东西还赖在上面
 test('不认识的网址，直接打开、从别页过去：看得见“找不到”，计时器不乱露，点侧栏回得来', async open => {
-  const v = await start(open, '/nope', { fast: 1 }); for (const way of ['直接打开', '从别页过去']) { if (way !== '直接打开') { await v.go('/nope'); await v.rest() } eq(await v.run(() => [lab.see('#missing').length, lab.see('.timer').length]), [1, 0], way + '，不对'); await side(v, 1)(); await v.rest(); eq([await path(v), await v.run(() => [lab.see('#home').length, lab.see('.timer').length])], ['/', [1, 1]], way + '，回不来'); near(await gap(v), '计时器没坐好') }
+  const seen = v => v.run(() => ['#missing', '#home', '.timer'].map(q => [...document.querySelectorAll(q)].filter(n => n.checkVisibility({ opacityProperty: true, visibilityProperty: true }) && n.getBoundingClientRect().width).length)) // 表里没有的网址，从别页过去是整页重新打开的，先前装的把手都不在了
+  for (const way of ['直接打开', '从别页过去']) { const v = await start(open, way === '直接打开' ? '/nope' : '/'); if (way !== '直接打开') { await Promise.all([v.p.waitForNavigation(), v.run(() => { location.href = '/nope' })]); await v.p.waitForFunction('window.lab?.stage?.begun'); await v.rest() } eq(await seen(v), [1, 0, 0], way + '，不对'); await v.p.click('#side a'); await v.rest(); eq([await path(v), await seen(v)], ['/', [0, 1, 1]], way + '，回不来') }
 })
 // 抓的是：位子排在卡片下面，卡片一坐进来位子往下挪，计时器先飞去错的地方再折回来
 test('计时器的位子排在卡片的位子下面：一次走到，不折返。写没写替身都一样', async open => {

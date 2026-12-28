@@ -6,7 +6,7 @@ import json, os, statistics as st
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 DATA, TAB = os.path.join(HERE, '../datasets'), os.path.join(HERE, '../paper/tables')
-macros = {}
+os.makedirs(TAB, exist_ok=True); macros = {}
 
 def load(name):
     path = os.path.join(DATA, name)

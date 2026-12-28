@@ -8,7 +8,7 @@ const ok = (c, m, x) => { if (!c) throw new Error(m + ' ' + JSON.stringify(x)) }
 async function visit(L, url, at = '/') {
   const p = await L.browser.newPage(), bad = [], run = (f, ...a) => p.evaluate(f, ...a)
   p.on('pageerror', e => bad.push(String(e.stack ?? e).slice(0, 400))); p.on('console', m => { if (['error', 'warn'].includes(m.type())) bad.push(m.text().slice(0, 400)) })
-  await p.goto(url + at); await p.waitForFunction('window.lab?.stage?.begun'); await sleep(200)
+  await p.goto(url + at); await p.waitForFunction('window.lab?.stage?.begun'); await sleep(200); for (let i = 0; i < 40 && await run(() => lab.stage.beat || lab.stage.R.raf); i++) await sleep(50) // 直接打开的一页自己有进场，等它停稳
   await run(() => {
     // 活的那份：节点记个号。坐在哪、在不在飞，都从它身上看
     lab.mark = id => { const n = lab.stage.at.body.querySelector(`[data-k-door="${id}"]>[data-k-box] .song`); n.mark = id; return true }; lab.of = id => [...document.querySelectorAll(`.song[data-song="${id}"]`)].find(n => n.mark === id)
@@ -158,9 +158,9 @@ test('没备过的整页，点开只搭一遍', async open => { // 要真鼠标�
 test('整页来了，位子还没来：等它；来了接上', async open => {
   const v = await open('/?hold'), was = await use(v); await v.tap('a'); await sleep(1300); eq((await v.run(() => lab.seat('a'))).where, '路上', '没等'); await v.film('a'); await v.run(() => lab.come()); await v.rest(); const f = await v.cut(); await v.seated('a'); await same(v, was); eq(jumps(f), [], '跳了')
 })
-test('整页还没搭，马上又点了另一张：不报错，两张都走', async open => {
-  const v = await open('/?lazy'), was = await use(v); await v.run(() => lab.mark('b')); const now = await v.run(async () => { const s = lab.stage, tap = id => document.querySelector(`.home [data-k-door="${id}"]>[data-k-link]`).click(); tap('a'); for (let i = 0; i < 99 && s.at.key !== '/songs/a'; i++) await 0; tap('b'); for (let i = 0; i < 99 && s.at.key !== '/songs/b'; i++) await 0; return [s.at.key, ...[...s.doors.faces.values()].map(F => F.flying && F.placed)] })
-  eq(now, ['/songs/b', true, true], '没走起来'); await v.rest(); await v.seated('b'); await v.go('/'); await v.rest(); await v.seated('a', '卡片'); await v.seated('b', '卡片'); await same(v, was); await v.tidy()
+test('整页还没搭，马上又点了另一张：不报错，头一张掉头，后点的照走', async open => {
+  const v = await open('/?lazy'), was = await use(v); await v.run(() => lab.mark('b')); const now = await v.run(async () => { const s = lab.stage, tap = id => document.querySelector(`.home [data-k-door="${id}"]>[data-k-link]`).click(); tap('a'); for (let i = 0; i < 99 && s.at.key !== '/songs/a'; i++) await 0; tap('b'); for (let i = 0; i < 99 && s.at.key !== '/songs/b'; i++) await 0; return [s.at.key, ...[...s.doors.faces.values()].map(F => [F.id, F.goal, F.flying && F.placed])] })
+  eq(now, ['/songs/b', ['a', 'S', true], ['b', 'B', true]], '没走起来'); await v.rest(); await v.seated('b'); await v.go('/'); await v.rest(); await v.seated('a', '卡片'); await v.seated('b', '卡片'); await same(v, was); await v.tidy()
 })
 // ---- 不从卡片走 ----
 test('按“前进”：还从那张卡片开', async open => { const v = await open(), was = await use(v); await v.tap('a'); await v.rest(); await v.back(); await v.rest(); await v.forward(); await sleep(80); eq((await v.run(() => lab.seat('a'))).where, '路上', '没从卡片开'); await v.rest(); await v.seated('a'); await same(v, was) })

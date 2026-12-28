@@ -1,5 +1,5 @@
 // 流动：晚到的东西把别的推开时一起滑、新来的淡进来、整页内容先后进场
-import { eq, handed, hops, most, ok, sleep } from './lab.mjs'
+import { apart, eq, handed, hops, most, ok, sleep } from './lab.mjs'
 export const T = new Map(), test = (name, f, ms = 20000) => T.set(name, [f, ms])
 // 停稳以后，使用者的节点上什么都不留。away：有几张脸还坐在整页里（原来那张卡片里替它占地方的那份留着）
 const clean = async (v, away = 0) => { let l; for (let i = 0; i < 30; i++) { l = await v.left(); if (!l.moving && !l.anims && !l.wins && l.copies === away) return; await sleep(60) } ok(false, '没收拾干净', l) }
@@ -19,6 +19,11 @@ test('路上又来一条，再撤掉一条：都从眼下接着走', async open 
 test('一块里面插了一段：外面的不动，里面和后面的滑', async open => {
   const v = await open('/flow'); await v.rest(); const t = await v.box('#title'), a = await v.box('#inner'); await v.film('#title', '#inner', '#last'); await sleep(40); await v.run(() => lab.set.mid(true)); await sleep(60); const n = await v.run(() => [...lab.stage.flow.moving.keys()].map(n => n.id)); await v.rest(); const f = await v.cut(), d = (await v.box('#inner')).y - a.y
   ok(d > 20, '白测', d); eq((await v.box('#title')).y, t.y, '标题不该动'); ok(!n.includes('title') && !n.includes('outer') && n.includes('inner') && n.includes('mid'), '滑的不对', n); calm(f, 2, d, '里面一段'); calm(f, 3, d, '最后一块'); await clean(v)
+})
+// 抓的是：别人家的小部件（图表、编辑器）里面自己会动，引擎又来滑一遍，使用者没有口子关
+test('写了 data-still 的一块：里面的不滑、新来的不淡，外面的照样滑', async open => {
+  const v = await open('/flow'); await v.rest(); await v.run(() => document.querySelector('#outer').setAttribute('data-still', '')); await v.rest(); await sleep(60); const a = await v.box('#last'); await v.run(() => lab.set.mid(true)); await sleep(60); const n = await v.run(() => [[...lab.stage.flow.moving.keys()].map(n => n.id), getComputedStyle(document.querySelector('#mid')).opacity]); await v.rest()
+  ok((await v.box('#last')).y - a.y > 20, '白测'); ok(n[0].includes('last') && !n[0].some(x => ['inner', 'mid'].includes(x)) && n[1] === '1', '里面的也动了', n); await clean(v)
 })
 test('坐着的圆盘跟着它的位子一起滑，一步不差', async open => {
   const v = await open('/flow'); await v.rest(); eq(await v.run(() => lab.stage.things.get('disc').tray.parentNode.dataset.kSpot), 'disc', '没坐下'); await v.film('.disc', '#seatrow [data-k-spot]'); await sleep(40); await v.run(() => lab.set.top([1])); await v.rest(); const f = await v.cut(), gap = Math.max(...f.filter(x => x[1] && x[2]).map(x => Math.abs(x[1][1] - x[2][1])))
@@ -77,5 +82,9 @@ test('整页跟着窗进来：位子以外的一块块进来，离得越远越�
   const v = await open('/'); await v.rest(); await sleep(900); await v.tap('[data-k-door=a]>[data-k-link]', [.5, .1]); await sleep(60); await v.film('#s1', '#s2', '#s3'); await sleep(260); const f = await v.cut(), at = k => f.find(x => x[k]?.[4] > .5)?.[0]; ok(at(1) && at(2) && at(3) && at(1) <= at(2) && at(2) <= at(3) && at(3) > at(1), '没有先后', [at(1), at(2), at(3), f.slice(0, 4)]); await v.rest(); await clean(v, 1)
 })
 test('歌曲页开着，通知晚到：位子和下面的一起滑；路上到的、停稳了到的都一样', async open => {
-  for (const ms of [120, 1600]) { const v = await open('/?late=' + ms); await v.rest(); await sleep(600); await v.tap('[data-k-door=a]>[data-k-link]', [.5, .1]); await sleep(ms > 1000 ? 1400 : 30); await v.film('#s1', '#s2'); await sleep(ms > 1000 ? 800 : 700); await v.rest(); const f = (await v.cut()).slice(1); if (ms > 1000) { calm(f, 1, 112, '段落'); calm(f, 2, 112, '听后感') } else ok(most(hops(f, 1).slice(3)) < 40, '段落跳了', most(hops(f, 1).slice(3))); const s = await v.run(() => { const n = document.querySelector('#song [data-k-box] [data-face=a]').getBoundingClientRect(), p = document.querySelector('#song [data-k-spot=a]').getBoundingClientRect(); return [n.x - p.x, n.y - p.y] }); ok(s.every(x => Math.abs(x) < 1), '没坐准', s); await clean(v, 1) }
+  for (const ms of [120, 1600]) { const v = await open('/?late=' + ms); await v.rest(); await sleep(600); await v.tap('[data-k-door=a]>[data-k-link]', [.5, .1]); await sleep(ms > 1000 ? 1400 : 30); await v.film('#s1', '#s2'); await sleep(ms > 1000 ? 800 : 700); await v.rest(); const f = (await v.cut()).slice(1); if (ms > 1000) { calm(f, 1, 112, '段落'); calm(f, 2, 112, '听后感') } else ok(most(hops(f, 1).slice(3)) < 40, '段落跳了', most(hops(f, 1).slice(3))); const s = await v.run(() => { const at = lab.stage.at.body, n = at.querySelector('[data-k-spot=a] [data-k-box] [data-face=a]').getBoundingClientRect(), p = at.querySelector('[data-k-spot=a]').getBoundingClientRect(); return [n.x - p.x, n.y - p.y] }); ok(s.every(x => Math.abs(x) < 1), '没坐准', s); await clean(v, 1) }
+})
+test('主线程一直忙着，主视觉还在飞就滚：录屏里主视觉和页里的一直差那么多', async open => {
+  const v = await open('/', { size: [1200, 800] }); await v.p.addStyleTag({ content: '#flow{min-height:3000px}#flow::after{content:"";position:absolute;left:900px;top:560px;width:26px;height:26px;background:#f0f}' }); await v.rest(); await v.go('/flow'); await sleep(230); await v.run(() => { lab.stage.slow(5000) }); await sleep(200)
+  eq(await v.run(() => { const T = lab.stage.things.get('disc'), n = document.createElement('div'); n.style.cssText = 'position:absolute;left:120px;top:30px;width:26px;height:26px;background:#0f0'; T.tray.append(n); return [T.goal.kind, !!T.tray.closest('[data-k-air]')] }), ['spot', true], '没在路上，白测'); const o = await apart(v, [1130, 400], 300); ok(o.帧 > 12 && o.滚了 > 100, '没滚起来，白测', o); ok(o.差 < 2, '错开了', o)
 })

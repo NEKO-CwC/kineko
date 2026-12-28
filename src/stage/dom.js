@@ -6,6 +6,39 @@ export const shift = (to, node) => { if (node.parentNode === to) return; if (nod
 export const origin = n => { const r = n.getBoundingClientRect(); return { x: r.x + n.clientLeft, y: r.y + n.clientTop } }
 export const offset = (n, end) => { let x = 0, y = 0; for (; n && n !== end; n = n.offsetParent) { x += n.offsetLeft; y += n.offsetTop } return [x, y] } // 排版给的位置：不受滚动和动画影响
 export const rolled = (n, end) => { let x = 0, y = 0, h = 0; for (; ; n = n.parentElement) { if (n === end || !getComputedStyle(n).position.startsWith('fixed')) { x += n.scrollLeft; y += n.scrollTop; h += n.scrollHeight; if (n === end) return { x, y, h } } else return { x, y, h } } } // 外面一层层的盒子一共滚了多少、里面一共多高。钉在窗口上的（position: fixed），再外面的不管
+// 跟着滚：我们自己的一层 node，挂在 place 外面那几层能滚的盒子上，它们滚多少，它就挪多少。滚动在合成线程上发生，听到 scroll 再改，画面已经先滚走了；用 ScrollTimeline 绑着，和滚动是同一帧，主线程多忙都一样
+// 最多挂两根轴（translate、transform 各一根，内核不碰这一层），一竖一横。挂不上的：第三根；粘在边上的（position: sticky）再往外的，它不一定跟着滚。都由 sync 补
+const SIDE = { x: ['scrollLeft', 'scrollWidth', 'clientWidth', 'overflowX'], y: ['scrollTop', 'scrollHeight', 'clientHeight', 'overflowY'] }, REACH = 1e4, read = r => r.n.isConnected ? r.n[SIDE[r.k][0]] : r.last // 拆掉了的，停在最后那个数上
+export class Ride {
+  constructor(node, place, end) { Object.assign(this, { node, place, end, on: [], live: false }); this.#note() }
+  tie() { if (!this.gone) { this.live = true; this.#tie() } return this } // 挂上以前滚的，也由 sync 补
+  #note() { this.roll = rolled(this.place, this.end); this.off = offset(this.place, this.end) }
+  #tie() {
+    for (let n = this.place; n && n !== this.end && !/fixed|sticky/.test(getComputedStyle(n).position);) { n = n.parentElement; const css = getComputedStyle(n); for (const k in SIDE) { const [at, all, room, how] = SIDE[k], { on } = this; if (on.length > 1 || n[all] <= n[room] + 1 || /visible|clip/.test(css[how]) || on.some(r => r.n === n && r.k === k)) continue; const r = { n, k, at: n[at], last: n[at], back: n[at] < 0 || (k === 'x' && css.direction === 'rtl') ? -1 : 1, prop: on.some(r => r.prop === 'translate') ? 'transform' : 'translate' }; on.push(r); this.#play(r) } }
+  }
+  #play(r) { // back：从右往左写的，滚动是负数，时间轴数的是它的大小
+    const { n, k, at, back, prop } = r, s = at * back, a = Math.max(0, s - REACH), b = s + REACH, go = q => { const d = (s - q) * back + 'px', l = k === 'x' ? [d, '0px'] : ['0px', d]; return prop === 'transform' ? `translate(${l})` : l.join(' ') }
+    r.anim = this.node.animate({ [prop]: [go(a), go(b)] }, { timeline: new ScrollTimeline({ source: n, axis: k }), rangeStart: a + 'px', rangeEnd: b + 'px', fill: 'both' })
+  }
+  // 眼下一共挪了多少。照滚动量算，不去量那一层：动画一帧才更新一次，量出来的可能旧一帧
+  get by() { const o = { x: 0, y: 0 }; for (const r of this.on) o[r.k] += r.at - read(r); return o }
+  // 滚过以后叫一声。还 [x, y]：由叫它的那边再挪多少。两样加在一起：没挂上的那几层滚了多少；上面长高了，浏览器把滚动补上同样多，眼前没动，那不算滚，挂着的却跟着走了，要挪回来
+  // 补没补，看位子在排版里挪了没有。位子在屏幕上边外面的，长高的那块可能插在它下面，它自己没挪：里面高度变了，这一下就算补的。认错了不碍事，要去的地方反正看不见
+  sync() {
+    const { roll: was, off: old, on } = this; if (!this.end.contains(this.place)) return [0, 0]; this.#note(); let more = false
+    const out = ['x', 'y'].map((k, i) => { let own = 0; for (const r of on) if (r.k === k) { const v = read(r); own += v - r.last; r.last = v } const d = this.roll[k] - was[k], g = this.off[i] - old[i], h = k === 'y' ? this.roll.h - was.h : 0; if (d !== own) more = true; return (d * g > 0 ? Math.sign(g) * Math.min(Math.abs(d), Math.abs(g)) : !g && d * h > 0 && this.#over() ? d : 0) - (d - own) })
+    if (more && this.live) this.#tie(); return out // 路上才变得能滚的，从现在起挂上
+  }
+  #over() { return this.place.getBoundingClientRect().bottom <= this.end.getBoundingClientRect().top }
+  cut() { this.gone = true; for (const r of this.on) r.anim.cancel(); this.on = [] }
+}
+// 它是不是滚到外面去了，一点也没露着。从里往外，每一层能滚的都看；fix：顺手滚回来，放在正中
+export const astray = (n, end, fix) => {
+  let out = false; for (let p = n.parentElement; p; p = p.parentElement) {
+    const { overflowX: ox, overflowY: oy } = getComputedStyle(p), a = n.getBoundingClientRect(), b = p.getBoundingClientRect(), rolls = v => /auto|scroll/.test(v), top = rolls(oy) && (a.bottom < b.top + 8 || a.top > b.bottom - 8) ? (a.top + a.bottom - b.top - b.bottom) / 2 : 0, left = rolls(ox) && (a.right < b.left + 8 || a.left > b.right - 8) ? (a.left + a.right - b.left - b.right) / 2 : 0
+    if (top || left) { out = true; if (fix) p.scrollBy({ top, left, behavior: 'instant' }) } if (p === end) break
+  } return out
+}
 export const rested = (el, t) => [...el.cells.values()].every(c => c.parts().every(p => p.live || p.period || p.rest <= t))
 // 从外面继承来的样子，搬走时带上。行高要写它原来的写法：1.6 倍读出来是算好的像素，里面字号不同的就全错了
 export const carry = (n, vars) => { const o = take(getComputedStyle(n), [...INHERIT, ...vars]), l = n.computedStyleMap?.().get('line-height'); if (l) o['line-height'] = String(l); return o }

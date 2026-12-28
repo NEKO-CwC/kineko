@@ -21,7 +21,7 @@ const play = async (seed, rounds) => {
     return { x: r.x + r.width / 2, y: r.y + r.height / 2, w: r.width, ex: o.x + p.clientLeft + c('x').top.to, ey: o.y + p.clientTop + c('y').top.to, ew: c('scale').top.to * X.W, size: [X.W, X.H, X.box.offsetWidth, X.box.offsetHeight].join(), v: most(t => Math.hypot(c('x').vel(t), c('y').vel(t))), vw: most(t => Math.abs(c('scale').vel(t))) * X.W, page: p !== s.air && s.at.body?.contains(p) ? s.at.body.scrollTop : null, ride: ride(X), owed: [...s.R.slots.values()].some(l => l.element === X.el && (l.owe || l.steps.some(p => !p.anim))), wait: [...X.tray.getAnimations(), ...X.box.getAnimations()].filter(a => a.startTime === null) }
   }
   // 坐着的，位子外面几层正滑着多快（流动）
-  const ride = X => { const p = X.tray.parentNode, now = s.E.now(); return p === s.air ? 0 : s.flow.over(p).reduce((v, [, el]) => v + Math.max(...[0, 16, 33, 50].map(d => Math.hypot(...['x', 'y'].map(k => el.cells.has(k) ? el.cell(k).vel(now + d) : 0)))), 0) }
+  const ride = X => { const p = X.tray.parentNode, now = s.E.now(); return p.closest('[data-k-air]') ? 0 : s.flow.over(p).reduce((v, [, el]) => v + Math.max(...[0, 16, 33, 50].map(d => Math.hypot(...['x', 'y'].map(k => el.cells.has(k) ? el.cell(k).vel(now + d) : 0)))), 0) }
   let book = new Map(), stamp = -1, due = false, skip = 0
   const note = () => { stamp = document.timeline.currentTime; book = new Map([...s.things.values()].filter(X => X.on && X.box.isConnected && X.W).map(X => [X, { ...where(X), o: solid(X.box) }])) }
   const compare = why => {
@@ -31,7 +31,7 @@ const play = async (seed, rounds) => {
       const ago = performance.now() - stamp, gap = Math.max(0, ago - 34) + (a.wait.length ? Math.min(34, ago) : 0), sp = k => Math.abs(X.el.cell(k).base.vel(performance.now())) // 主线程忙过了头：换上去的那条从 34 毫秒前写起，量的那一刻更早，差的是这段时间里走的。一条还没被画过就被换掉的，主线程读到的是没上过屏的位置，也差这段
       const along = a.page !== null && b.page !== null ? b.page - a.page : 0, far = Math.hypot(a.x - b.x, a.y - b.y - along), wide = Math.abs(a.w - b.w); a.went = Math.max(a.went ?? 0, Math.hypot(a.ex - b.ex, a.ey - b.ey - along)); a.wider = Math.max(a.wider ?? 0, Math.abs(a.ew - b.ew)) // 同一帧里先后动了几次手：前面几次该走的那一格也算上
       const room = 1.5 + gap * 1.1 * (Math.max(a.v, Math.hypot(sp('x'), sp('y'))) + Math.max(a.ride, b.ride)) + (a.ride || b.ride ? 17 * Math.max(a.ride, b.ride) : 0) + .026 * a.went, roomw = 1.5 + gap * 1.1 * Math.max(a.vw, sp('scale') * X.W) + .026 * a.wider + (a.kick ? .05 * a.w : 0)
-      if (far > room || wide > roomw) say('动手那一下跳了：' + why, [X.id, X.goal.kind, X.tray.parentNode === s.air ? '空中' : '坐着', ...[far, room, wide, roomw].map(x => +x.toFixed(1))])
+      if (far > room || wide > roomw) say('动手那一下跳了：' + why, [X.id, X.goal.kind, !!X.tray.closest('[data-k-air]') ? '空中' : '坐着', ...[far, room, wide, roomw].map(x => +x.toFixed(1))])
     }
   }
   const after = why => { if (!due) { due = true; queueMicrotask(() => compare(why)) } }, A = Element.prototype.animate, C = Animation.prototype.cancel
@@ -80,7 +80,7 @@ export async function walk(srv, seeds, { rounds = 5, extra = '', at = +process.e
   srv.net = 300; const queue = [...seeds], t0 = Date.now(); let bad = 0, sum = { frames: 0, ops: 0, rolls: 0, acts: 0 }
   await Promise.all(Array.from({ length: Math.min(at, queue.length) }, async () => { for (let seed; (seed = queue.shift()) !== undefined;) {
     const L = await lab({ alone: false }), errs = []; try {
-      const p = await L.browser.newPage(); p.on('pageerror', e => errs.push(String(e.stack ?? e).slice(0, 400))); p.on('console', m => { if (m.type() === 'error') errs.push(m.text().slice(0, 300)) }); await p.goto(srv.url + '/?busy&n=60&p=60&disk=120' + extra); await p.waitForFunction('window.lab?.stage?.begun'); await sleep(300)
+      const p = await L.browser.newPage(); p.on('pageerror', e => errs.push(String(e.stack ?? e).slice(0, 400))); p.on('console', m => { if (m.type() === 'error') errs.push(m.text().slice(0, 300)) }); await p.goto(srv.url + '/?busy&n=60&p=60&disk=120' + extra); await p.waitForFunction('window.lab?.stage?.begun'); await sleep(300); await p.waitForFunction('!lab.stage.beat && !lab.stage.R.raf') // 直接打开的那一页自己要浮上来，等它停稳再开始
       const r = await p.evaluate(play, seed, rounds).catch(e => ({ odd: [{ what: '页面没了', x: String(e).slice(0, 300) }] })); for (const k in sum) sum[k] += r[k] ?? 0; if (!r.odd.length && !errs.length) continue; bad++; console.log('✗ 种子', seed, errs.slice(0, 2).join('；')); for (const o of r.odd.slice(0, 5)) console.log('   ', JSON.stringify(o).slice(0, 700))
     } finally { await L.close() }
   } })); console.log(`${bad ? '✗' : '✓'} ${seeds.length} 个种子，有毛病的 ${bad}。做了 ${sum.acts} 下，看了 ${sum.frames} 帧，动手前后比了 ${sum.ops} 次，滚的时候比了 ${sum.rolls} 次，用 ${((Date.now() - t0) / 1000).toFixed(0)} 秒`); return bad

@@ -9,7 +9,7 @@ const hops = f => f.slice(1).map((x, i) => Math.hypot(x[1] - f[i][1], x[2] - f[i
 async function visit(L, url, at = '/') {
   const p = await L.browser.newPage(), bad = [], run = (f, ...a) => p.evaluate(f, ...a)
   p.on('pageerror', e => bad.push(String(e.stack ?? e).slice(0, 400))); p.on('console', m => { if (['error', 'warn'].includes(m.type()) && !/^kineko：.*写了 transition: all/.test(m.text())) bad.push(m.text().slice(0, 400)) }) // 卡片故意写了 transition-all，引擎开发时会提醒一句，不算报错
-  await p.goto(url + at); await p.waitForFunction('window.lab?.stage?.begun'); await sleep(200)
+  await p.goto(url + at); await p.waitForFunction('window.lab?.stage?.begun'); await sleep(200); for (let i = 0; i < 40 && await run(() => lab.stage.beat || lab.stage.R.raf); i++) await sleep(50) // 直接打开的一页自己有进场，等它停稳
   const state = () => run(() => {
     const s = lab.stage, anims = document.getAnimations().filter(a => !(a instanceof CSSAnimation))
     return { at: s.at.key, beat: s.beat, loop: s.R.raf, things: s.things.size, pages: s.pages.size, trays: document.querySelectorAll('[data-k-tray]').length, air: s.air.childNodes.length, anims: anims.length, slots: s.R.slots.size, els: s.E.elements.size, nodes: document.querySelectorAll('*').length, live: { ...lab.live } }
@@ -61,14 +61,14 @@ test('卡片借出去还是那张：节点、点过的心、那一页的 context
 test('借出来那一刻，卡片不挪也不变样', async open => {
   const v = await open('/songs'), r = await v.run(() => {
     const c = document.querySelector('[data-song="7"]'), next = document.querySelector('[data-song="8"]'), look = () => { const r = c.getBoundingClientRect(), i = c.querySelector('b').getBoundingClientRect(), s = getComputedStyle(c); return [r.x, r.y, r.width, r.height, i.x, i.y, next.getBoundingClientRect().x].map(x => +x.toFixed(2)).concat(s.color, s.fontSize, s.letterSpacing, s.translate, s.getPropertyValue('--tint')) }
-    lab.stage.manners.answer = 0; const a = look(); lab.stage.go('/songs/7', { by: c }); return { a, b: look() } // answer 0：不弹那一下，只看借
+    lab.stage.given.answer = 0; const a = look(); lab.stage.go('/songs/7', { by: c }); return { a, b: look() } // answer 0：不弹那一下，只看借
   }); eq(r.b, r.a, '变了'); await v.rest(); eq(await v.run(() => { const s = getComputedStyle(document.querySelector('[data-song="7"]')); return [s.color, s.fontSize, s.letterSpacing, s.translate, s.getPropertyValue('--tint')] }), r.a.slice(7), '过一会儿变了'); ok(r.a.at(-1), '外层没设变量，白测') // 卡片自己写着渐变，当场看不出
 })
 test('一进页就要焦点：没备的页写 autoFocus，备好的页写在 effect 里', async open => {
   const v = await open('/thirds'), on = () => v.run(() => document.activeElement.id); await v.go('/thirds/2'); await v.rest(); eq(await on(), 'focus', 'autoFocus 没用'); await v.back(); await v.rest(); await sleep(1800); eq(await v.run(() => lab.stage.pages.get('/thirds/3')?.laid), true, '没备好，白测'); await v.tap('[data-third="3"]'); await v.rest(); eq(await on(), 'asked', 'effect 里要焦点没用')
 })
 test('宽写成百分比、带外边距的卡片：借出去不缩不挪，还回去也一样', async open => {
-  const v = await open('/thirds'), r = await v.run(() => { const c = document.querySelector('[data-third="2"]'), look = () => { const r = c.getBoundingClientRect(), n = document.querySelector('[data-third="3"]').getBoundingClientRect(); return [r.x, r.y, r.width, r.height, n.x, n.width].map(x => +x.toFixed(2)) }; lab.stage.manners.answer = 0; const a = look(); lab.stage.go('/thirds/2', { by: c }); return { a, b: look() } }); eq(r.b, r.a, '借出去变了')
+  const v = await open('/thirds'), r = await v.run(() => { const c = document.querySelector('[data-third="2"]'), look = () => { const r = c.getBoundingClientRect(), n = document.querySelector('[data-third="3"]').getBoundingClientRect(); return [r.x, r.y, r.width, r.height, n.x, n.width].map(x => +x.toFixed(2)) }; lab.stage.given.answer = 0; const a = look(); lab.stage.go('/thirds/2', { by: c }); return { a, b: look() } }); eq(r.b, r.a, '借出去变了')
   await v.rest(); await sleep(200); const big = await v.run(() => { const a = document.querySelector('[data-third="2"]').getBoundingClientRect(), b = lab.stage.things.get('third-2').goal.node.getBoundingClientRect(); return [a.width / b.width, a.height / b.height] }); ok(Math.abs(Math.max(...big) - 1) < .004, '没放到最大', big)
   await v.run(() => { lab.stage.go('/thirds') }); await v.rest(); await sleep(100); eq(await v.run(() => { const r = document.querySelector('[data-third="2"]').getBoundingClientRect(); return [r.x, r.y, r.width, r.height].map(x => +x.toFixed(2)) }), r.a.slice(0, 4), '还回去变了')
 })
@@ -111,9 +111,9 @@ test('位子所在的那块又挂起：圆盘不丢，回来坐准', async open 
 test('直接打开一首歌：替身顶着；回去', async open => {
   const v = await open('/songs/7'); eq(await v.run(() => document.querySelector('.cover-big .card b').textContent), '第 7 首', '替身没出来'); await v.tap('#back'); await v.rest(6000); const s = await v.state(); eq([s.at, s.things], ['/songs', 1], '没回去'); await v.seated()
 })
-test('自己备：停下来就把眼前四页备好；链接太多不猜，指到哪个备哪个', async open => {
+test('自己备：停下来就把眼前四页备好；链接多的，备离鼠标最近的六页，指到哪个备哪个', async open => {
   const v = await open(), ready = () => v.run(() => [...lab.stage.pages.values()].filter(P => P.phase === 'ready' && P.laid).map(P => P.key).sort()); await v.menu(); await sleep(2500); eq(await ready(), ['/about', '/online', '/settings', '/songs'], '没备齐')
-  const w = await open('/songs'); await w.tap('.songs #home', true); await w.rest(); await w.go('/songs'); await w.rest(); await sleep(1200); const has = key => w.run(key => lab.stage.pages.get(key)?.laid ?? false, key); eq(await w.run(() => [...lab.stage.pages.keys()].filter(k => k.startsWith('/songs/'))), [], '500 个链接也去猜了')
+  const w = await open('/songs'); await w.tap('.songs #home', true); await w.rest(); await w.go('/songs'); await w.rest(); await w.p.mouse.move(640, 520); await sleep(2500); const has = key => w.run(key => lab.stage.pages.get(key)?.laid ?? false, key); eq(await w.run(() => [...lab.stage.pages.keys()].filter(k => k.startsWith('/songs/')).length), 6, '500 个链接，备的不是六页')
   const at = await w.run(() => { const r = document.querySelector('[data-song="6"] b').getBoundingClientRect(); return [r.x + 5, r.y + 5] }); await w.p.mouse.move(...at); await sleep(900); eq(await has('/songs/6'), true, '指着的没备')
 })
 
@@ -124,7 +124,7 @@ test('途中返回、连着换：以最后一次为准，停下来干干净净',
 })
 test('来回二十次，不越积越多', async open => {
   const v = await open('/songs'), go = async n => { for (let i = 0; i < n; i++) { await v.tap(`[data-song="${2 + i % 4}"] b`, true); await sleep(i % 3 ? 90 : 500); await v.tap('#back', true); await sleep(i % 2 ? 70 : 450) } await v.rest(); await sleep(900) }
-  await go(6); const a = await v.state(); await go(20); const b = await v.state(); eq([b.things, b.trays, b.air, b.anims], [1, 1, 0, 0], '没还'); ok(b.pages <= 7, '页越来越多', b.pages); ok(b.slots <= a.slots + 2 && b.els <= a.els + 1 && b.nodes < a.nodes * 1.1, '越积越多', [a, b])
+  await go(6); const a = await v.state(); await go(20); const b = await v.state(); eq([b.things, b.trays, b.air, b.anims], [1, 1, 0, 0], '没还'); ok(b.pages <= 12, '页越来越多', b.pages); ok(b.slots <= a.slots + 2 && b.els <= a.els + 1 && b.nodes < a.nodes * 1.1, '越积越多', [a, b])
 }, 60000)
 test('菜单连着开关：以最后一次为准', async open => {
   const v = await open(); for (let i = 0; i < 5; i++) { await v.tap('#disc small'); await sleep(70) } await v.rest(); eq(await v.run(() => { const m = document.querySelector('.menu'), b = m.closest('[data-k-panel]'); return [b.hasAttribute('data-k-off'), +(+getComputedStyle(b.firstElementChild).opacity).toFixed(2), m.offsetWidth] }), [false, 1, 260], '菜单不对'); await v.seated(); await v.tap('#disc small'); await v.rest(); await v.seated('disc', '合上')
@@ -173,9 +173,9 @@ test('借出去的卡片自己变高，正飞着：左上角不跳，停准了�
   const v = await open('/songs'), below = () => v.run(() => document.querySelector('[data-song="10"]').getBoundingClientRect().y), y0 = await below(); await v.tap('[data-song="6"] b')
   const hop = await v.run(async () => { // 变高的那一刻，上边和原来那条线上同一刻的差多少
     await new Promise(r => setTimeout(r, 110)); const T = lab.stage.things.get('song-6'), H = T.H, y = T.el.cell('y'), k = T.el.cell('scale'), t = performance.now(), old = Array.from({ length: 200 }, (_, i) => [t - 40 + i, y.y(t - 40 + i) + (1 - k.y(t - 40 + i)) * H / 2])
-    return new Promise(r => { new ResizeObserver((_, o) => { if (T.H === H) return; o.disconnect(); const at = document.timeline.currentTime; r({ now: document.querySelector('[data-song="6"]').getBoundingClientRect().y, was: old.find(([t]) => t >= at)?.[1], k: k.y(at), air: T.tray.parentNode === lab.stage.air }) }).observe(T.box); lab.tall(6) })
+    return new Promise(r => { new ResizeObserver((_, o) => { if (T.H === H) return; o.disconnect(); const at = document.timeline.currentTime; r({ now: document.querySelector('[data-song="6"]').getBoundingClientRect().y, was: old.find(([t]) => t >= at)?.[1], k: k.y(at), air: !!T.tray.closest('[data-k-air]') }) }).observe(T.box); lab.tall(6) })
   }); ok(hop.air && hop.k > 1.05 && hop.k < 1.7, '不是在路上变高的，白测', hop); ok(Math.abs(hop.now - hop.was) < 5, '变高的那一刻，上边跳了', hop)
-  const l = await shot(v, '[data-song="6"]', 1100), d = hops(l.filter(x => x[0] - l[0][0] > 250)); ok(await v.run(() => lab.stage.things.get('song-6').tray.parentNode !== lab.stage.air), '还没落地，白测'); ok(d.length > 20 && d.every(d => d < 6), '落地那一下跳了', d.filter(d => d >= 6)); await v.rest(); await v.seated('song-6')
+  const l = await shot(v, '[data-song="6"]', 1100), d = hops(l.filter(x => x[0] - l[0][0] > 250)); ok(await v.run(() => !lab.stage.things.get('song-6').tray.closest('[data-k-air]')), '还没落地，白测'); ok(d.length > 20 && d.every(d => d < 6), '落地那一下跳了', d.filter(d => d >= 6)); await v.rest(); await v.seated('song-6')
   await v.tap('#back'); await sleep(60); const y1 = await below(); await v.rest(); await sleep(60); const y2 = await below(); ok(y1 > y0 + 60 && Math.abs(y1 - y2) < 13, '还回去的时候旁边的挪了', [y0, y1, y2]) // 页自己进场还有 12 像素
 })
 test('回到列表：借出来的那张马上动，不排在圆盘后面', async open => {
@@ -200,7 +200,7 @@ test('刚点完就滚：飞着的不跟着新页变淡，滚多少跟多少，�
 test('刚回到列表就滚：还没落稳的那张卡片跟着列表走，不跳开', async open => {
   const v = await open('/songs'); for (const [i, soon] of [[6], [11, 'look']]) { // 滚动事件要等到下一帧，引擎可能先看了一眼
     await v.tap(`[data-song="${i}"] b`); await v.rest(); await v.go('/songs'); await sleep(560); const r = await v.run(async (i, soon) => {
-      const T = lab.stage.things.get('song-' + i), body = lab.stage.at.body; if (!T || T.tray.parentNode !== lab.stage.air) return { early: true }; body.scrollTop += 60; if (soon) lab.stage[soon](); let most = 0, n = 0; const t0 = performance.now(), c = document.querySelector(`[data-song="${i}"]`), shell = document.querySelector(`[data-k-shell="song-${i}"]`)
+      const T = lab.stage.things.get('song-' + i), body = lab.stage.at.body; if (!T || !T.tray.closest('[data-k-air]')) return { early: true }; body.scrollTop += 60; if (soon) lab.stage[soon](); let most = 0, n = 0; const t0 = performance.now(), c = document.querySelector(`[data-song="${i}"]`), shell = document.querySelector(`[data-k-shell="song-${i}"]`)
       while (performance.now() - t0 < 500) { await new Promise(r => requestAnimationFrame(r)); const a = c.getBoundingClientRect(), b = (shell.getClientRects().length ? shell : c).getBoundingClientRect(); most = Math.max(most, Math.hypot(a.x + a.width / 2 - b.x - b.width / 2, a.y + a.height / 2 - b.y - b.height / 2)); n++ } return { most, n }
     }, i, soon); ok(!r.early, '卡片已经落稳了，白测', r); ok(r.n > 15 && r.most < 12, '跳开了', [i, soon, r]); await v.rest()
   }
@@ -231,7 +231,7 @@ test('别的监听把这次离开拦下来：舞台也不走；放行以后照�
   } await v.tap('#tosongs'); await v.rest(); eq(await v.run(() => lab.stage.at.key), '/songs', '放行了却没走'); await v.seated()
 })
 test('舞台不占满一屏、外面还有别的：照样坐准，借出来不挪', async open => {
-  const v = await open('/?frame'); await v.menu(); await v.seated(); await v.tap('#tosongs'); await v.rest(); await v.seated(); const at = await v.run(() => { const n = document.querySelector('[data-song="6"]'), look = () => { const r = n.getBoundingClientRect(); return [r.x, r.y, r.width].map(x => +x.toFixed(1)) }; lab.stage.manners.answer = 0; const a = look(); lab.stage.go('/songs/6', { by: n }); return [a, look()] }); eq(at[1], at[0], '借出来挪了'); await v.rest(); await v.seated('song-6'); await v.go('/songs'); await v.rest(); await v.seated()
+  const v = await open('/?frame'); await v.menu(); await v.seated(); await v.tap('#tosongs'); await v.rest(); await v.seated(); const at = await v.run(() => { const n = document.querySelector('[data-song="6"]'), look = () => { const r = n.getBoundingClientRect(); return [r.x, r.y, r.width].map(x => +x.toFixed(1)) }; lab.stage.given.answer = 0; const a = look(); lab.stage.go('/songs/6', { by: n }); return [a, look()] }); eq(at[1], at[0], '借出来挪了'); await v.rest(); await v.seated('song-6'); await v.go('/songs'); await v.rest(); await v.seated()
   eq(await v.run(() => { const r = document.querySelector('[data-k-root]').getBoundingClientRect(); return [r.x, r.y, Math.round(r.height)] }), [180, 30, Math.round(.8 * await v.run(() => innerHeight))], '没照使用者写的大小'); ok(await v.run(() => { const r = document.querySelector('#side').getBoundingClientRect(); return document.elementFromPoint(r.x + 5, r.y + 5).id === 'side' }), '外面的点不到')
 })
 test('每一页都有的顶栏：换页时一动不动，也不变淡；滚下去还粘在顶上', async open => {
@@ -272,7 +272,7 @@ test('位子的 ref 拿得到节点；面板没写排法也占地方；规则可
 test('使用者写了全局的 transition: all：飞的时候不落后，也不先闪到终点', async open => {
   const v = await open('/?ease'); await v.menu(); await sleep(700); const far = await v.run(async () => {
     const T = lab.stage.things.get('disc'), n = document.querySelector('#disc'), out = [], frame = () => new Promise(r => requestAnimationFrame(r)), t0 = performance.now(), from = n.getBoundingClientRect().x; navigation.navigate('/settings')
-    while (performance.now() - t0 < 900) { await frame(); if (T.tray.parentNode !== lab.stage.air) continue; const c = T.el.cell('x'), k = T.el.cell('scale'), t = document.timeline.currentTime, r = n.getBoundingClientRect(); out.push(Math.abs(r.x + r.width / 2 - c.y(t) - T.W / 2)) } return { n: out.length, most: Math.max(...out), way: Math.abs(n.getBoundingClientRect().x - from) }
+    while (performance.now() - t0 < 900) { await frame(); if (!T.tray.closest('[data-k-air]')) continue; const c = T.el.cell('x'), k = T.el.cell('scale'), t = document.timeline.currentTime, r = n.getBoundingClientRect(); out.push(Math.abs(r.x + r.width / 2 - c.y(t) - T.W / 2)) } return { n: out.length, most: Math.max(...out), way: Math.abs(n.getBoundingClientRect().x - from) }
   }); ok(far.n > 10 && far.way > 100 && far.most < far.way * .05, '和账上差太多', far); await v.rest(); await v.seated()
 })
 test('系统里开了“减少动态效果”：不飞，直接到', async open => {

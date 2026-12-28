@@ -34,8 +34,9 @@ export async function serve(NM, { dev = true, port = 0, app = 'app' } = {}) {
 export async function visit(L, url, at = '/', { size, quiet, before } = {}) {
   const p = await L.browser.newPage(), bad = [], said = [], run = (f, ...a) => p.evaluate(f, ...a); if (size) await p.setViewport({ width: size[0], height: size[1] }); await before?.(p)
   p.on('pageerror', e => bad.push(String(e.stack ?? e).slice(0, 400))); p.on('console', m => { if (['error', 'warn', 'warning'].includes(m.type())) { said.push(m.text().slice(0, 600)); if (!quiet) bad.push(m.text().slice(0, 400)) } })
-  await p.goto(url + at); await p.waitForFunction('window.lab?.stage?.begun'); await sleep(200)
+  await p.goto(at.startsWith('http') ? at : url + at); await p.waitForFunction('window.lab?.stage?.begun'); await sleep(200)
   await run(() => {
+    // 先从眼前这一页里找：背后备着好几张同一种的页，照名字在整个文档里找，先找到的常常是它们
     const $ = q => typeof q === 'string' ? lab.stage.at.body?.querySelector(q) ?? document.querySelector(q) : q
     lab.box = q => { const r = $(q)?.getBoundingClientRect(); return r && { x: r.x, y: r.y, w: r.width, h: r.height } }
     lab.film = (...qs) => { const f = lab.reel = [], n = qs.map($), go = t => { f.push([t, ...n.map((n, i) => { n = n?.isConnected ? n : $(qs[i]); if (!n) return null; const r = n.getBoundingClientRect(); return [r.x, r.y, r.width, r.height, +getComputedStyle(n).opacity] })]); if (lab.reel === f) requestAnimationFrame(go) }; requestAnimationFrame(go) }
@@ -52,6 +53,14 @@ export async function visit(L, url, at = '/', { size, quiet, before } = {}) {
 // 一段路上每一帧挪了多少（照 16.7 毫秒一帧折算，卡住漏掉的帧不算跳）；k 是片子里第几样
 export const hops = (f, k = 1, axis = 1) => { const l = f.filter(x => x[k]); return l.slice(1).map((x, i) => (x[k][axis] - l[i][k][axis]) / Math.max(16, x[0] - l[i][0]) * 16.7) }
 export const most = l => Math.max(0, ...l.map(Math.abs))
+
+// 主线程一直忙着的时候滚一段，录屏里两块颜色之间的距离变了多少像素：#f0f 贴在页里，#0f0 贴在飞着的上面，由叫它的人贴好，并把走着的停在半路。只能看录屏：滚动在合成线程上，页面里读到的位置那时是旧的
+export async function apart(v, [x, y], dy) {
+  const c = await v.p.createCDPSession(), l = []; c.on('Page.screencastFrame', e => { l.push(e.data); c.send('Page.screencastFrameAck', { sessionId: e.sessionId }).catch(() => {}) }); await v.p.mouse.move(x, y); await c.send('Page.startScreencast', { format: 'png', everyNthFrame: 1, maxWidth: 1280, maxHeight: 800 }); await sleep(150)
+  await v.run(() => { window.hog = setInterval(() => { const t = performance.now(); while (performance.now() - t < 90); }, 100) }); await c.send('Input.synthesizeScrollGesture', { x, y, yDistance: -dy, speed: 600, gestureSourceType: 'mouse', preventFling: true }); await v.run(() => { clearInterval(window.hog) }); await sleep(200); await c.send('Page.stopScreencast'); await c.detach()
+  const at = await v.run(async l => { const out = []; for (const d of l) { const b = await createImageBitmap(await (await fetch('data:image/png;base64,' + d)).blob()), g = new OffscreenCanvas(b.width, b.height).getContext('2d'); g.drawImage(b, 0, 0); const p = g.getImageData(0, 0, b.width, b.height).data, sum = [[0, 0], [0, 0]]; for (let i = 0; i < p.length; i += 4) { const [r, u, v] = [p[i], p[i + 1], p[i + 2]], k = r > 170 && v > 170 && u < 120 ? 0 : u > 170 && r < 160 && v < 140 ? 1 : -1; if (k >= 0) { sum[k][0]++; sum[k][1] += Math.floor(i / 4 / b.width) } } out.push(sum.map(([n, y]) => [n, y / n * innerHeight / b.height])) } return out }, l)
+  const full = [0, 1].map(k => Math.max(...at.map(x => x[k][0]))), f = at.filter(x => x.every(([n], k) => n > 100 && n > full[k] * .95)), d = f.map(([a, b]) => b[1] - a[1]); return { 帧: f.length, 滚了: Math.round(Math.abs(f.at(-1)?.[0][1] - f[0]?.[0][1]) || 0), 差: +Math.max(0, ...d.map(x => Math.abs(x - d[0]))).toFixed(1) } // 被裁掉一截的不算
+}
 
 // 这一段里起的动画，有哪几条没交给合成线程：留在主线程上画的，晚一两帧，主线程一忙就停。数全的和没交出去的
 // 看浏览器自己的记录。64：同一样东西上另有一条同属性的动画还没就绪；带 131072 的是两头一样、只为压住一个数的，不用交

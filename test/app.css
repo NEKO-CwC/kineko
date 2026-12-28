@@ -1,4 +1,4 @@
-*{box-sizing:border-box}body{margin:0;font:16px/1.5 system-ui;color:#222;background:#fff}h1,h2,h3,p,ul{margin:0}
+*{box-sizing:border-box}body{margin:0;font:16px/1.5 system-ui;color:#222;background:#fff}h1,h2,h3,p,ul{margin:0}a{color:#00e}/* 写死：去过的链接浏览器会换成紫色，比画面的检查就认错了 */
 main{display:grid;gap:16px;padding:32px;align-content:start;min-height:100%}
 .box{border:1px solid #ccc;border-radius:12px;padding:16px;background:#fafafa}.row{display:flex;gap:12px;align-items:center}
 .notice{height:96px;background:#fde68a;border-radius:12px;padding:16px}.disc{width:96px;height:96px;border-radius:50%;background:#7c3aed;color:#fff;border:0;display:grid;place-items:center;font-size:24px}

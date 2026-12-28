@@ -44,6 +44,14 @@ test('链接的几种特例：搜索表单归我们，下载和另开一页的�
 test('滚到才触发的（IntersectionObserver）照常；提前渲染的页里写 autoFocus，不抢眼前这一页的焦点', async open => {
   const v = await open('/links'); await v.rest(); await v.run(() => { document.querySelector('#q').focus(); lab.stage.prepare('/find?q=x') }); await sleep(900); eq(await v.run(() => [document.activeElement.id, !!lab.stage.pages.get('/find')?.laid, lab.n.deep ?? 0]), ['q', true, 0], '没备好，或者抢了焦点'); const n = () => v.run(() => [lab.n.near ?? 0, lab.n.deep ?? 0]); await v.run(() => { const b = document.querySelector('[data-page]:has(#links)'), r = [...b.querySelectorAll('p')].at(-1).getBoundingClientRect(); b.scrollTo(0, r.top - innerHeight - 150) }); await sleep(300); eq(await n(), [1, 0], '差 150 像素露出来：提前 300 的该触发，照窗口的不该'); await v.run(() => { document.querySelector('[data-page]:has(#links)').scrollTo(0, 1e5) }); await sleep(300); eq(await n(), [1, 1], '滚到了没触发')
 })
+test('眼前的链接多过六个：备离鼠标最近的六页；鼠标挪远了，换成那边的', async open => {
+  const v = await open('/many'), ready = () => v.run(() => [...lab.stage.pages.values()].filter(P => P.laid && !P.since).map(P => +P.key.slice(6)).sort((a, b) => a - b)), to = async i => { const b = await v.box(`#many a:nth-child(${i})`); await v.p.mouse.move(b.x - 20, Math.min(b.y + b.h / 2, 795)); await sleep(1500) }; await v.rest() // 停在链接旁边的空处（第 20 个有一半在窗口外，夹在里面）：压在链接上，光是“指着的先备”也会带出一轮
+  await to(1); const a = await ready(); await to(20); const z = await ready(); eq([a, z], [[1, 2, 3, 4, 5, 6], [15, 16, 17, 18, 19, 20]], '备的不是最近的六页')
+})
+test('点名要备的，眼前再多链接也不挤掉；用键盘走到哪，备哪附近的六页', async open => {
+  const v = await open('/many'), ready = () => v.run(() => [...lab.stage.pages.values()].filter(P => P.laid && !P.since).map(P => P.key.replace('/many/', '')).sort((a, b) => a - b)); await v.rest(); await v.run(() => { lab.stage.prepare('/links') }); const b = await v.box('#many a:nth-child(1)'); await v.p.mouse.move(b.x - 20, b.y + b.h / 2); await sleep(1500)
+  await v.run(() => { document.querySelector('#many a:nth-child(19)').focus() }); await v.p.keyboard.press('Tab'); eq(await v.run(() => document.activeElement.textContent), '第 20 个', '没走到，白测'); await sleep(1500); const z = await ready(); eq([z.includes('/links'), z.filter(k => k !== '/links')], [true, ['15', '16', '17', '18', '19', '20']], '不对（点名的还在不在、备了哪几页）')
+})
 test('写在 Stage 外面的链接，指到了就提前渲染', async open => {
   const v = await open('/parts?aside'), laid = () => v.run(() => !!lab.stage.pages.get('/links')?.laid); await v.rest(); await sleep(1200); eq(await laid(), false, '没指就渲染了'); const b = await v.box('#aside a'); await v.p.mouse.move(b.x + b.w / 2, b.y + b.h / 2); await sleep(900); eq(await laid(), true, '指了也没备')
 })

@@ -54,8 +54,8 @@ export class Flow {
     const { body } = this.P, H = body.clientHeight, S = this.top = body.scrollTop, out = new Map([[body, { x: -body.clientLeft, y: -body.clientTop, w: body.clientWidth, h: body.scrollHeight, up: null, kids: [] }]]), line = [body], pins = this.pins = []
     const box = n => { const w = n.offsetWidth, h = n.offsetHeight; if (!w && !h) return null; const o = n.offsetParent, b = o && out.get(o); if (b) return { x: b.x + o.clientLeft + n.offsetLeft, y: b.y + o.clientTop + n.offsetTop, w, h }; pins.push(n); return null } // 有大小、找不到参照的，是钉在窗口上的（position: fixed）
     const drawn = (n, p) => { const a = n.getBoundingClientRect(); if (!a.width && !a.height) return null; const b = p.getBoundingClientRect(), q = out.get(p), [x, y] = this.moving.has(n) ? nudged(n) : [0, 0]; return { x: q.x + a.x - b.x - x, y: q.y + a.y - b.y - y, w: a.width, h: a.height } } // svg 没有 offsetTop
-    // 里面还量不量。图、输入框不进去。直接写着字的，排成 flex、grid 的才进去：挨着字的那几样不自己滑（字滑不了，会盖上），再往里的照样滑，例如开关里的圆点
-    const inside = c => c.children.length && (c.tagName === 'BUTTON' || !ATOM.has(c.tagName)) && !c.scrollTop && !c.scrollLeft && !c.hasAttribute('data-k-held') && (!words(c) || /flex|grid/.test(getComputedStyle(c).display))
+    // 里面还量不量。图、输入框、写了 data-still 的（别人家的小部件，自己会动）不进去：里面的不滑、新来的不淡，整块照样跟着排版滑。直接写着字的，排成 flex、grid 的才进去：挨着字的那几样不自己滑（字滑不了，会盖上），再往里的照样滑，例如开关里的圆点
+    const inside = c => c.children.length && (c.tagName === 'BUTTON' || !ATOM.has(c.tagName)) && !c.hasAttribute('data-still') && !c.scrollTop && !c.scrollLeft && !c.hasAttribute('data-k-held') && (!words(c) || /flex|grid/.test(getComputedStyle(c).display))
     for (const p of line) { const here = out.get(p), stuck = p !== body && words(p); for (const [c, r] of this.#kids(p, n => n.offsetWidth === undefined ? drawn(n, p) : box(n), S - H, S + 2 * H)) { if (out.size > most) return out; out.set(c, { ...r, up: p, kids: [], stuck }); here.kids.push(c); if (inside(c)) line.push(c) } }
     return out
   }
@@ -81,7 +81,7 @@ export class Flow {
     const news = this.#fresh(now, S, H); this.news.clear(); this.lost.clear(); if (!went.length && !news.length) return !!dS
     const t = performance.now(); this.streak = went.length ? t - this.last < 40 ? this.streak + 1 : 0 : this.streak; if (went.length) this.last = t
     const still = this.mute || s.jolt === true || t - this.rolled < CALM || this.streak >= STREAK || this.held || (went.length && this.#driven(was, now))
-    this.#go(still || s.still?.matches ? [] : went, news.map(n => [n, 0, null]), Math.min(H, W)); return true
+    this.#go(still || s.calm ? [] : went, news.map(n => [n, 0, null]), Math.min(H, W)); return true
   }
   // 里面有钉在窗口上的（position: fixed）：外面这层一滑，它就不钉着了
   #pins(n) { return this.pins.some(c => n.contains(c)) || [...n.querySelectorAll('[data-k-spot]')].some(c => getComputedStyle(c).position === 'fixed') }
@@ -102,7 +102,7 @@ export class Flow {
     const { E, act, s } = this, set = [], go = [], clip = x => Math.max(-far, Math.min(far, x)) // 从很远来的，最多从一屏以外滑起
     for (const [n, x, y] of slides) { const Q = [...s.panels].find(Q => Q.box === n), el = Q ? Q.el : this.#hold(n); for (const [k, d] of [['x', x], ['y', y]]) { if (!d) continue; const c = el.cell(k), { b, w } = E.state(c), to = c.top.to, from = b - clip(d); if (Math.abs(w) < 1e-6) { set.push([c, from]); go.push([c, to]) } else go.push([c, to, { from, v: w }]) } }
     for (const [n, delay, rise, k] of fades) { const own = +getComputedStyle(n).opacity; if (!own || this.moving.get(n)?.el.cells.has('opacity')) continue; const el = this.#hold(n); set.push([el.cell('opacity'), 0]); go.push([el.cell('opacity'), own, { delay, k }]); if (rise && !el.cells.has('y')) { set.push([el.cell('y'), rise]); go.push([el.cell('y'), 0, { delay }]) } }
-    E.batch(() => { for (const [c, v] of set) act.to(c, v, { from: v }) }); E.batch(() => { for (const [c, v, o] of go) act.to(c, v, o) }); s.wake()
+    E.batch(() => { for (const [c, v] of set) act.to(c, v, { from: v }) }); E.batch(() => { for (const [c, v, o] of go) act.to(c, v, { ...o, k: (o?.k ?? K) * s.pace, law: s.law }) }); s.wake()
   }
   // 整页跟着窗进来：位子以外的分成几块，从带头的那里一圈圈传出去。包着位子的、比大半屏还高的，拆开看里面。from：没有位子时，那张卡片原来在哪
   enter(P, place, from) {

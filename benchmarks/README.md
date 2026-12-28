@@ -2,7 +2,7 @@
 
 录下一次操作，算出每一段花在哪；反复做同一个操作，看漏不漏内存；拿两份记录比快慢。和 Chrome DevTools 的性能面板、内存面板看的是同一批数据，区别是用命令跑，结果存成文件，可以比。
 
-需要 Node 20 以上和本机的 Chrome。处理器和显卡的占用要装 [macmon](https://github.com/vladkens/macmon)（`brew install macmon`），没装时这几项空着，其他照常。
+需要 Node 20 以上和本机的 Chrome，先在 `benchmarks/` 里跑一次 `npm ci`。处理器和显卡的占用要装 [macmon](https://github.com/vladkens/macmon)（`brew install macmon`），没装时这几项空着，其他照常。
 
 苹果芯片上只量原生的 Chrome。Intel 版的 Node 会把 Chrome 也带成 Intel 版，由系统翻译着跑，同一段小计算第一次执行从 0.7 毫秒变成 42 毫秒。工具每次都点名起原生的那一份，起来以后再核一遍，不是就报错退出；`TRANSLATED=1` 只用来做对照。
 

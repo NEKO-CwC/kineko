@@ -137,3 +137,14 @@ test('相同网址两次改点，最后又选第一张，保留原来的节点�
   await back(v); ok(await home(v),'连续改点后没回到原处')
   eq(await v.run(()=>document.querySelectorAll('[data-k-return],[data-k-ghost],[data-k-win]').length),0,'没有收干净')
 })
+test('锚点平滑滚动时立刻后退，最后一帧不多滚一截',async open => {
+  const v = await start(open,'/search')
+  await v.p.addStyleTag({content:'html{scroll-behavior:smooth}'})
+  for (const n of [0,552,1360]) {
+    await scroll(v,n)
+    await v.run(()=>lab.stage.at.body.querySelector('a[href="#end"]').click())
+    await v.p.waitForFunction(y=>lab.stage.at.body.scrollTop > y + 50,{},n)
+    await back(v); await sleep(220)
+    eq(await y(v),n,'仍有前一次滚动的位移')
+  }
+})

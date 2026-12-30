@@ -344,8 +344,16 @@ export class Stage {
       P.top = 0
       if (travel && P.body) {
         P.mark = ''
-        P.top = top
-        this.#sink(P)
+        // 平滑滚动还在合成线程上。先让它停下，等浏览器交完最后一帧再按历史位置定位。
+        const restore = () => {
+          if (P !== this.at || !P.body || navigation.currentEntry !== entry) return
+          P.top = top
+          this.#sink(P)
+        }
+        if (way && new URL(way.url).hash && !this.calm) {
+          P.body.scrollTo({ top: P.body.scrollTop, behavior: 'instant' })
+          requestAnimationFrame(restore)
+        } else restore()
       } else if (!switched && by?.closest?.('a[href]')) this.#here(P, u, old)
       if (switched) {
         this.aim()

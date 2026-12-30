@@ -122,7 +122,9 @@ test('弧线落地后只弹一次，减弱动态时不跳',async open=>{
 })
 
 test('另一项一直在动，静止的值仍能独立休息和唤醒',async open=>{
-  const v=await start(open,'/?wake&busy')
+  const v=await open('/?wake&busy')
+  // 这里故意留着一项逐帧运行，不能等全页静止。
+  await v.p.waitForFunction(()=>lab.ticks>15&&lab.stage.at.phase==='shown')
   await sleep(900)
   const [reads,frames]=await v.run(()=>[lab.calls,lab.ticks])
   await sleep(500)

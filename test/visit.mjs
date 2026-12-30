@@ -201,3 +201,27 @@ test('改一处数字不重复量所有行，末尾批量添加不两两比较',
   })
   ok(counts[0]<8 && counts[1]<3000,'局部改动或批量添加引发重复测量',counts)
 })
+test('data-still 里面逐帧平移不量外面，长高后外面仍跟着滑',async open=>{
+  const v=await rows(open)
+  const read=await v.run(async()=>{
+    const w=Object.getOwnPropertyDescriptor(HTMLElement.prototype,'offsetWidth')
+    let reads=0
+    try {
+      Object.defineProperty(HTMLElement.prototype,'offsetWidth',{...w,get(){reads++;return w.get.call(this)}})
+      const node=lab.list.querySelector('i')
+      for(let i=1;i<=20;i++){
+        node.style.transform='translateX('+i+'px)'
+        await new Promise(requestAnimationFrame)
+      }
+      return reads
+    }finally{Object.defineProperty(HTMLElement.prototype,'offsetWidth',w)}
+  })
+  const move=await v.run(async()=>{
+    const next=lab.list.children[1], y=()=>next.getBoundingClientRect().y
+    const first=y()
+    lab.list.querySelector('i').style.height='120px'
+    await new Promise(requestAnimationFrame)
+    return [Math.abs(y()-first),next.getAnimations().length]
+  })
+  ok(read<8 && move[0]<32 && move[1]>0,'平移反复测量或外面跳了',[read,move])
+})

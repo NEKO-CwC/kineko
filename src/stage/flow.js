@@ -18,6 +18,12 @@ const OURS = ['data-k-ghost', 'data-k-tray', 'data-k-end', 'data-k-link', 'data-
 const MINE = [...OURS, 'data-k-box', 'data-k-leaf', 'data-k-wrap', 'data-k-shell'] // 引擎自己会改的
 const SHAPE = /^(width|height|min|max|margin|padding|top|right|bottom|left|inset|gap|row-?gap|column-?gap|grid|flex|font|line|letter|border.*width|aspect)/i // 会改排版的属性
 const has = (n, l) => l.some(k => n.hasAttribute?.(k))
+// 浏览器把行内样式写回属性时会补空格和分号。只认简单的绘制属性，含变量声明、引号或注释的保留原检查。
+const paintOnly = text => {
+  if (!text) return ''
+  if (/['"\\/]|--/.test(text)) return text
+  return text.replace(/(^|;)\s*(?:transform|translate|scale|rotate|opacity|visibility)\s*:[^;]*(?=;|$)/gi, '$1').replace(/;+/g,';').replace(/^;|;$/g,'').trim()
+}
 let count = 0
 
 export class Flow {
@@ -30,19 +36,26 @@ export class Flow {
   }
 
   // ---- 看着哪一页 ----
-  watch(P) { this.mo.disconnect(); this.P = P; this.news.clear(); this.lost.clear(); this.dirty = false; this.map = null; if (!P?.body) return; this.mo.observe(P.body, { subtree: true, childList: true, characterData: true, attributes: true }); this.take() } // 属性全都听：样子常常写在 aria-checked、data-state 上。写在 :checked 上的也听得到，输入框每变一次，React 都会动一下它的属性
+  watch(P) { this.mo.disconnect(); this.P = P; this.news.clear(); this.lost.clear(); this.dirty = false; this.map = null; if (!P?.body) return; this.mo.observe(P.body, { subtree: true, childList: true, characterData: true, attributes: true, attributeOldValue: true }); this.take() } // 属性全都听：样子常常写在 aria-checked、data-state 上。写在 :checked 上的也听得到，输入框每变一次，React 都会动一下它的属性
   stop() { this.mo.disconnect(); this.po?.disconnect(); this.P?.body?.removeAttribute('data-k-tight'); this.P = this.map = null }
   take() { if (this.P?.body && this.P === this.s.at) this.map = this.#scan() }
   // 滚了。是浏览器替晚到的内容补的那一下，就还 true
   scrolled() { const x = this.P?.body?.scrollTop ?? 0, ours = x === this.own; this.top = x; this.own = null; if (!ours) this.rolled = performance.now(); return ours }
-  // 只改了文字的块，尺寸没变且里面没有独立排版的子块时，其他行不必再量。
+  // 文字和 data-still 内部的改动只量到所在的块。块长高以后，外面的内容仍要跟着移动。
   #local(l) {
     if (!this.map || this.dirty || !l.length) return false
     const blocks = new Set()
     for (const r of l) {
-      if (r.type !== 'characterData') return false
-      let n = r.target.parentElement
-      while (n && !this.map.has(n)) n = n.parentElement
+      let n
+      if (r.type === 'characterData') {
+        n = r.target.parentElement
+        while (n && !this.map.has(n)) n = n.parentElement
+      } else {
+        if (r.attributeName === 'style' && paintOnly(r.oldValue) === paintOnly(r.target.getAttribute('style'))) continue
+        if (!r.target.parentElement || r.attributeName === 'data-still') return false
+        n = (r.type === 'childList' ? r.target : r.target.parentElement).closest('[data-still]')
+        if (!this.map.has(n)) return false
+      }
       if (!n || this.map.get(n).kids.length) return false
       blocks.add(n)
     }

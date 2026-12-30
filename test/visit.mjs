@@ -167,3 +167,37 @@ test('阻塞一秒以后，第二个元素跟同组的第一个一起到位',asy
   })
   eq(end,[300,50],'同组动画停住')
 })
+
+const rows = async open => {
+  const v=await start(open,'/search')
+  await v.run(()=>{
+    const list=lab.stage.at.body.querySelector('section')
+    list.style.height='auto'
+    list.innerHTML='<div data-still><i style="display:block;height:24px">图</i></div>'+Array.from({length:500},(_,i)=>'<div style="height:48px">'+i+'</div>').join('')
+    lab.list=list
+  })
+  await sleep(500);await v.rest()
+  return v
+}
+test('改一处数字不重复量所有行，末尾批量添加不两两比较',async open=>{
+  const v=await rows(open)
+  const counts=await v.run(async()=>{
+    const w=Object.getOwnPropertyDescriptor(HTMLElement.prototype,'offsetWidth')
+    const fn=Node.prototype.contains
+    let reads=0, pairs=0
+    try {
+      Object.defineProperty(HTMLElement.prototype,'offsetWidth',{...w,get(){reads++;return w.get.call(this)}})
+      Node.prototype.contains=function(c){if(this.localName==='div' && c.localName==='div')pairs++;return fn.call(this,c)}
+      lab.list.children[4].firstChild.data='7'
+      await new Promise(requestAnimationFrame)
+      const one=reads
+      lab.list.insertAdjacentHTML('beforeend','<div>新</div>'.repeat(1000))
+      await new Promise(requestAnimationFrame)
+      return [one,pairs]
+    }finally{
+      Object.defineProperty(HTMLElement.prototype,'offsetWidth',w)
+      Node.prototype.contains=fn
+    }
+  })
+  ok(counts[0]<8 && counts[1]<3000,'局部改动或批量添加引发重复测量',counts)
+})

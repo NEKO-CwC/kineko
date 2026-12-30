@@ -35,7 +35,25 @@ export class Flow {
   take() { if (this.P?.body && this.P === this.s.at) this.map = this.#scan() }
   // 滚了。是浏览器替晚到的内容补的那一下，就还 true
   scrolled() { const x = this.P?.body?.scrollTop ?? 0, ours = x === this.own; this.top = x; this.own = null; if (!ours) this.rolled = performance.now(); return ours }
+  // 只改了文字的块，尺寸没变且里面没有独立排版的子块时，其他行不必再量。
+  #local(l) {
+    if (!this.map || this.dirty || !l.length) return false
+    const blocks = new Set()
+    for (const r of l) {
+      if (r.type !== 'characterData') return false
+      let n = r.target.parentElement
+      while (n && !this.map.has(n)) n = n.parentElement
+      if (!n || this.map.get(n).kids.length) return false
+      blocks.add(n)
+    }
+    for (const n of blocks) {
+      const box = this.map.get(n)
+      if (n.offsetWidth !== box.w || n.offsetHeight !== box.h) return false
+    }
+    return true
+  }
   #read(l) {
+    if (this.#local(l)) return
     for (const r of l) {
       if (r.type !== 'childList') { if (r.type === 'characterData' || !(has(r.target, MINE) || r.target.ownerSVGElement || (r.attributeName.startsWith('data-k-') && r.attributeName !== 'data-k-off'))) this.dirty = true; continue }
       for (const n of r.removedNodes) if (n.nodeType === 1 && !has(n, MINE)) { this.dirty = true; this.news.delete(n); this.lost.add(n.nodeName + n.textContent) } else if (n.nodeType === 3) this.dirty = true
@@ -89,8 +107,9 @@ export class Flow {
   #driven(was, now) { const { body } = this.P; return document.getAnimations().some(a => { const n = a.effect?.target; if (!n || a.playState !== 'running' || !(a.transitionProperty ? SHAPE.test(a.transitionProperty) : a.animationName && a.effect.getKeyframes().some(f => Object.keys(f).some(k => SHAPE.test(k))))) return false; const p = was.get(n), q = now.get(n); return n.contains(body) || (p && q && (Math.abs(p.w - q.w) > .3 || Math.abs(p.h - q.h) > .3)) }) }
   // 新来的里面，最外层、看得见的那些。原样重建的不算
   #fresh(now, S, H) {
-    const out = []; for (const n of this.news) { if (!n.isConnected || this.lost.has(n.nodeName + n.textContent) || [...this.news].some(m => m !== n && m.contains(n))) continue; const flat = c => now.has(c) ? [c] : getComputedStyle(c).display === 'contents' ? [...c.children].flatMap(flat) : []
-      for (const c of flat(n)) { const r = now.get(c); if (r.y + r.h > S && r.y < S + H && !c.getAnimations().some(a => a.animationName) && out.push(c) >= MANY) return out } }
+    const out = []; for (const n of this.news) { if (!n.isConnected) continue; const flat = c => now.has(c) ? [c] : getComputedStyle(c).display === 'contents' ? [...c.children].flatMap(flat) : []
+      const l = flat(n); if (!l.length) continue; let up = n.parentNode; while (up && !this.news.has(up)) up = up.parentNode; if (up || this.lost.has(n.nodeName + n.textContent)) continue
+      for (const c of l) { const r = now.get(c); if (r.y + r.h > S && r.y < S + H && !c.getAnimations().some(a => a.animationName) && out.push(c) >= MANY) return out } }
     return out
   }
 

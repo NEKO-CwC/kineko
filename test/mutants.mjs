@@ -178,7 +178,7 @@ const BAD = {
 
   '卡片没了照样往回收（没开完）': ['stage/door.js', "if (F.goal === 'S' && !F.door.isConnected) F.goal = 'gone'", '', 'keep', '没开完就把它删了'],
   '卡片没了照样往回收（正收着）': ['stage/door.js', "if (F.goal === 'S' && !F.door.isConnected) F.goal = 'gone'", '', 'keep', '正往回收，歌单里把它删了'],
-  '整页的内容不跟着脸过来': ['stage/door.js', 'if (B && !F.slid) {', 'if (false) {', 'keep', '半路还换了一个'],
+  '整页的内容不跟着脸过来': ['stage/door.js', 'if (seat && !F.slid) {', 'if (false) {', 'keep', '半路还换了一个'],
   '没停稳就坐进位子': ['stage/door.js', "!F.placed || F.held || ![...F.els.values()].every(el => rested(el, t)) || (F.goal !== 'gone' && !rested(F.P.el, t)) || (F.goal === 'S' && !calm(F.Q)) || this.s.flow.busy(F.goal === 'S' ? F.S.place : F.B?.place)", '!F.placed || t - F.since < 250', 'keep', '开到三成、六成'],
   '底色没了再回来，自己慢慢变过去': ['stage/door.js', ['k.how.add(how); Object.assign(k.style, HUSH[how]) }', 'if (a.transitionProperty) a.finish() }'], ["k.how.add(how); if (how === 'bare') { l.style.backgroundColor = 'transparent'; k.off = () => { l.style.backgroundColor = '' } } else Object.assign(k.style, HUSH[how]) }", '0 }'], 'keep', '卡片里封面外面有一层'],
   '窗的四个角画成直的': ['stage/door.js', "if (!r.some(Boolean)) { bar('all', 0, 0, 0, 0,", "if (true) { bar('all', 0, 0, 0, 0,", 'keep', '四个角还是圆的'],

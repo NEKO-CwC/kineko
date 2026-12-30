@@ -391,3 +391,21 @@ test('一首歌藏着的时候，圆盘的位子没了，它那张卡片也删�
   const v = await begin(open, '/menu'); await v.slow(.1); await v.here('#tosongs'); await v.here(link('moon')); await v.jump(-2); await v.rest(); await v.put({ disc: false }); await sleep(200); await v.jump(2); await v.rest(); eq(await v.run(() => !!lab.stage.at.body.querySelector('[data-k-spot=disc]')), false, '位子还在，白测'); await tidy(v)
   await v.jump(-2); await v.rest(); await v.put({ disc: true, ids: less('moon') }); await sleep(200); await v.jump(2); await v.rest(); eq([await v.at(), await v.dead(), await v.heart()], [song('moon'), [], '点得动'], '不对'); await tidy(v)
 })
+
+// 记住了同类页的落点。实际位子来得晚时，卡片和整页不能各起一只钟。
+test('记得落点的卡片和整页共用第一帧，位子晚到也不重启',async open=>{
+  const v=await begin(open,'/songs?kind=spot')
+  await v.put({ready:true});await v.rest()
+  await v.slow(.25);await v.here(link('moon'));await v.home()
+  await v.put({ready:false});await v.rest();await v.slow(3)
+  await v.tap(link('hill'),[.4,.5]);await sleep(260)
+  const gaps=await v.run(()=>{
+    const s=lab.stage,F=s.doors.faces.get(s.at),r=s.recall(s.at,F.id)
+    if(!r||F.B||!F.flying) return []
+    const a=F.peg.getBoundingClientRect(), b=F.P.slide.firstElementChild.getBoundingClientRect()
+    return [a.x-b.x-r.x,a.y-b.y-r.y]
+  })
+  ok(gaps.length===2&&gaps.every(d=>Math.abs(d)<2),'两边没有一起出发',gaps)
+  await v.put({ready:true});await v.slow(.3);await v.rest()
+  eq(await v.heart(),'点得动','位子来了没接上')
+})

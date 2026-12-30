@@ -646,7 +646,16 @@ export class Doors {
     // 还没分好块的，里面的先不动，分好了一起走。先让脸整张跟着窗的左上角走，靠右的会往左冲一截再回来
     // 点开：窗照样先长，里面的等分块（下一帧）；整页还没来、又没有记着的位子的，等 HOLD 这么久。收回：窗也等这一帧，它先缩的话，靠右、靠下的会被它的边裁掉。这一帧里整页的内容已经在淡了，不是没反应
     const both = !!B?.ghost && !!S.ghost && F.door.isConnected, hold = F.held = !cut && F.goal !== 'gone' && F.live !== F.goal && (B ? fresh && both : !guess && !P.laid && (fresh || F.held) && t - F.since < HOLD * E.rate)
-    if (B && !F.slid) { F.slid = true; if (fresh) for (const k of ['x', 'y']) { const l = from.line[k], a = F[F.live][k] - B[k]; set.push([F.slide.cell(k), l?.rest > t ? ride(l, a) : F.end[k] - B[k]]) } else set.push(...this.#tie(F)) }
+    // 记得落点时，整页和卡片从第一帧就共用起点。等页面到来才抄轨迹，可能抄到浏览器尚未确认的时刻。
+    const seat = B || (fresh && guess)
+    if (seat && !F.slid) {
+      F.slid = true
+      if (fresh) for (const k of ['x','y']) {
+        const l = from.line[k], a = F[F.live][k] - seat[k]
+        set.push([F.slide.cell(k), l?.rest > t ? ride(l,a) : F.end[k] - seat[k]])
+      }
+      else set.push(...this.#tie(F))
+    }
     F.sig = fresh && !cut ? null : sig
     const L = F.goal === 'S' ? S : B, end = F.goal === 'S' ? { x: S.x, y: S.y } : B ? { x: B.x, y: B.y } : guess ? { x: guess.x, y: guess.y } : { x: 0, y: 0 }, none = F.goal === 'B' && !B && P.laid && !s.waits(P) && (!guess || E.now() - Math.max(F.since, P.came ?? 0) > PATIENCE * E.rate)
     if (F.goal === 'gone') F.veil ??= this.#el(F, 'veil', P.box, null); if (F.veil) to(F.veil, { opacity: F.goal === 'gone' ? 0 : 1 })

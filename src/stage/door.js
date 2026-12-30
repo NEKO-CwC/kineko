@@ -1155,6 +1155,7 @@ export class Doors {
       d = F.door.getBoundingClientRect(),
       vars = (page.vars ??= s.vars(page))
     if (F.Q.body) this.#measure(F.S, F.Q)
+    F.own = painted(getComputedStyle(F.door)) // 底画在 Door 自己身上
     F.flying = true
     F.size = [d.width, d.height]
     F.since = this.E.now()
@@ -1329,6 +1330,7 @@ export class Doors {
     if (!on) F.S.ghost?.removeAttribute('data-k-seen')
     else if (F.S.ghost && mirror(F.box, F.S.ghost)) this.#seen(F)
     else this.#stand(F, 'S')
+    this.#husk(F)
   }
   #seen(F) {
     const { ghost } = F.S
@@ -1345,6 +1347,27 @@ export class Doors {
       ) // 视频露出来的是眼下这一格；别的网站上的视频，浏览器不让抄
     for (const n of ghost.querySelectorAll('img')) n.decoding = 'sync'
     tune(F.box, ghost)
+  }
+  // Door 自己身上的底、边、阴影不跟着飞，平常被窗盖着看不见。窗盖不住它的时候先藏起来，不在底下露一个空壳：卡片有一截在屏幕外，返回时又滚了；路上卡片换了地方。盖住了当场还
+  // 两边都照窗挂着的那一层算，滚了也不变
+  #husk(F) {
+    if (!F.own) return
+    const { S, door } = F,
+      w = F.flying && F.placed && !F.cover && F.goal !== 'gone' && this.#sides({ frame: F.frame }),
+      off = !!w && (S.x < w.l - 1 || S.y < w.t - 1 || S.x + S.w > w.r + 1 || S.y + S.h > w.b + 1)
+    if (off !== door.hasAttribute('data-k-bare')) this.#shed(door, off)
+  }
+  #shed(door, off) {
+    door.toggleAttribute('data-k-bare', off)
+    settled(door)
+  }
+  // 路上要读卡片的底本来什么样：藏着的先还出来，读完再藏。使用者写的过渡当场走完，不读走到一半的颜色
+  #paper(F, read) {
+    const off = F.door.hasAttribute('data-k-bare')
+    if (F.own) this.#shed(F.door, false)
+    const out = read(getComputedStyle(F.own ? F.door : paper(F.door, F.S.ghost)))
+    if (off) this.#shed(F.door, true)
+    return out
   }
   // 藏起来的底、边、裁切都还给使用者的节点
   #bare(F) {
@@ -1383,6 +1406,7 @@ export class Doors {
       P.box = null
     }
     F.flying = false
+    this.#husk(F)
     this.E.values.delete(F.clock)
     F.els =
       F.blocks =
@@ -1409,7 +1433,7 @@ export class Doors {
       put(F.host, carry(F[live].place, vars(live === 'S' ? Q : P)))
       if (F.twin) put(F.twin, carry((live === 'S' ? (B ?? S) : S).place, vars(live === 'S' ? P : Q)))
       const old = F.plate,
-        fresh = plate(div('data-k-back'), (F.look = looks(getComputedStyle(paper(F.door, F.S.ghost)), ...F.size)))
+        fresh = plate(div('data-k-back'), (F.look = this.#paper(F, css => looks(css, ...F.size))))
       if (fresh.length === old.length)
         fresh.forEach(({ i }, k) => {
           for (const p of PAINT) old[k].i.style.setProperty(p, i.style.getPropertyValue(p))
@@ -1532,6 +1556,7 @@ export class Doors {
       at = old.parentNode
     F.box = box
     F.door = door
+    F.own = painted(getComputedStyle(door))
     F.S.ghost?.remove()
     F.S = { place: door }
     F.news = new Set()
@@ -2081,6 +2106,7 @@ export class Doors {
     F.aimed = { B: !!B, ...(L ?? end) }
     this.#hollow(F)
     this.#feed(set)
+    this.#husk(F)
     this.pending = [...(this.pending ?? []), ...go]
   }
   #feed(set) {
@@ -2189,7 +2215,7 @@ export class Doors {
       old = F.blocks,
       next = (F.blocks = new Map()),
       group = 'face ' + F.n,
-      card = paper(F.door, F.S.ghost)
+      card = F.own ? F.door : paper(F.door, F.S.ghost)
     let n = 0,
       shown = 0
     loose(F.host)
@@ -2769,6 +2795,7 @@ export class Doors {
         this.s.gone(F.P)
         continue
       } // 卡片自己一直在动，追不上的：到了时候就放进去。列表正被挤着滑、那一页自己还在走的，早晚会停，多等一会儿
+      if (F.placed) this.#husk(F)
       const side = +(F.u.y(t) > 0.5)
       for (const b of F.blocks.values()) if (b.pane && b.pane.side !== side) b.pane.round((b.pane.side = side))
       if (

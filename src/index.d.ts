@@ -182,6 +182,8 @@ export function Door(props: DoorProps): JSX.Element;
 export interface SpotProps extends ComponentPropsWithRef<'div'> {
   /** What sits here: the name of something that stays, or the `id` of a `Door` or a `Thing`. Defaults to the card of this page. */
   of?: string;
+  /** Data for the card in this spot, or its stand-in when opened directly. */
+  data?: unknown;
   /** Shown while nothing sits here, for example when the address is opened directly. Defaults to the `card` of this page when `of` is left out. */
   children?: ReactNode;
 }
@@ -308,3 +310,5 @@ export interface StageHandle {
   /** Runs `work` once the first frame of the motion is on screen. */
   after(work: () => void): void;
 }
+
+export function useSpotData<T = unknown>(): T | undefined;

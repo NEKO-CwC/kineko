@@ -384,6 +384,7 @@ export class Doors {
   }
   #transfer(F, next) {
     const old = F.P
+    this.#unbind(F)
     this.#unhitch(F)
     this.#unbase(F)
     F.B?.ghost?.remove()
@@ -421,7 +422,7 @@ export class Doors {
   #deaf(F) { F.eye.disconnect(); for (const k of ['load', 'input']) F.box.removeEventListener(k, F.heard, true) }
   #close(F) { F.goal = 'S'; F.near = -Infinity; F.shut = performance.now(); if (!F.flying) this.#lift(F) }
   // 不飞的：位子来了就坐。原来那一页还在淡掉的，替身露出来顶着，不然卡片一下子空了
-  #wed(F) { const spot = this.#spot(F); if (!spot) return; F.cover = F.Q.phase === 'leaving'; this.#stand(F, 'S'); F.B = { place: spot, ghost: null }; spot.setAttribute('data-k-full', ''); move(spot, F.box); F.live = 'B'; F.wait = false; this.#say(F) }
+  #wed(F) { const spot = this.#spot(F); if (!spot) return; F.cover = F.Q.phase === 'leaving'; this.#stand(F, 'S'); F.B = { place: spot, ghost: null }; spot.setAttribute('data-k-full', ''); move(spot, F.box); F.live = 'B'; F.wait = false; this.#bind(F,spot); this.#say(F) }
   // 端起来：脸搬进窗的最上层，原处留替身；整页套进窗里
   #lift(F) {
     const { s } = this, { P, live } = F, L = F[live], page = live === 'S' ? F.Q : P; F.squeeze = this.#unpress(F.door); const r = L.place.getBoundingClientRect(), css = getComputedStyle(paper(F.door, live === 'S' ? F.box : F.S.ghost)), d = F.door.getBoundingClientRect(), vars = page.vars ??= s.vars(page); if (F.Q.body) this.#measure(F.S, F.Q)
@@ -528,19 +529,19 @@ export class Doors {
   }
   #unbase(F) { for (const off of F.mute ?? []) off(); F.mute = null; F.P.sheet?.style.removeProperty('background-color'); if (!F.under) return; for (const [i, b] of F.under.entries()) { b.el.release(); F.els.delete('base ' + i) } F.frame = F.frame.filter(b => !F.under.includes(b)); F.under = null; F.P.base.replaceChildren() }
   // 到了：脸坐进位子，从此跟着页走
-  #sit(F) { const { place, ghost } = F.B; ghost.remove(); F.B.ghost = null; move(place, F.box); this.#strip(F); F.live = 'B'; this.s.cover(F.P) }
+  #sit(F) { const { place, ghost } = F.B; ghost.remove(); F.B.ghost = null; move(place, F.box); this.#strip(F); F.live = 'B'; this.#bind(F,place); this.s.cover(F.P) }
   // 回家：脸放回卡片里
-  #home(F) { this.faces.delete(F.P); this.#deaf(F); if (F.wait) return; this.#say(F); F.S.ghost?.remove(); this.#settle(F.door, this.#away(this.#extra(F), new Map())); if (F.door.isConnected) move(F.door, F.box); else F.box.remove(); if (F.B) { F.B.ghost?.remove(); F.B.place.removeAttribute('data-k-full') } if (F.flying) this.#strip(F) }
+  #home(F) { this.#unbind(F); this.faces.delete(F.P); this.#deaf(F); if (F.wait) return; this.#say(F); F.S.ghost?.remove(); this.#settle(F.door, this.#away(this.#extra(F), new Map())); if (F.door.isConnected) move(F.door, F.box); else F.box.remove(); if (F.B) { F.B.ghost?.remove(); F.B.place.removeAttribute('data-k-full') } if (F.flying) this.#strip(F) }
   // 卡片被删了（React 刚动过手）：坐着的那份没人管了，位子换回替身；正飞着的，看一眼就会淡掉
   // 列表整个重来过一遍的，同一个去处换了一张新的卡片：新的顶上，接着走
   drop(door) { queueMicrotask(() => { if (door.isConnected) return; for (const F of [...this.faces.values()]) if (F.door === door && !this.#heir(F)) F.flying ? this.s.later() : this.#home(F) }) }
   #heir(F) {
     const door = [...F.Q.body?.querySelectorAll(`[data-k-door="${CSS.escape(F.id)}"]`) ?? []].find(n => this.s.accepts(n.querySelector(':scope>[data-k-link]'), F.P)), box = door?.querySelector(':scope>[data-k-box]'); if (!box || box === F.box) return false
-    this.#deaf(F); const old = F.box, at = old.parentNode; F.box = box; F.door = door; F.S.ghost?.remove(); F.S = { place: door }; F.news = new Set(); for (const k of F.tucked?.values() ?? []) k.off(); F.tucked?.clear(); if (F.skins) this.#bare(F); this.#hark(F)
-    if (F.wait) { old.remove(); return true } this.#stand(F, 'S'); move(at, box); old.remove(); if (F.B?.ghost) this.#stand(F, 'B'); F.sig = ''; this.#say(F); this.s.later(); return true
+    this.#unbind(F); this.#deaf(F); const old = F.box, at = old.parentNode; F.box = box; F.door = door; F.S.ghost?.remove(); F.S = { place: door }; F.news = new Set(); for (const k of F.tucked?.values() ?? []) k.off(); F.tucked?.clear(); if (F.skins) this.#bare(F); this.#hark(F)
+    if (F.wait) { old.remove(); return true } this.#stand(F, 'S'); move(at, box); old.remove(); if (F.B?.ghost) this.#stand(F, 'B'); F.sig = ''; if (F.live === 'B' && !F.flying) this.#bind(F,F.B?.place); this.#say(F); this.s.later(); return true
   }
   // 位子要拆了（React 正要动手）：坐着的先端走。眼前这一页自己换了排版的，新位子来了再坐进去；整页要停掉、拆掉的，还给卡片
-  vacate(node) { for (const F of [...this.faces.values()]) if (F.B?.place === node) { if (F.flying) { if (!F.ride?.back) this.#unhitch(F); F.B.ghost?.remove(); F.B = null; F.since = this.E.now(); this.s.later() } else if (F.door.isConnected && (F.P === this.s.at || F.P.phase === 'leaving')) { F.S.ghost?.remove(); move(F.door, F.box); Object.assign(F, { B: null, live: 'S', wait: true }); this.s.later() } else this.#home(F) } }
+  vacate(node) { for (const F of [...this.faces.values()]) if (F.B?.place === node) { this.#unbind(F); if (F.flying) { if (!F.ride?.back) this.#unhitch(F); F.B.ghost?.remove(); F.B = null; F.since = this.E.now(); this.s.later() } else if (F.door.isConnected && (F.P === this.s.at || F.P.phase === 'leaving')) { F.S.ghost?.remove(); move(F.door, F.box); Object.assign(F, { B: null, live: 'S', wait: true }); this.s.later() } else this.#home(F) } }
 
   // 按着：卡片缩一点点，只说“听到了”，不说要去哪。松开就回来；真点开了，窗从按着的样子起步
   press(e) {
@@ -561,7 +562,45 @@ export class Doors {
   }
 
   // 卡片里的内容想知道自己开着没有（useOpen）：从点开起，到收回原处为止。等动起来的头一帧出去再说，重新渲染不耽误它
-  tell(door, f) { this.voices.set(door, f); f(this.#out(door)); return () => this.voices.delete(door) }
+  // 数据只交给实际占用这个节点的一方。不能按网址广播，同一个网址可以有几张卡片。
+  spots = new WeakMap()
+  register(node, stand) { this.spots.set(node, { stand }) }
+  unregister(node) {
+    this.spots.get(node)?.guest?.(undefined)
+    this.spots.delete(node)
+  }
+  publish(node, value) {
+    const spot = this.spots.get(node)
+    if (!spot) return
+    spot.value = value
+    if (spot.guest) spot.guest(value)
+    else spot.stand.send(value)
+  }
+  #bind(F, node) {
+    const spot = this.spots.get(node)
+    if (!spot) return
+    const next = this.voices.get(F.door)?.data
+    if (spot.guest !== next) spot.guest?.(undefined)
+    spot.guest = next
+    if (spot.guest) {
+      spot.stand.send(undefined)
+      spot.guest(spot.value)
+    }
+  }
+  #unbind(F) {
+    const spot = this.spots.get(F.B?.place)
+    if (!spot?.guest) return
+    // 退回列表时保留路上的内容，等节点归位或位子撤掉再清空。
+    spot.guest(undefined)
+    spot.guest = null
+    spot.stand.send(spot.value)
+  }
+  tell(door, f) {
+    this.voices.set(door,f)
+    f(this.#out(door))
+    for (const F of this.faces.values()) if (F.door === door && F.live === 'B' && !F.flying) this.#bind(F,F.B?.place)
+    return () => { if (this.voices.get(door) === f) this.voices.delete(door) }
+  }
   #out(door) { return [...this.faces.values()].some(F => F.door === door && !F.wait) }
   #say(F) { this.s.after(() => this.voices.get(F.door)?.(this.#out(F.door))) }
   // 脸坐着、正要去坐的那个位子

@@ -47,7 +47,25 @@ class Guard extends Component { state = {}; static contextType = StageContext; s
 // 会飞的东西。id 在一页里不重复；role：anchor 主视觉、primary、secondary、control
 export function Thing({ id, why, role = 'primary', children }) { const s = useStage(); useAlone('Thing'); const kids = h(HeldContext, { value: THING }, children), inside = useContext(PageContext); reason(`Thing "${id}"`, why); if (!inside) throw new Error(`Thing "${id}" 写在了页外面。一直在的东西写进来去表的 things，写明为什么留着、在哪几页有位子`); return h('div', { 'data-k-shell': id, 'data-k-role': role, ...relays(s) }, box('box', kids)) }
 const THING = { inside: true, open: false }
-const holder = () => { const o = { inside: true, open: false, heard: new Set(), say: v => { if (o.open !== v) { o.open = v; for (const f of o.heard) f(v) } } }; o.say.heard = o.heard; return o }
+function channel() {
+  const listeners = new Set()
+  let current
+  return {
+    read: () => current,
+    subscribe(f) { listeners.add(f); return () => listeners.delete(f) },
+    send(data) {
+      if (Object.is(data, current)) return
+      current = data
+      for (const f of listeners) f()
+    }
+  }
+}
+const empty = channel()
+export function useSpotData() {
+  const data = useContext(HeldContext)?.data ?? empty
+  return useSyncExternalStore(data.subscribe, data.read, data.read)
+}
+const holder = () => { const o = { inside: true, open: false, heard: new Set(), say: v => { if (o.open !== v) { o.open = v; for (const f of o.heard) f(v) } } }; o.say.heard = o.heard; o.data = channel(); o.say.data = o.data.send; return o }
 // 点开变成整页的卡片。href 是那一页；children 是卡片里的内容，点开以后就坐进那一页同名的位子里，一直是同一个。
 // 底色、边框、圆角写在 className 上：它们是窗的样子。里面的按钮、输入框照常能用，别处点下去都算点开
 export function Door({ href, id, 'aria-label': label, children, ...rest }) {
@@ -91,8 +109,14 @@ function Own({ id, role, children }) {
 }
 // 位子：不写 of 的，是这一页自己那张卡片的。大小和排法由使用者写，没写大小就照东西本来的大小。children 是东西不在时的替身（直接打开这一页的时候）。
 // 点击之类写在这里：同一个圆盘，在哪一页点就做哪一页的事。只转给位子自己，不再往外冒
-export function Spot({ of: id, children, ref: given, ...rest }) {
+export function Spot({ of: id, data, children, ref: given, ...rest }) {
   const s = useStage(), page = useContext(PageContext), ref = useRef(null); useAlone('Spot'); if (!page) throw new Error('Spot 要写在页里，不能写在一直在的东西里'); const of = id ?? page.route; if (id === undefined) children ??= face(s, page.url); useImperativeHandle(given, () => ref.current, []); const [held] = useState(holder); useLayoutEffect(() => { s.hands.set(ref.current, rest); s.filled(page) }); useLayoutEffect(() => { held.say(s.at === page && !s.doors.faces.get(page)) }, [s, page, held]); useLayoutEffect(() => { const n = ref.current; return () => s.vacate(n) }, [s, of])
+  useLayoutEffect(() => {
+    const n = ref.current
+    s.doors.register(n,held.data)
+    return () => s.doors.unregister(n)
+  },[s,held,of])
+  useLayoutEffect(() => s.doors.publish(ref.current,data),[s,data,of])
   return h('div', { 'data-k-spot': of, 'data-spot': '', ...rest, ref }, children == null || children === false ? null : box('stand', h(HeldContext, { value: held }, children))) // 替身也包一层，和坐进来的那份一样深；直接写的字才藏得住
 }
 // 开开关关的一块。className 这些落在直接包着内容的那一层

@@ -643,7 +643,7 @@ export class Doors {
     const twin = F.twin.firstElementChild, lit = t => { shown++; F.lit.add(t); t.style.setProperty('visibility', 'visible') }; for (const t of F.lit ?? []) t.style.removeProperty('visibility'); F.lit = new Set()
     // pose：不挪的时候，缩到几成，它的锚点画在哪
     const add = (key, node, inner, at, own, pose) => {
-      const was = old.get(key), same = was && was.node === node; old.delete(key); let b = same ? was : null; if (b?.pose && pose) { const k = b.el.cells.has('scale') ? E.state(b.el.cell('scale')).b : 1, p = b.pose(k), q = pose(k), [x, y] = [p[0] - q[0], p[1] - q[1]]; if (Math.hypot(x, y) > .3) shifts.push([b.el, x, y]) }
+      const was = old.get(key), same = was && (was.adapter ?? was.node) === node; old.delete(key); let b = same ? was : null; if (b?.pose && pose) { const k = b.el.cells.has('scale') ? E.state(b.el.cell('scale')).b : 1, p = b.pose(k), q = pose(k), [x, y] = [p[0] - q[0], p[1] - q[1]]; if (Math.hypot(x, y) > .3) shifts.push([b.el, x, y]) }
       if (!b) { if (was) { was.el.release(); was.skin?.off() } const k = own ? skin(node) : null; b = { node, skin: k, el: this.#el(F, key, k ?? node, inner, { flat: true, group }) } }
       if (lead && own && F.box.contains(node) && 'x' in at[1]) at = [at[0], { ...at[1], x: at[1].x - lead.x, y: at[1].y - lead.y }]; for (const k in at[0]) if (!b.el.cells.has(k)) { const l = k === 'opacity' ? fade : step, a = at[0][k], d = at[1][k] - a; set.push([b.el.cell(k), d && l.rest > t ? ride(l, a, d) : a + d * l.at(t)]) }
       b.at = at; b.pose = pose; if (b.skin && pose?.spin && b.spin !== pose.spin) b.skin.style.transformOrigin = b.spin = pose.spin; next.set(key, b); return b
@@ -661,16 +661,16 @@ export class Doors {
     const clip = (key,node,box,a,z) => {
       const signature = [box.x,box.y,box.w,box.h,...a,...z].join()
       const prev = old.get(key)
-      const k = prev?.signature === signature && prev.target === node ? prev.node : mask(node,box,a,z)
+      const k = prev?.signature === signature && prev.node === node ? prev.adapter : mask(node,box,a,z)
       const b = add(key,k,null,[{x:0},{x:1000}])
-      Object.assign(b,{skin:k,target:node,signature})
+      Object.assign(b,{skin:k,adapter:k,node,signature})
     }
     // 单独画的底色和图片也要经过外面几层裁切。
     const cropped = (key, root) => {
       let child = root
       for (let j = masks.length-1; j >= 0; j--) {
         const name = key+' crop '+j
-        const host = old.get(name)?.target ?? div('data-k-peg')
+        const host = old.get(name)?.node ?? div('data-k-peg')
         if (!host.isConnected) {
           put(host,{left:'0', top:'0',width:A.w+'px',height:A.h+'px'})
           F.tray.append(host)

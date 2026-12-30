@@ -22,7 +22,9 @@ function Card({ song, loud, tall }) {
 
 // ---- 页 ----
 const N = +(q.get('n') ?? 500), songs = Array.from({ length: N }, (_, i) => ({ id: i + 1, title: `第 ${i + 1} 首`, by: '某某 ' + (i * 7 % 97) })), PAGES = [['/songs', '选歌'], ['/settings', '设置'], ['/online', '联机'], ['/about', '关于']]
-const Bar = ({ title }) => <header className="bar"><a href="/" id="home">返回</a><Spot of="disc" className="small" /><h1>{title}</h1><a href="/about" id="about">关于</a></header>
+// 首页的查询参数选择实验条件。回到开着菜单的那一份，才能再走同一条路。
+const home = location.pathname === '/' ? '/' + location.search : '/'
+const Bar = ({ title }) => <header className="bar"><a href={home} id="home">返回</a><Spot of="disc" className="small" /><h1>{title}</h1><a href="/about" id="about">关于</a></header>
 function Home() {
   const [open, set] = useState(q.has('open')); lab.menu = set
   return <main className="home"><title>主页</title><div className="middle"><Spot of="disc" className="big" onClick={e => { if (!e.target.closest('input')) set(o => !o) }} /><Panel open={open} why="点圆盘，四个去处才出来" className="menu">{PAGES.map(([to, name]) => <a key={to} href={to} id={'to' + to.slice(1)}>{name}</a>)}</Panel></div></main>

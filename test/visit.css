@@ -1,0 +1,6 @@
+* { box-sizing:border-box }
+body { margin:0 }
+main { min-height:100%; background:white; padding:32px }
+#list { display:flex; flex-wrap:wrap; gap:18px; align-content:flex-start }
+.entry { width:215px; height:145px; padding:24px; background:#eef }
+.entryPage [data-spot] { width:540px; height:260px; font-size:32px }

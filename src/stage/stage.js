@@ -217,8 +217,18 @@ export class Stage {
 
   // ---- 路由 ----
   #hear(e) {
-    if (e.hashChange && !this.calm && e.navigationType !== 'traverse' && getComputedStyle(document.documentElement).scrollBehavior === 'smooth') { const b = this.at.body; if (b) { b.style.scrollBehavior = 'smooth'; this.#after(() => b.style.removeProperty('scroll-behavior')) } } // 页里的 # 跳转由浏览器自己滚。使用者写在 html 上的平滑管不到我们的页，滚的这一下替他接上
-    if (!e.canIntercept || e.defaultPrevented || e.hashChange || e.downloadRequest != null || e.formData || e.navigationType === 'reload' || !this.owns(new URL(e.destination.url))) return
+    const travel = e.navigationType === 'traverse'
+    if (!e.canIntercept || e.defaultPrevented || e.downloadRequest != null || e.formData || e.navigationType === 'reload' || !this.owns(new URL(e.destination.url))) return
+    // 页内锚点仍交给浏览器定位。返回和前进得恢复那一步的实际位置，访客可能已经滚离锚点。
+    if (e.hashChange && !travel) {
+      this.#tell(navigation.currentEntry.key, this.at)
+      const b = this.at.body
+      if (b && !this.calm && getComputedStyle(document.documentElement).scrollBehavior === 'smooth') {
+        b.style.scrollBehavior = 'smooth'
+        this.#after(() => b.style.removeProperty('scroll-behavior'))
+      }
+      return
+    }
     const src = e.sourceElement, hit = this.pressed && e.timeStamp - this.pressed.t < 50 ? this.pressed.node : null, by = src && !src.contains(hit) ? src : hit, back = e.info?.kineko === 'back' || (e.navigationType === 'traverse' && e.destination.index < navigation.currentEntry.index)
     if (process.env.NODE_ENV !== 'production' && this.pressed?.now && !e.userInitiated && e.timeStamp - this.pressed.t > 50) tell('先走', `点击以后过了 ${Math.round(e.timeStamp - this.pressed.t)} 毫秒才跳转，这段时间画面不动。先调用 navigate()，要算的、要存的交给 useStage() 的 after。`, this.pressed.node)
     const url = e.destination.url, was = navigation.currentEntry, Q = by?.closest && this.owner(by)
@@ -260,7 +270,17 @@ export class Stage {
   }
   // 去一页。这一刻只做三件：换掉“眼前是哪页”，被点的借出来，瞄一次。搭页、收拾都在后面。东西包在链接里的（<a><Thing/></a>），点链接里别处、按回车，也算点它
   go(url, { by = null, back = false, way = null, travel = false, top = 0, flat = false } = {}) {
-    const P = this.page(url), from = this.at, u = new URL(url, location.href), old = P.url, same = old.href === u.href; if (!same) P.url = u; if (P === from) { if (!same) this.#paint(); if (!travel && by?.closest?.('a[href]')) this.#here(P, u, old); return P }
+    const P = this.page(url), from = this.at, u = new URL(url, location.href), old = P.url, same = old.href === u.href; if (!same) P.url = u; if (P === from) {
+      if (way) this.#tell(way.key, P)
+      if (!same) this.#paint()
+      P.top = 0
+      if (travel && P.body) {
+        P.mark = ''
+        P.top = top
+        this.#sink(P)
+      } else if (by?.closest?.('a[href]')) this.#here(P, u, old)
+      return P
+    }
     const late = travel && !(P.body && P.since); this.moved = true; P.top = late ? top : 0; P.mark = travel && (!late || top) ? '' : u.hash; if (P.top && P.body) this.#sink(P) // 前进、后退回来的，还在他自己滚到的地方。页是拆过又搭的、刷新以后才备好的，照记下的数先滚过去，再找卡片
     const t = this.now(), t0 = performance.now(), box = by?.closest?.('[data-k-box]') ?? by?.closest?.('a')?.querySelector('[data-k-shell]>[data-k-box]'); clearTimeout(this.rest); this.flat = !!flat; const on = (by?.closest && this.owner(by)) || from; this.#step(on, P, by, back, way); this.trigger = box ? this.boxes.get(box) ?? this.#borrow(box, this.owner(box) ?? from) : [...this.things.values()].findLast(T => T.page === P) ?? null // 回到它自己那一页：这次说的就是它，不排在别人后面。on：这一下点在哪一页上，不一定是眼前那页（点错了，改点还没盖住的旁边那样）
     if (!box && this.trigger && P.body && this.trigger.shell.isConnected && !this.trigger.aside) astray(this.trigger.shell, P.body, true) // 要回的地方滚到外面去了：先滚过去
@@ -296,7 +316,7 @@ export class Stage {
   // 每一步滚到了哪，记在标签页自己的存储里：刷新以后、退回一张已经拆掉的页，还从那里接着看。内容晚到的，够得着了再滚；使用者自己先滚了就算了
   #top(key) { try { return +sessionStorage.getItem('kineko ' + key) || 0 } catch { return 0 } }
   #tell(key, P) { try { const y = P.body?.scrollTop; if (y) sessionStorage.setItem('kineko ' + key, y); else sessionStorage.removeItem('kineko ' + key) } catch {} }
-  #sink(P) { const { body: b } = P; b.scrollTop = P.top; P.sunk = b.scrollTop; if (P.sunk >= P.top - 1) P.top = 0 }
+  #sink(P) { const { body: b } = P; b.scrollTo({ top: P.top, behavior: 'instant' }); P.sunk = b.scrollTop; if (P.sunk >= P.top - 1) P.top = 0 }
   // 眼前这一页渲染时出错了：按来路退回去，卡片收回，网址也退回，不留一张空页。没有来路的（直接打开的、退回去又出错的）留在原地
   broke(P) { const { way } = P; if (P !== this.at || !way) return; P.way = null; setTimeout(() => { if (P !== this.at) return; this.fled = true; const r = way.swap ? navigation.navigate(way.url, { history: 'replace' }) : navigation.traverseTo(way.key); for (const p of [r.committed, r.finished]) p.catch(() => {}) }) } // 半路又被别的跳转顶掉，是平常事，不报错
 

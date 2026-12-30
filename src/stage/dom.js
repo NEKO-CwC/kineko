@@ -20,7 +20,24 @@ export class Ride {
   }
   #play(r) { // back：从右往左写的，滚动是负数，时间轴数的是它的大小
     const { n, k, at, back, prop } = r, s = at * back, a = Math.max(0, s - REACH), b = s + REACH, go = q => { const d = (s - q) * back + 'px', l = k === 'x' ? [d, '0px'] : ['0px', d]; return prop === 'transform' ? `translate(${l})` : l.join(' ') }
+    r.shift = go
     r.anim = this.node.animate({ [prop]: [go(a), go(b)] }, { timeline: new ScrollTimeline({ source: n, axis: k }), rangeStart: a + 'px', rangeEnd: b + 'px', fill: 'both' })
+  }
+  // 第一次采样前浏览器还没有给出动画时间。这一帧先把滚动量写到底层样式上。
+  // 动画接管后会覆盖同一属性。保留浏览器自动对齐的起点，内容长高时仍按像素跟随。
+  #first(r,v) {
+    if (r.anim.currentTime !== null || r.at === v && !r.restore) return
+    const { style } = this.node, { prop } = r
+    if (!r.restore) {
+      const value = style[prop]
+      r.restore = () => {
+        if (!r.restore) return
+        style[prop] = value
+        r.restore = null
+      }
+      r.anim.ready.then(r.restore,r.restore)
+    }
+    style[prop] = r.shift(v * r.back)
   }
   // 眼下一共挪了多少。照滚动量算，不去量那一层：动画一帧才更新一次，量出来的可能旧一帧
   get by() { const o = { x: 0, y: 0 }; for (const r of this.on) o[r.k] += r.at - read(r); return o }
@@ -28,11 +45,11 @@ export class Ride {
   // 补没补，看位子在排版里挪了没有。位子在屏幕上边外面的，长高的那块可能插在它下面，它自己没挪：里面高度变了，这一下就算补的。认错了不碍事，要去的地方反正看不见
   sync() {
     const { roll: was, off: old, on } = this; if (!this.end.contains(this.place)) return [0, 0]; this.#note(); let more = false
-    const out = ['x', 'y'].map((k, i) => { let own = 0; for (const r of on) if (r.k === k) { const v = read(r); own += v - r.last; r.last = v } const d = this.roll[k] - was[k], g = this.off[i] - old[i], h = k === 'y' ? this.roll.h - was.h : 0; if (d !== own) more = true; return (d * g > 0 ? Math.sign(g) * Math.min(Math.abs(d), Math.abs(g)) : !g && d * h > 0 && this.#over() ? d : 0) - (d - own) })
+    const out = ['x', 'y'].map((k, i) => { let own = 0; for (const r of on) if (r.k === k) { const v = read(r); own += v - r.last; if (v !== r.last) this.#first(r,v); r.last = v } const d = this.roll[k] - was[k], g = this.off[i] - old[i], h = k === 'y' ? this.roll.h - was.h : 0; if (d !== own) more = true; return (d * g > 0 ? Math.sign(g) * Math.min(Math.abs(d), Math.abs(g)) : !g && d * h > 0 && this.#over() ? d : 0) - (d - own) })
     if (more && this.live) this.#tie(); return out // 路上才变得能滚的，从现在起挂上
   }
   #over() { return this.place.getBoundingClientRect().bottom <= this.end.getBoundingClientRect().top }
-  cut() { this.gone = true; for (const r of this.on) r.anim.cancel(); this.on = [] }
+  cut() { this.gone = true; for (const r of this.on) { r.restore?.(); r.anim.cancel() } this.on = [] }
 }
 // 它是不是滚到外面去了，一点也没露着。从里往外，每一层能滚的都看；fix：顺手滚回来，放在正中
 export const astray = (n, end, fix) => {

@@ -305,3 +305,39 @@ test('从第一张卡片进页再筛成第二件，下一次从第二张卡片�
   eq([await v.run(()=>lab.stage.at.n),await note(v),await origin(v)],[original,'记在这里',1],'没有用筛选后的页或第二张卡片')
   await back(v); ok(await home(v),'收错了入口')
 })
+test('刚挂上滚动就滚，第一帧跟上，后面不重复计算位移',async open=>{
+  const v=await start(open)
+  const rows=await v.run(async()=>{
+    const s=lab.stage,rows=[],frame=()=>new Promise(requestAnimationFrame)
+    for(const base of [0,12340]){
+      const end=document.createElement('div'),spot=document.createElement('div'),rail=document.createElement('div')
+      end.style.cssText='position:fixed;inset:0;width:130px;height:100px;overflow:auto'
+      spot.style.cssText='height:18000px;width:100px'
+      rail.style.cssText='position:fixed;top:0;left:0;width:10px;height:10px'
+      end.append(spot);s.root.append(end,rail)
+      end.scrollTop=base
+      await frame();await frame()
+      await new Promise(r=>setTimeout(r, 0))
+      const ride=s.ride(rail,spot,end)
+      const read=()=>Math.round(rail.getBoundingClientRect().top)
+      end.addEventListener('scroll',()=>ride.sync())
+      end.scrollTop=base+56
+      await frame()
+      const a=read()
+      await frame()
+      const b=read()
+      end.scrollTop=base+96
+      await frame()
+      const c=read()
+      spot.style.height='24000px'
+      await frame();await frame()
+      const d=read()
+      ride.cut()
+      await frame()
+      rows.push([a,b,c,d,read()])
+      rail.remove();end.remove()
+    }
+    return rows
+  })
+  eq(rows,[[-56,-56,-96,-96,0],[-56,-56,-96,-96,0]],'第一帧落后、第二帧多走或撤销后没有复原')
+})

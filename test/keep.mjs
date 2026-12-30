@@ -240,7 +240,9 @@ test('写明最多留两页：一层层点进去五首，去过的只留两页',
 // ---- 渲染、主线程、键盘、减少动态 ----
 // 值变一次整页都渲染；换一次页，不相干的也跟着渲染
 test('渲染几次：改一下节拍只有圆盘；点开、返回，顶栏、圆盘、歌单都不渲染；停着一次都没有', async open => {
-  const v = await begin(open), count = async f => { await v.run(() => { lab.n = {} }); await f(); await sleep(80); return v.run(() => lab.n) }, none = (n, ...l) => l.every(k => !n[k]); await v.slow(.3); await sleep(500)
+  const v = await begin(open), count = async f => { await v.run(() => { lab.n = {} }); await f(); await sleep(80); return v.run(() => lab.n) }, none = (n, ...l) => l.every(k => !n[k]), ids = ALL.slice(0, 6)
+  await v.slow(.3); await v.put({ ids })
+  await v.p.waitForFunction(ids => ids.every(id => lab.stage.pages.get('/songs/' + id)?.laid), { timeout: 6000 }, ids)
   const beat = await count(() => v.tap('#faster')), go = await count(() => v.here(link('moon'))), z = await count(v.home); await sleep(400); const idle = await count(() => sleep(500))
   eq(beat, { Disc: 1 }, '改一下节拍'); ok(none(go, 'TopBar', 'Disc', 'Songs'), '点开', go); ok(none(z, 'TopBar', 'Disc', 'Songs', 'Song'), '返回', z); eq(idle, {}, '停着')
 })

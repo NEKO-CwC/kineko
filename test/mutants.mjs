@@ -6,6 +6,13 @@ const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..'), [, ,
 
 // 名字：[哪个文件, 原来的, 改成的, 哪一份检查, 检查名字里的几个字]。要改几处的，原来的、改成的都写成一列
 const BAD = {
+  '固定宽度换字时不更新裁切框': ['stage/door.js', "if (F.flying && l.some(r => r.type === 'characterData'", "if (false && l.some(r => r.type === 'characterData'", 'crops', '固定宽度'],
+  '纯色块与内框相接处露底': ['stage/door.js', 'const extra = fill ? 2 / Math.min(p.w, p.h) : 0', 'const extra = 0', 'paint', '纯色块在两倍'],
+  '内框停在起点不跟着画长大': ['stage/door.js', '{ ...b.at({ ...ez, q: w.q[1] }), ...end[1] }', '{ ...b.at({ ...ea, q: w.q[1] }), ...end[1] }', 'crops', '走 big'],
+  '返回滚动时空卡片露着不管': ['stage/door.js', 'off = !!w &&', 'off = false &&', 'owner', '返回时滚动'],
+  '坐下后还垫高圆盘': ['stage/stage.js', 'T.rail.style.zIndex =', 'T.rail.style.zIndex = T.tray.style.zIndex =', 'owner', '谁盖着谁听'],
+  '盖住了不说': ['stage/tell.js', 'if (o) tell(`盖住', 'if (false) tell(`盖住', 'owner', '给盖住了'],
+  '把半透明背景当成不透明': ['stage/tell.js', '/^(transparent|rgba\\()|\\//.test(css.backgroundColor)', "css.backgroundColor === 'rgba(0, 0, 0, 0)'", 'owner', '给盖住了'],
   '悬停的绝对定位还在变化时只让底色出发': ['stage/door.js', "css.transitionDuration !== '0s'", "false", 'paint', '旋转外框里'],
   '接走卡片时丢掉原页已交给浏览器的转向': ['stage/door.js', 'if (o.turns) {', 'if (false) {', 'extend', '从已经安排'],
   '占位内容抹掉飞行中的落点': ['stage/door.js', 'F.hint = guess || null', 'F.hint = null', 'keep', '记得落点的卡片'],
@@ -41,7 +48,7 @@ const BAD = {
   '跳过 SVG 内部画笔': ['stage/door.js', "if (a.localName !== 'svg') return true", 'return true', 'paint', '图里线条'],
   '悬停样式被移层清掉': ['stage/door.js', "      held &&", "      false &&", 'paint', "悬停露出"],
   '窗外的图被截断': ['stage/door.js', 'if (protrudes(F.door, F.S.ghost))', 'if (false)', 'paint', '伸出卡片'],
-  '不再保留作者写的内框': ['stage/door.js', 'const windowed = (left || right) && a !== card', 'const windowed = false', 'paint', '内框的裁切'],
+  '不再保留作者写的内框': ['stage/door.js', 'if ((left || right) && a !== card && z !== card) return framed', 'if (false) return framed', 'paint', '内框的裁切'],
 
   '两个入口指向同一页，忽略第二个': ['stage/stage.js', 'on !== P && this.doors.redirect(on, P, by)', 'false', 'visit', '两个入口指向'],
   '过滤条件不同的列表共用一份输入': ['stage/stage.js', "target: route + '?' + params", 'target: route', 'visit', '筛选改变网址'],
@@ -239,6 +246,8 @@ const BAD = {
   '末尾多一条斜杠，算另一页': ['pages.js', "path.length > 1 && path.endsWith('/')", 'false', 'ways', '子目录'],
   '没写的路，开发时也照走': ['stage/stage.js', 'if (a && !this.site.step(a, b, { back }).known) {', 'if (false) {', 'ways', '没写的路'],
   '单独给一条路写的 slow，不管用': ['stage/stage.js', 'this.pace = 1 / n', 'this.pace = 1', 'ways', '只调一条路'],
+  '只有全站写的 glide 生效': ['stage/stage.js', 'LAWS[law]', 'LAWS[l0]', 'ways', '只调一条路'],
+  '只有单条路写的 glide 生效': ['stage/stage.js', 'LAWS[law]', 'LAWS[f.law]', 'ways', '只调一条路'],
   '写了 repeat 的，第二下还是不算': ['stage/stage.js', 'if (!w || w.repeat) return false', 'if (!w) return false', 'ways', '连点：'],
   '新页还偏着，连按的那下当成双击': ['stage/stage.js', 'const due = this.#due(e)', 'const due = null', 'ways', '连按“下一天”'],
   '带路的，新的内容不从它旁边散开': ['stage/stage.js', 'else if (lead) flow.enter(P, null, lead)', 'else if (false) flow.enter(P, null, lead)', 'ways', '带路：'],

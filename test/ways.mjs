@@ -56,7 +56,24 @@ test('只调一条路：写了 slow 的慢，别的照旧；写了 shrink 的缩
   const time = async (url, tap) => { const v = await start(open, url); await sleep(900); const t = Date.now(); await v.tap(tap); await v.rest(9000); const a = Date.now() - t; const u = Date.now(); await v.tap('#back'); await v.rest(9000); return [a, Date.now() - u] }
   const [a, b] = [await time('/', '#to-search'), await time('/?slowly', '#to-search')]; ok(b[0] > a[0] * 1.8 && b[1] > a[1] * 1.8, '没慢下来', [a, b]); const [c, d] = [await time('/', '#to-tools'), await time('/?slowly', '#to-tools')]; ok(d[0] < c[0] * 1.5, '没写的那条也慢了', [c, d]); const e = await time('/?allslow', '#to-tools'); ok(e[0] > c[0] * 1.8 && e[1] > c[1] * 1.8, '写在 manners 上的 slow 没管用', [c, e])
   const far = async q => { const v = await start(open, '/dishes/noodles' + q); await v.tap('#to-cook'); let m = 1; for (let i = 0; i < 12; i++) { m = Math.min(m, (await page(v, '/dishes/noodles')).scale ?? 1); await sleep(25) } await v.rest(9000); return m }; const [s, z] = [await far(''), await far('?shrink')]; ok(s > .93 && z < .75, 'shrink 没管用', [s, z])
-  const early = async q => { const v = await start(open, '/' + q); await sleep(900); return v.run(async () => { document.querySelector('#to-search').click(); await new Promise(r => setTimeout(r, 5)); const s = lab.stage, c = s.pages.get('/').el.cell('x'), t0 = s.now(); return [40, 400].map(d => c.y(t0 + d) / -96) }) }; const [p, g, h] = [await early(''), await early('?glide'), await early('?allglide')]; ok([g, h].every(g => g[0] < p[0] * .8 && g[1] > .85), 'glide 没管用', [p, g, h])
+  // 计时器可能晚醒，三次都从各自的轨迹起点量。等到这一页实际开始进场再取样。
+  const early = async q => {
+    const v = await start(open, '/' + q)
+    await sleep(900)
+    return v.run(() => new Promise(resolve => {
+      const s = lab.stage, aim = s.aim, c = s.pages.get('/').el.cell('x')
+      s.aim = function (...args) {
+        const result = aim.apply(this, args)
+        if (s.at.key === '/search' && s.at.phase === 'shown') {
+          delete s.aim
+          resolve([40, 400].map(d => c.y(c.base.t0 + d) / -96))
+        }
+        return result
+      }
+      document.querySelector('#to-search').click()
+    }))
+  }
+  const [p, g, h] = [await early(''), await early('?glide'), await early('?allglide')]; ok([g, h].every(g => g[0] < p[0] * .8 && g[1] > .85), 'glide 没管用', [p, g, h])
 }, 60000)
 test('连点：平常第二下不算；写了 repeat 的算', async open => {
   const twice = async q => { const v = await start(open, '/' + q); await sleep(900); const b = await v.box('#to-tools'); const n = await v.run(() => { window.hits = 0; addEventListener('click', () => { window.hits++ }) }); void n; await v.p.mouse.click(b.x + 5, b.y + 5); await sleep(140); await v.p.mouse.click(b.x + 5, b.y + 5); await v.rest(); return v.run(() => window.hits) }; eq([await twice(''), await twice('?repeat')], [1, 2], '算得不对')

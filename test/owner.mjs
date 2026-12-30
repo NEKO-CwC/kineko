@@ -32,5 +32,18 @@ test('坐着的圆点，谁盖着谁听那一页的 CSS', async open => {
   for (const [k, want] of [['over', 'lid'], ['up', 'dot'], ['apart', 'dot']]) { const v = await open('/seat?' + k, { quiet: true }); await v.rest(); eq(await top(v), want, k) }
 })
 test('坐着的圆点给盖住了：开发时说是谁盖的，盖住一部分的也说；没盖住的不说', async open => {
-  for (const [k, words] of [['over', ['"dot"', 'seat', '<div class="lid">', '盖住了。']], ['half', ['"dot"', '盖住了一部分']], ['up', null], ['glass', null], ['ghost', null], ['mix', null], ['apart', null]]) { const v = await open('/seat?' + k, { quiet: true }); await v.rest(); await sleep(1100); const l = v.said.filter(x => x.startsWith('kineko：')); ok(words ? l.length === 1 && words.every(w => l[0].includes(w)) : !l.length, k, l) }
-})
+  const warnings = {
+    over: ['"dot"', 'seat', '<div class="lid">', '盖住了。'],
+    half: ['"dot"', '盖住了一部分']
+  }
+  const failures = []
+  const clear = ['up', 'glass', 'ghost', 'mix', 'apart', 'mid', 'smoke', 'dense', 'faint', 'faintParent', 'hiddenParent']
+  for (const k of [...Object.keys(warnings), ...clear]) {
+    const v = await open('/seat?' + k, { quiet: true })
+    await v.rest()
+    await v.p.waitForFunction(() => lab.stage.at.told, { timeout: 4500 })
+    const l = v.said.filter(x => x.startsWith('kineko：')), words = warnings[k]
+    if (words ? l.length !== 1 || words.some(w => !l[0].includes(w)) : l.length) failures.push([k, l])
+  }
+  eq(failures, [], '遮挡提示不符合画面')
+}, 44000)

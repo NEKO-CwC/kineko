@@ -30,11 +30,49 @@ function against(stage, body) {
   } return wait
 }
 
+// 开发时只在停稳后取样。命中检测看不到 pointer-events: none，图片、渐变也不能逐点判断透明度。
+function solid(n, body) {
+  if (!body.contains(n) || n.closest('dialog,[popover],[role=dialog],[role=alertdialog]')) return false
+  const css = getComputedStyle(n)
+  // Chrome 把带透明度的颜色写成 rgba(...) 或带斜线的 color(...)、oklch(...) 等。
+  if (!/^(IMG|VIDEO|CANVAS)$/.test(n.tagName) && css.backgroundImage === 'none' &&
+      /^(transparent|rgba\()|\//.test(css.backgroundColor)) return false
+  for (let p = n; p && p !== body; p = p.parentElement) if (+getComputedStyle(p).opacity < 1) return false
+  return true
+}
+function lid({ box, tray }, body) {
+  const r = box.getBoundingClientRect()
+  if (!r.width || !r.height || r.right <= 0 || r.bottom <= 0 || r.left >= innerWidth || r.top >= innerHeight) return null
+  const cache = new Map(), hits = new Map()
+  let seen = 0, by = null, most = 0
+  for (let i = 0; i < 25; i++) {
+    const stack = document.elementsFromPoint(r.x + r.width * (i % 5 + .5) / 5, r.y + r.height * (Math.floor(i / 5) + .5) / 5)
+    const k = stack.findIndex(n => tray.contains(n))
+    if (k < 0) continue
+    seen++
+    for (let j = 0; j < k; j++) {
+      const n = stack[j]
+      if (!cache.has(n)) cache.set(n, solid(n, body))
+      if (!cache.get(n)) continue
+      const count = (hits.get(n) ?? 0) + 1
+      hits.set(n, count)
+      if (count > most) { most = count; by = n }
+      break
+    }
+  }
+  return most >= 5 ? { by, all: most === seen } : null
+}
+
 // 眼前这一页查一遍。还 0：查完了；1：有正指着的，这次没查全，下回再查；更大的：过这么多毫秒再来查一次
 export function inspect(stage) {
   const { at: P, air } = stage, body = P.body; if (!body) return 0; let left = P.hit ? against(stage, body) : 0
   const doors = [...body.querySelectorAll('[data-k-door]')], shells = [...body.querySelectorAll('[data-k-shell]')]
   const seen = new Set(); for (const n of shells) { const id = n.dataset.kShell; if (seen.has(id)) tell('两个 Thing ' + id, `${P.key} 里有两个 Thing 的 id 都是 "${id}"。一页里不能重复，不然分不清飞的是哪一个。`, n); seen.add(id) } // Door 可以重名：点的是哪一张，就收回哪一张
+  for (const T of stage.things.values()) {
+    if (T.goal.kind !== 'spot' || T.tray.parentNode !== T.goal.node || !body.contains(T.tray)) continue
+    const o = lid(T, body)
+    if (o) tell(`盖住 ${T.id} ${P.hit?.row.name}`, `${T.page ? 'Thing' : '一直在的'} "${T.id}" 停在 ${P.hit?.row.name ?? P.key} 的位子上，被 ${name(o.by)} 盖住了${o.all ? '' : '一部分'}。停下以后谁盖着谁，照页里的 CSS：要它在上面，给它的 Spot 写 position: relative 和更大的 z-index，或者去掉盖着它的背景。本来就要它在后面的，不用管。`, o.by)
+  }
   // 会动的东西，自己写了改大小、位置的过渡
   const roots = [...doors.map(n => [n, `Door "${n.dataset.kDoor}"`]), ...[...body.querySelectorAll('[data-k-spot]')].map(n => [n, `Spot "${n.dataset.kSpot}"`]), ...[...body.querySelectorAll('[data-k-panel]>[data-k-leaf]>[data-k-wrap]')].map(n => [n, 'Panel']), ...[...shells, ...[...stage.things.values()].map(T => T.tray)].map(n => [n.querySelector(':scope>[data-k-box]')?.firstElementChild, `Thing "${n.dataset.kShell ?? ''}"`])]
   for (const [n, who] of roots.slice(0, 200)) {

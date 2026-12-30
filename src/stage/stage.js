@@ -1317,8 +1317,8 @@ export class Stage {
     return t
   }
   #order(T) {
-    for (const n of [T.rail, T.tray]) n.style.zIndex = T.role === 'anchor' ? 1 : ''
-  } // 主视觉压在别的上面
+    T.rail.style.zIndex = T.role === 'anchor' ? 1 : ''
+  } // 飞的时候主视觉压在别的上面。坐进位子以后不写：谁盖着谁，照页里的 CSS
   #float(T) {
     this.air.append(T.rail)
     shift(T.rail, T.tray)

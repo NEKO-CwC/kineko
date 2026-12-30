@@ -3,13 +3,16 @@ import type { ComponentPropsWithoutRef, ComponentPropsWithRef, ComponentType, JS
 // ---- The table: every page, why it is there, where one comes from ----
 
 type Name<T> = Extract<keyof T, string>;
-type Params<P> = P extends `${string}:${infer K}/${infer R}` ? { [k in K]: string } & Params<`/${R}`> : P extends `${string}:${infer K}` ? { [k in K]: string } : {};
+type PathParams<P> = P extends `${string}:${infer K}/${infer R}` ? { [k in K]: string } & PathParams<`/${R}`> : P extends `${string}:${infer K}` ? { [k in K]: string } : {};
+type QueryParams<Q> = Q extends `${infer H}&${infer R}` ? QueryParams<H> & QueryParams<R> :
+  Q extends `${string}=:${infer K}` ? { [k in K]: string } : {};
+type Params<P> = P extends `${infer Path}?${infer Q}` ? PathParams<Path> & QueryParams<Q> : PathParams<P>;
 type ParamsOf<T, K extends keyof T> = Params<T[K] extends { path: infer P } ? P : never>;
 type Row<N extends string> = Way | { in: Way; back: N };
 
 /** One page of the table. */
 export type Page<T, K extends keyof T> = {
-  /** Starts with `/`. `:id` matches one segment and is passed to `page` and `card` as a prop. A fixed word wins over a parameter. */
+  /** Starts with `/`. `:id` matches one segment and is passed to `page` and `card` as a prop. A fixed word wins over a parameter. Declared query parameters such as `?id=:id` also identify a page. */
   path: string;
   /** What a visitor comes here to do, in one sentence. No two pages may say the same. */
   why: string;

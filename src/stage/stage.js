@@ -15,7 +15,7 @@ import { div, put, take, carry, shift, origin, offset, rested, astray, Ride } fr
 import { Doors, LAG, live, ON, SKY } from './door.js'
 import { FADE, Flow } from './flow.js'
 import { inspect, lacks, sheet, tell } from './tell.js'
-import { ends, grow, tidy } from '../pages.js'
+import { ends, grow } from '../pages.js'
 import { MANNERS as ORDER } from '../kernel/coordinate.js'
 
 // 页里写成 position: fixed 的，照舞台的边摆，不照浏览器窗口（nest 上的 contain: layout）。不能指望路上的平移顺带管这件事：停下来就没有了，外面有侧栏的会偏一截；路上有一层正好不用挪，又会照着一个没有大小的盒子摆
@@ -163,9 +163,9 @@ export class Stage {
   // ---- 页 ----
   // phase：new 还没搭；ready 搭好了藏着；shown；leaving；asleep 藏着
   page(url) {
-    const u = new URL(url, location.href), key = tidy(u.pathname); let P = this.pages.get(key)
+    const u = new URL(url, location.href), key = this.site.route(u); let P = this.pages.get(key)
     if (!P) {
-      P = { key, url: u, hit: this.whose(u), kind: this.kind(key), n: ++this.ids, phase: 'new', live: false, laid: false, sought: new Set(), box: null, sheet: null, nest: null, body: null, used: 0, el: this.E.element('page ' + this.ids) }
+      P = { key, route: key, url: u, hit: this.whose(u), kind: this.kind(key), n: ++this.ids, phase: 'new', live: false, laid: false, sought: new Set(), box: null, sheet: null, nest: null, body: null, used: 0, el: this.E.element('page ' + this.ids) }
       const seen = new MutationObserver(() => this.#came(P))
       P.hold = box => { if (box) { box.toggleAttribute('data-k-current', P === this.at); const q = k => box.querySelector(`[data-k-${k}]`); Object.assign(P, { box, sheet: q('sheet'), slide: q('slide'), nest: q('slide').firstElementChild, back: q('back'), base: q('base'), loft: q('loft'), panes: ['tl', 'br', 'all'].map(k => q(`pane=${k}`)) }); this.homes.set(box, P); P.el.attach(q('float'), P.sheet); seen.observe(P.nest, { childList: true }); this.#came(P) } else { seen.disconnect(); P.el.detach(); P.box = P.sheet = P.nest = P.body = null; P.laid = false } }
       P.watch = seen; this.pages.set(key, P)
@@ -201,7 +201,7 @@ export class Stage {
   // 提前备好：交给 React 在空闲时搭（藏着的那种），搭完我们再逼一次排版
   prepare(url) { const P = this.#ready(url); P.called = true; return P } // called：使用者点名要备的，不和我们自己猜的抢名额
   #ready(url) { const P = this.page(url); if (P !== this.at && P.url.href !== new URL(url, location.href).href) { P.url = new URL(url, location.href); P.stale = true; this.#paint() } P.used = this.now(); if (P.phase === 'new' && !P.asked) { P.asked = true; this.#paint() } return P }
-  #inside(a) { const u = URL.parse(a.href, location.href); return u?.origin === location.origin && !a.target && !a.hasAttribute('download') && tidy(u.pathname) !== this.at.key && this.owns(u) ? u : null }
+  #inside(a) { const u = URL.parse(a.href, location.href); return u?.origin === location.origin && !a.target && !a.hasAttribute('download') && this.site.route(u) !== this.at.key && this.owns(u) ? u : null }
   // 停下来以后的闲活，一次一件：排藏着的页；拆多余的页；备眼前看得见的链接
   #soon(ms = REST) {
     if (this.plain) return; clearTimeout(this.rest); this.rest = setTimeout(async () => {
@@ -221,7 +221,7 @@ export class Stage {
   #sight() {
     const links = new Map(), r = this.root.getBoundingClientRect(), { x, y } = this.hand ?? { x: r.x + r.width / 2, y: r.y + r.height / 2 }, l = []; this.crowd = false; if (!this.ahead) return links
     for (const a of this.root.querySelectorAll('a[href]')) { const b = a.getBoundingClientRect(); if (b.width && b.bottom > r.top && b.top < r.bottom && b.right > r.left && b.left < r.right) l.push([Math.hypot(Math.max(b.left - x, 0, x - b.right), Math.max(b.top - y, 0, y - b.bottom)), a]) }
-    for (const [, a] of l.sort((a, b) => a[0] - b[0])) { const u = this.#inside(a), key = u && tidy(u.pathname); if (!u || links.has(key) || !a.checkVisibility({ contentVisibilityAuto: true, visibilityProperty: true })) continue; if (links.size === FEW) { this.crowd = true; break } links.set(key, u) } return links
+    for (const [, a] of l.sort((a, b) => a[0] - b[0])) { const u = this.#inside(a), key = u && this.site.route(u); if (!u || links.has(key) || !a.checkVisibility({ contentVisibilityAuto: true, visibilityProperty: true })) continue; if (links.size === FEW) { this.crowd = true; break } links.set(key, u) } return links
   }
   after(f) { this.#after(() => { try { f() } catch (e) { this.E.fail(e, 'after') } }) }
   get engine() { return this.E }
@@ -255,9 +255,9 @@ export class Stage {
     const src = e.sourceElement, hit = this.pressed && e.timeStamp - this.pressed.t < 50 ? this.pressed.node : null, by = src && !src.contains(hit) ? src : hit, back = e.info?.kineko === 'back' || (e.navigationType === 'traverse' && e.destination.index < navigation.currentEntry.index)
     if (process.env.NODE_ENV !== 'production' && this.pressed?.now && !e.userInitiated && e.timeStamp - this.pressed.t > 50) tell('先走', `点击以后过了 ${Math.round(e.timeStamp - this.pressed.t)} 毫秒才跳转，这段时间画面不动。先调用 navigate()，要算的、要存的交给 useStage() 的 after。`, this.pressed.node)
     const url = e.destination.url, was = navigation.currentEntry, Q = by?.closest && this.owner(by)
-    if (process.env.NODE_ENV !== 'production' && e.navigationType !== 'traverse' && e.cancelable && tidy(new URL(url).pathname) !== this.at.key) { const a = (Q ?? this.at).hit, b = this.site.match(url); if (a && !this.site.step(a, b, { back }).known) { e.preventDefault(); lacks(a.row, b.row, by); return } } // 表里没写这条路：开发时不走，说缺哪一行。正式构建里照样走
+    if (process.env.NODE_ENV !== 'production' && e.navigationType !== 'traverse' && e.cancelable && this.site.route(url) !== this.at.key) { const a = (Q ?? this.at).hit, b = this.site.match(url); if (a && !this.site.step(a, b, { back }).known) { e.preventDefault(); lacks(a.row, b.row, by); return } } // 表里没写这条路：开发时不走，说缺哪一行。正式构建里照样走
     // 头一张刚点开，又点了底下那一页里的另一张：新的一步接在那一页后面，误点的不留在返回记录里。不拦下来另跳一次：使用者写的 navigation.navigate() 会当成失败，报一条没人接的错
-    const slip = Q && Q !== this.at && e.navigationType === 'push' && e.cancelable && tidy(new URL(navigation.entries()[was.index - 1]?.url ?? 'about:blank').pathname) === Q.key
+    const slip = Q && Q !== this.at && e.navigationType === 'push' && e.cancelable && this.site.route(navigation.entries()[was.index - 1]?.url ?? 'about:blank') === Q.key
     const way = this.fled ? null : { key: was.key, url: was.url, swap: slip || e.navigationType === 'replace' }; this.fled = false
     const top = this.#top(e.destination.key); e.intercept({ focusReset: 'manual', scroll: 'manual', ...(slip && { precommitHandler: c => { c.redirect(url, { history: 'replace' }) } }), handler: async () => { try { this.go(url, { by, back, way, travel: e.navigationType === 'traverse', top, flat: e.hasUAVisualTransition }) } catch (x) { this.E.fail(x, '换页') } } }) // 等别的监听都说完再走：有人把这次离开拦下来（表单没保存），这里就不会被叫到
   }
@@ -329,7 +329,7 @@ export class Stage {
   // 眼前这一页照返回记录往前找，最近的、表上写着能从它来的，就是从那里来的。背后备着的，当作从眼前这一页点开。离开了的留着原来的答案，不然一边淡掉一边改字
   returns(P = this.at) {
     const { site, at } = this, { row, params } = P.hit ?? {}; if (!row) return null; if (P !== at && P.met) return P.out; const nav = window.navigation, l = nav?.entries() ?? [], was = []
-    if (P !== at) was.push([at.hit, { url: at.url.href, key: nav?.currentEntry.key }]); else if (!nav) { const hit = document.referrer && site.match(document.referrer); if (hit && tidy(new URL(document.referrer).pathname) !== P.key) was.push([hit, { url: document.referrer }]) } else for (let i = (nav.currentEntry.index ?? 0) - 1; i >= 0; i--) { const hit = site.match(l[i].url); if (hit && tidy(new URL(l[i].url).pathname) !== P.key) was.push([hit, l[i]]) }
+    if (P !== at) was.push([at.hit, { url: at.url.href, key: nav?.currentEntry.key }]); else if (!nav) { const hit = document.referrer && site.match(document.referrer); if (hit && site.route(document.referrer) !== P.key) was.push([hit, { url: document.referrer }]) } else for (let i = (nav.currentEntry.index ?? 0) - 1; i >= 0; i--) { const hit = site.match(l[i].url); if (hit && site.route(l[i].url) !== P.key) was.push([hit, l[i]]) }
     const way = n => row.ways.get(n) ?? row.ways.get('*'), from = was.find(([h]) => h && way(h.row.name)), back = from ? way(from[0].row.name).back : row.direct.back, to = from && !back ? from : was.find(([h]) => h?.row.name === back), name = to?.[0].row.name ?? back
     const out = name ? { name, why: (site.rows.get(name) ?? site.lost).why, href: to?.[1].url ?? new URL(site.href(name, params), location.href).href, params: to ? to[0].params : params, key: to?.[1].key } : null; if (P === at) P.met = true; return P.out = out && P.out && ['name', 'href', 'key'].every(k => P.out[k] === out[k]) ? P.out : out // 没变就还同一个，React 靠这个知道不用重新渲染
   }
@@ -457,7 +457,7 @@ export class Stage {
       if (!T.from && n.r) { this.#wakeUp(T, true); if (T.tray.parentNode !== T.rail) { this.#move(T, this.air); this.#hitch(T, n) } const p = this.#fit(T, n.r); this.#set(T.el, first ? { ...p, opacity: 1 } : { ...p, scale: p.scale * M.gone, opacity: 0 }) }
       T.goal = n; T.aim = null; T.kick = 0
     }
-    if (first) { this.begun = true; for (const T of all) if (T.goal.node) this.#sit(T); else T.wake?.(false); const { direct } = P.hit?.row ?? {}; this.#feel(direct?.in.feel); this.#enter(P, 0, places.get(direct?.in.thing) ?? places.get(P.key) ?? { x: 0, y: 0, w: view.w, h: 0 }); this.#wake(); return }
+    if (first) { this.begun = true; for (const T of all) if (T.goal.node) this.#sit(T); else T.wake?.(false); const { direct } = P.hit?.row ?? {}; this.#feel(direct?.in.feel); this.#enter(P, 0, places.get(direct?.in.thing) ?? places.get(P.route) ?? { x: 0, y: 0, w: view.w, h: 0 }); this.#wake(); return }
     if (places && P.phase !== 'shown') this.#enter(P, Math.max(0, M.after - t + P.since)); this.doors.aim(); this.R.leads = new Set([key(plan.leader), key(plan.trigger), ...this.doors.keys()])
     this.doors.go(); E.batch(() => {
       for (const T of all) {

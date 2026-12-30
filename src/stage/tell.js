@@ -1,7 +1,6 @@
 // 开发时在控制台说：违反了手册里的规矩、又查得出来的，写明是哪个元素、怎么改。只在停下来的空闲里查，同一件事只说一次。
 // 正式构建里，叫它的地方都包在 process.env.NODE_ENV !== 'production' 里，整个文件不进包。
 import { copy, LOOK, shell } from './door.js'
-import { tidy } from '../pages.js'
 
 const said = new Set(), SHAPE = /^(all|width|height|(min|max)-(width|height|inline|block).*|margin.*|padding.*|top|right|bottom|left|inset.*|gap|row-gap|column-gap|grid.*|flex.*|font-size|line-height)$/
 const name = n => { const c = n.getAttribute?.('class'); return `<${n.localName}${c ? ` class="${c.length > 60 ? c.slice(0, 60) + '…' : c}"` : ''}>` }, kebab = k => k.replace(/[A-Z]/g, c => '-' + c.toLowerCase())
@@ -26,7 +25,7 @@ function against(stage, body) {
   if (row.direct.back !== null && stage.returns(P) && !root.querySelector('[data-k-back-to]')) tell('返回 ' + name, `页 ${name} 里没有 <Back>，从别处来的、直接打开的，都没有路回去。放一个：<Back>返回</Back>。去哪、怎么回照来去表走。`)
   for (const [id, t] of site.things) { const has = !!body.querySelector(`[data-k-spot="${CSS.escape(id)}"]`); if (t.on.has(name) === has) continue; if (!has && stage.now() - P.came < LATE) { wait = LATE; continue } tell(`位子 ${id} ${name}`, has ? `页 ${name} 里有 ${id} 的位子，来去表里 ${id} 的 on 没写 "${name}"。` : `来去表写着 ${id} 在 ${name} 有位子，页里没找到。在 ${name} 里放 <Spot of="${id}" />，或者从 on 里去掉。`) }
   for (const a of body.querySelectorAll('a[href]')) {
-    if (a.target || a.hasAttribute('download') || a.hasAttribute('data-k-back-to')) continue; const to = site.match(a.href), door = a.parentNode.closest?.('[data-k-door]'); if (!to || tidy(new URL(a.href).pathname) === P.key) continue; const { known, way } = site.step(P.hit, to)
+    if (a.target || a.hasAttribute('download') || a.hasAttribute('data-k-back-to')) continue; const to = site.match(a.href), door = a.parentNode.closest?.('[data-k-door]'); if (!to || site.route(a.href) === P.route) continue; const { known, way } = site.step(P.hit, to)
     if (!known) tell(`没写 ${name} ${to.row.name}`, `页 ${name} 里有链接去 ${to.row.name}，来去表里没写这条路，点了不会走。在 ${to.row.name} 的 ways 里加一行 ${name}: …。`, a); else if (door && a.hasAttribute('data-k-link') && way.kind !== 'grow') tell(`卡片 ${name} ${to.row.name}`, `页 ${name} 里有一张去 ${to.row.name} 的 Door，来去表里写的却是“${how(way)}”。Door 是会长成那一页的卡片：把表里改成 grow，或者这里用普通的链接 <a href>。`, a.parentNode)
   } return wait
 }

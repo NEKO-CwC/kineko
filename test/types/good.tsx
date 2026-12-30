@@ -29,3 +29,10 @@ function Photo({ id }: { id: string }) { const open: boolean = useOpen(), settle
 function Quiet() { const { after, prepare } = useStage(); after(() => prepare('/find')); prepare(new URL('/find', location.href)); return <button onClick={() => { navigate('/find'); navigate(new URL('/find', location.href), { replace: true }) }}>去</button> }
 const Later = lazy(async () => ({ default: Home }))
 export const Wait = () => <Suspense fallback={<main aria-busy="true" />}><Later /></Suspense>
+
+const products = pages({
+  item: { path: '/shop/:shop?id=:id&color=:color', why: '看货品', page: ({shop, id, color}: {shop:string,id:string,color:string}) => <div>{shop}{id}{color}</div>, ways: { direct: {in:rise,back:null} } }
+})
+products.href('item',{shop:'a',id:'b',color:'c'})
+// @ts-expect-error 声明了 color，不能漏掉
+products.href('item',{shop:'a',id:'b'})

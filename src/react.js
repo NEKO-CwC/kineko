@@ -5,7 +5,6 @@ import { flushSync } from 'react-dom'
 import { Activity, Component, createContext, createElement as h, memo, startTransition, Suspense, useCallback, useContext, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import { Stage as Core } from './stage/stage.js'
 import { tell } from './stage/tell.js'
-import { tidy } from './pages.js'
 
 const StageContext = createContext(null), PageContext = createContext(null), UrlContext = createContext(null), HeldContext = createContext(null) // Held：在 Door、Thing 里面，或者在 Spot 的替身里
 // 会来会走的都要说得出为什么有它：页和一直在的东西写在来去表里，页里会飞的、会开合的写在自己身上。漏了，开发时当场报
@@ -51,8 +50,8 @@ const THING = { inside: true, open: false }
 const holder = () => { const o = { inside: true, open: false, heard: new Set(), say: v => { if (o.open !== v) { o.open = v; for (const f of o.heard) f(v) } } }; o.say.heard = o.heard; return o }
 // 点开变成整页的卡片。href 是那一页；children 是卡片里的内容，点开以后就坐进那一页同名的位子里，一直是同一个。
 // 底色、边框、圆角写在 className 上：它们是窗的样子。里面的按钮、输入框照常能用，别处点下去都算点开
-export function Door({ href, id = tidy(new URL(href, location.href).pathname), 'aria-label': label, children, ...rest }) {
-  const s = useStage(); useAlone('Door'); if (!useContext(PageContext)) throw new Error('Door 要写在页里，不能写在一直在的东西里'); children ??= face(s, href, `去 ${href} 的 Door`); const link = useRef(null), inner = useRef(null), [held] = useState(holder)
+export function Door({ href, id, 'aria-label': label, children, ...rest }) {
+  const s = useStage(); id ??= s.site.route(href); useAlone('Door'); if (!useContext(PageContext)) throw new Error('Door 要写在页里，不能写在一直在的东西里'); children ??= face(s, href, `去 ${href} 的 Door`); const link = useRef(null), inner = useRef(null), [held] = useState(holder)
   useLayoutEffect(() => s.doors.tell(link.current.parentNode, held.say), [s, held])
   useLayoutEffect(() => { const n = link.current.parentNode; return () => s.doors.drop(n) }, [s])
   useLayoutEffect(() => { link.current.ariaLabel = label ?? ((inner.current.querySelector('h1,h2,h3,h4,h5,h6,[role=heading]') ?? inner.current).textContent.trim().slice(0, 80) || inner.current.querySelector('img[alt]:not([alt=""])')?.alt || href) })
@@ -93,7 +92,7 @@ function Own({ id, role, children }) {
 // 位子：不写 of 的，是这一页自己那张卡片的。大小和排法由使用者写，没写大小就照东西本来的大小。children 是东西不在时的替身（直接打开这一页的时候）。
 // 点击之类写在这里：同一个圆盘，在哪一页点就做哪一页的事。只转给位子自己，不再往外冒
 export function Spot({ of: id, children, ref: given, ...rest }) {
-  const s = useStage(), page = useContext(PageContext), ref = useRef(null); useAlone('Spot'); if (!page) throw new Error('Spot 要写在页里，不能写在一直在的东西里'); const of = id ?? page.key; if (id === undefined) children ??= face(s, page.url); useImperativeHandle(given, () => ref.current, []); const [held] = useState(holder); useLayoutEffect(() => { s.hands.set(ref.current, rest); s.filled(page) }); useLayoutEffect(() => { held.say(s.at === page && !s.doors.faces.get(page)) }, [s, page, held]); useLayoutEffect(() => { const n = ref.current; return () => s.vacate(n) }, [s, of])
+  const s = useStage(), page = useContext(PageContext), ref = useRef(null); useAlone('Spot'); if (!page) throw new Error('Spot 要写在页里，不能写在一直在的东西里'); const of = id ?? page.route; if (id === undefined) children ??= face(s, page.url); useImperativeHandle(given, () => ref.current, []); const [held] = useState(holder); useLayoutEffect(() => { s.hands.set(ref.current, rest); s.filled(page) }); useLayoutEffect(() => { held.say(s.at === page && !s.doors.faces.get(page)) }, [s, page, held]); useLayoutEffect(() => { const n = ref.current; return () => s.vacate(n) }, [s, of])
   return h('div', { 'data-k-spot': of, 'data-spot': '', ...rest, ref }, children == null || children === false ? null : box('stand', h(HeldContext, { value: held }, children))) // 替身也包一层，和坐进来的那份一样深；直接写的字才藏得住
 }
 // 开开关关的一块。className 这些落在直接包着内容的那一层

@@ -403,7 +403,7 @@ export class Doors {
       b.el.attach(b.o = pane, b.i = pane.firstElementChild)
     }
     F.slide.attach(next.slide, next.slide.firstElementChild)
-    F.slid = false
+    F.hint = null; F.slid = false
     for (const n of [...old.panes, old.slide]) {
       n.removeAttribute('style')
       n.firstElementChild.removeAttribute('style')
@@ -426,7 +426,7 @@ export class Doors {
   // 端起来：脸搬进窗的最上层，原处留替身；整页套进窗里
   #lift(F) {
     const { s } = this, { P, live } = F, L = F[live], page = live === 'S' ? F.Q : P; F.squeeze = this.#unpress(F.door); const r = L.place.getBoundingClientRect(), css = getComputedStyle(paper(F.door, live === 'S' ? F.box : F.S.ghost)), d = F.door.getBoundingClientRect(), vars = page.vars ??= s.vars(page); if (F.Q.body) this.#measure(F.S, F.Q)
-    F.flying = true; F.size = [d.width, d.height]; F.since = this.E.now(); F.els = new Map(); F.blocks = new Map(); F.skins = new Map(); F.tucked = new Map(); F.sig = null; F.slid = false; F.based = null; F.look = looks(css, d.width, d.height); F.u = this.E.value(F.clock = `door ${F.n} ${++this.n}`); { const W = s.root.clientWidth, H = s.root.clientHeight; for (const n of [P.back, P.base, P.loft]) put(n, { '--k-vw': W + 'px', '--k-vh': H + 'px' }); P.panes.forEach((n, i) => put(n.firstElementChild, { width: (i < 2 ? 2 : 1) * W + 'px', height: (i < 2 ? 2 : 1) * H + 'px' })) } P.box.setAttribute('data-k-win', '')
+    F.flying = true; F.size = [d.width, d.height]; F.since = this.E.now(); F.els = new Map(); F.blocks = new Map(); F.skins = new Map(); F.tucked = new Map(); F.sig = null; F.hint = null; F.slid = false; F.based = null; F.look = looks(css, d.width, d.height); F.u = this.E.value(F.clock = `door ${F.n} ${++this.n}`); { const W = s.root.clientWidth, H = s.root.clientHeight; for (const n of [P.back, P.base, P.loft]) put(n, { '--k-vw': W + 'px', '--k-vh': H + 'px' }); P.panes.forEach((n, i) => put(n.firstElementChild, { width: (i < 2 ? 2 : 1) * W + 'px', height: (i < 2 ? 2 : 1) * H + 'px' })) } P.box.setAttribute('data-k-win', '')
     // 半路掉头，窗、脸、脸里的块要一起转：块里带大小的只能晚三格（内核的 GRACE），窗和脸也跟着晚。各转各的，窗先缩了，图还往外冲，就被窗边切掉一截
     // 所以它们走起来以后就当只有一层的用（flat，见 go）。头一次出发不行：底下那一页自己还浮着的时候点开，窗先照着它走，要去的那一截得叠在第二层上，几层才同一刻走
     // 三样各算一组，不并成一组：点开的时候窗先走，块后走，并在一起，块就得等窗，白晚三格
@@ -681,7 +681,9 @@ export class Doors {
     }
     // 两头都知道了：分块；整页的内容和脸连成一体，一起过来
     // 分得快的，点下去那一刻就分，头一格就对。分得慢的（机器慢、卡片大）不让点击等它：这一帧交出去以后再来一次（舞台的 go 里约好了）
-    const u = F.live === (F.goal === 'S' ? 'S' : 'B') ? 0 : 1; if (B?.ghost && S.ghost && sig !== F.sig && (!fresh || this.#quick(F)) && F.door.isConnected) this.#plan(F, set); const cut = F.blocks.size > 0, guess = !B && s.recall(P, F.id)
+    const u = F.live === (F.goal === 'S' ? 'S' : 'B') ? 0 : 1; if (B?.ghost && S.ghost && sig !== F.sig && (!fresh || this.#quick(F)) && F.door.isConnected) this.#plan(F, set); const cut = F.blocks.size > 0, guess = !B && (s.recall(P, F.id) ?? (F.hint && P.body && !s.waits(P) ? null : F.hint))
+    // 等待中的页面可能先排出占位内容，覆盖同类页的记录。这次飞行仍朝原先的落点走。
+    F.hint = guess || null
     // 还没分好块的，里面的先不动，分好了一起走。先让脸整张跟着窗的左上角走，靠右的会往左冲一截再回来
     // 点开：窗照样先长，里面的等分块（下一帧）；整页还没来、又没有记着的位子的，等 HOLD 这么久。收回：窗也等这一帧，它先缩的话，靠右、靠下的会被它的边裁掉。这一帧里整页的内容已经在淡了，不是没反应
     const both = !!B?.ghost && !!S.ghost && F.door.isConnected, hold = F.held = !cut && F.goal !== 'gone' && F.live !== F.goal && (B ? fresh && both : !guess && !P.laid && (fresh || F.held) && t - F.since < HOLD * E.rate)

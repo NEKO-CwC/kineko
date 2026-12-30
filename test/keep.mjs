@@ -398,12 +398,20 @@ test('记得落点的卡片和整页共用第一帧，位子晚到也不重启',
   await v.put({ready:true});await v.rest()
   await v.slow(.25);await v.here(link('moon'));await v.home()
   await v.put({ready:false});await v.rest();await v.slow(3)
+  await v.run(()=>{
+    const s=lab.stage, recall=s.recall.bind(s)
+    s.recall=(page,id)=>{
+      const r=recall(page,id)
+      if(r&&id==='hill') window.expected=[r.x,r.y]
+      return r
+    }
+  })
   await v.tap(link('hill'),[.4,.5]);await sleep(260)
   const gaps=await v.run(()=>{
-    const s=lab.stage,F=s.doors.faces.get(s.at),r=s.recall(s.at,F.id)
+    const s=lab.stage,F=s.doors.faces.get(s.at),r=window.expected
     if(!r||F.B||!F.flying) return []
     const a=F.peg.getBoundingClientRect(), b=F.P.slide.firstElementChild.getBoundingClientRect()
-    return [a.x-b.x-r.x,a.y-b.y-r.y]
+    return [a.x-b.x-r[0],a.y-b.y-r[1]]
   })
   ok(gaps.length===2&&gaps.every(d=>Math.abs(d)<2),'两边没有一起出发',gaps)
   await v.put({ready:true});await v.slow(.3);await v.rest()

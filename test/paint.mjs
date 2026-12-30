@@ -85,3 +85,12 @@ for(const key of ['clip','reveal']) test('内框的裁切一路跟着画 '+key,a
   check(await colors(v))
   await finish(v)
 })
+test('和裸文字同一层的图独立变大，悬停后没有两张尺寸不同的图',async open=>{
+  const v=await start(open,'caption')
+  await play(v,4); await hit(v); await sleep(160)
+  const sample = await v.run(()=>[...document.querySelectorAll('[data-door] [data-k-ghost] .caption .frame')].map(n=>+getComputedStyle(n).opacity))
+  eq(sample,[1],'丢了起点的悬停样式')
+  const sizes=await v.run(()=>[...document.querySelectorAll('[data-k-loft] .area')].filter(n=>n.checkVisibility({visibilityProperty:true,opacityProperty:true})).map(n=>n.getBoundingClientRect().width))
+  ok(sizes.length>0 && sizes.every(w=>w>=57 && w<145),'图片跟着文字一起淡掉或提前变成全尺寸',sizes)
+  await finish(v)
+})

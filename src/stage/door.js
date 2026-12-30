@@ -250,12 +250,14 @@ export function copy(box, name) {
 const vacant = ({ videoWidth: w, videoHeight: h }, n) => { if (w && h) put(n, { contain: 'size', 'contain-intrinsic-size': `${w}px ${h}px`, 'aspect-ratio': `auto ${w} / ${h}` }) }
 // 内容变了，拷贝跟着改。结构没变的只改字和属性，节点不换，正走着的不断；结构变了还 false，重拷一份
 const SKIP = new Set(['id', 'name', 'autofocus', 'autoplay', 'style', 'src', 'srcdoc', 'data', 'poster']), wears = (n, k) => k.startsWith('data-k-') || SKIP.has(k) && !(k === 'src' && n.tagName === 'IMG')
+// 替身跟着 React 更新文字和属性时，保留起飞前记录的交互状态。
+const initialStyle = new WeakMap()
 function mirror(a, b) {
   const p = a.childNodes, q = b.childNodes; if (p.length !== q.length) return false
   for (let i = 0; i < p.length; i++) {
     const x = p[i], y = q[i]; if (x.nodeName !== y.nodeName) return false; if (x.nodeType !== 1) { if (x.data !== y.data) y.data = x.data; continue }
     for (const { name: k, value: v } of x.attributes) if (!wears(x, k) && y.getAttribute(k) !== v) y.setAttribute(k, v); for (const { name: k } of [...y.attributes]) if (!wears(x, k) && !x.hasAttribute(k)) y.removeAttribute(k)
-    if (x.style) { const on = y.style.visibility, own = x.style.cssText; if (own !== y.style.cssText && (own || !on)) { y.style.cssText = own; if (on) y.style.visibility = on } } for (const k of ['value', 'checked', 'selectedIndex']) if (k in x && typeof x[k] !== 'object' && x[k] !== y[k] && x.type !== 'file') y[k] = x[k]; if (x.nodeName === 'VIDEO') vacant(x, y)
+    if (x.style) { const on = y.style.visibility, own = x.style.cssText; if (own !== y.style.cssText && (own || !on)) { y.style.cssText = own; const initial = initialStyle.get(y); if (initial) Object.assign(y.style, initial); if (on) y.style.visibility = on } } for (const k of ['value', 'checked', 'selectedIndex']) if (k in x && typeof x[k] !== 'object' && x[k] !== y[k] && x.type !== 'file') y[k] = x[k]; if (x.nodeName === 'VIDEO') vacant(x, y)
     if (!mirror(x, y)) return false
   } return true
 }
@@ -420,11 +422,13 @@ export class Doors {
       face.forEach((was,i) => {
         if (!was) return
         const { node, ...style } = was, now = getComputedStyle(node)
-        const diff = Object.entries(style).filter(([k,v]) => v !== now[k])
+        const start = getComputedStyle(copy[i])
+        const diff = Object.entries(style).filter(([k,v]) => v !== now[k] || (k !== 'visibility' && v !== start[k]))
         if (diff.length) changed.push([node, copy[i], Object.fromEntries(diff)])
       })
       for (const [node, ghost, props] of changed) {
         freeze(node, props)
+        initialStyle.set(ghost,props)
         Object.assign(ghost.style, props)
       }
     }
@@ -721,6 +725,18 @@ export class Doors {
       if (l.tagName === 'IMG' && image(key, l, a, z, p, q)) return
       const rigid = (from, to) => { const d = { x: to.x - from.x, y: to.y - from.y }; if (lead || old.has(key + ' a') || Math.hypot(d.x, d.y) > .05) add(key + ' a', l, null, [{ x: 0, y: 0 }, d], true, () => [from.x, from.y]) }
       if (stiff(a, z, A.o, Z.o)) return rigid(p, q); const ca = getComputedStyle(a), cz = getComputedStyle(z), solid = painted(ca) || painted(cz)
+      // 一段裸文字旁边的插图能独立移动。只拿文字定父级的位置，子级的终点减去这段位移。
+      if (words(l) && !solid && l.children.length && ca.fontSize === cz.fontSize && ca.color === cz.color
+        && [...l.children].some(c => c.matches('svg,img') || c.querySelector('svg,img'))) {
+        const left = bare({ ghost:a, o:A.o }), right = bare({ ghost:z, o:Z.o })
+        if (left && right && close(left.w, right.w) && close(left.h, right.h)) {
+          const dx = right.x-left.x, dy = right.y-left.y, point = Z.o
+          add(key+' caption', l, null, [{x:0,y:0},{x:dx,y:dy}], true, () => [left.x,left.y])
+          Z.o = { x:point.x+dx, y:point.y+dy }
+          try { each(l,a,z,t) } finally { Z.o = point }
+          return
+        }
+      }
       if (words(l) && !solid) return deep(a, z) && inked(a, z, A.o, Z.o) ? rigid(ink(a, A.o)[0], ink(z, Z.o)[0]) : morph(key, l, a, z, t, p, q, true)
       const box = l.tagName === 'BUTTON' || !ATOM.has(l.tagName), holds = l.children.length && box && !words(l); if (holds) {
         if (ca.opacity !== cz.opacity) add(key + ' opacity', l, null, [{opacity:+ca.opacity}, {opacity:+cz.opacity}], true)

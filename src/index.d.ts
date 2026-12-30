@@ -38,6 +38,8 @@ export interface Resident<T> {
   on: readonly (Name<T> | 'missing')[];
   /** Lets it follow a value: `follow(beat(1000), (b) => ({ scale: 1 + 0.02 * b }))`. */
   moves?: Moves;
+  /** Vertical lift in CSS pixels while changing pages. Negative values bend downwards. */
+  arc?: number | { height: number; bounce?: number };
 }
 
 export interface Site<T = any> {
@@ -239,6 +241,8 @@ export function Panel(props: PanelProps): JSX.Element;
 
 /** What a value looks like. Added to where the element is and how large it is anyway. */
 export interface Look {
+  scaleX?: number;
+  scaleY?: number;
   /** Pixels. */
   x?: number;
   y?: number;
@@ -257,17 +261,24 @@ export interface Source {
   readonly period: number;
 }
 
+export interface LiveValue {
+  read(): number;
+  wake(resume: () => void): () => void;
+}
+export function usePageScroll(axis?: 'x' | 'y'): LiveValue;
+export function useSpotData<T = unknown>(): T | undefined;
+
 export interface Moves {
-  readonly value: Source | (() => number);
+  readonly value: Source | LiveValue | (() => number);
   readonly as: (value: number) => Look;
 }
 
 /** For `moves` in the table. A function is called once per frame. */
-export function follow(value: Source | (() => number), as: (value: number) => Look): Moves;
+export function follow(value: Source | LiveValue | (() => number), as: (value: number) => Look): Moves;
 
 export interface FollowProps extends Omit<ComponentPropsWithRef<'div'>, 'children'> {
   /** A source, a function called once per frame, or a number, which is glided to whenever it changes. */
-  value: Source | (() => number) | number;
+  value: Source | LiveValue | (() => number) | number;
   as: (value: number) => Look;
   children?: ReactNode;
 }
@@ -310,5 +321,3 @@ export interface StageHandle {
   /** Runs `work` once the first frame of the motion is on screen. */
   after(work: () => void): void;
 }
-
-export function useSpotData<T = unknown>(): T | undefined;

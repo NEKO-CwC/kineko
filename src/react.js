@@ -88,6 +88,26 @@ const deaf = () => () => {}
 export function useUrl() { const mine = useContext(UrlContext), href = useSyncExternalStore(mine ? deaf : hear, () => mine?.href ?? location.href); return useMemo(() => new URL(href), [href]) }
 // 眼前这一页到了、都停稳了，才是 true，离开就变回来。写在卡片内容里的，坐在整页里时也算到了
 export function useSettled() { const s = useStage(), page = useContext(PageContext), held = useContext(HeldContext); return useSyncExternalStore(useCallback(f => { s.turns.add(f); return () => { s.turns.delete(f) } }, [s]), () => !!s.at.settled && (!page || page === s.at || !!held?.open)) }
+// 页里的内容读自己的滚动，常驻元素读当前页。换页和滚动只唤醒跟随者。
+export function usePageScroll(axis = 'y') {
+  const stage = useStage(), page = useContext(PageContext)
+  return useMemo(() => {
+    const body = () => (page ?? stage.at).body
+    return {
+      read: () => body()?.[axis === 'x' ? 'scrollLeft' : 'scrollTop'] ?? 0,
+      wake(resume) {
+        const root = stage.root
+        const scroll = event => { if (event.target === body()) resume() }
+        root.addEventListener('scroll', scroll, true)
+        if (!page) stage.turns.add(resume)
+        return () => {
+          root.removeEventListener('scroll', scroll, true)
+          stage.turns.delete(resume)
+        }
+      }
+    }
+  },[stage,page,axis])
+}
 // 一块跟着一个值动的，值变了不重新渲染。as 每次渲染都是新函数也不要紧，用的总是最近那个
 let blocks = 0
 export function Follow({ value, as, children, ref: given, ...rest }) {

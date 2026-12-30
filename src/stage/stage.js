@@ -65,6 +65,30 @@ export const MANNERS = {
   side: 48,      // 从左右进来的：多半是页签，要看得出是从一面换到另一面
   head: ORDER.head, speed: ORDER.speed, cap: ORDER.cap, // 别的隔多久跟上，见 coordinate.js
 }
+// 从直线行程中减去一段抬升。两端的位移和速度都为零，掉头时沿用原来的速度。
+function arcLaw(law, arc) {
+  const { height, bounce = 0 } = typeof arc === 'number' ? { height: arc } : arc
+  let first = Infinity
+  return o => {
+    // 途中滚动或落点改变时只改基线，沿用这次跳跃的时钟。
+    const start = first = Math.min(first, o.t0)
+    const duration = 5 / o.k, end = start + duration, tail = bounce ? duration / 2 : 0
+    function lift(t, speed) {
+      const again = tail && t > end
+      const span = again ? tail : duration
+      const u = (t - (again ? end : start)) / span
+      if (u <= 0 || u >= 1) return 0
+      const h = again ? Math.sign(height) * bounce : height
+      return speed ? 32*h*u*(1-u)*(1-2*u)/span : 16*h*u*u*(1-u)*(1-u)
+    }
+    const base = law({...o, from:o.from+lift(o.t0), v:o.v+lift(o.t0,true)})
+    return {
+      at: t => base.at(t)-lift(t),
+      vel: t => base.vel(t)-lift(t,true),
+      rest: Math.max(base.rest,end+tail)
+    }
+  }
+}
 const PATIENCE = 800   // 这一页上次有位子、这次还没见着：按记得的地方飞，等这么久
 const PAUSE = 48       // 有东西在动时隔多久看一眼；落点一直在挪，最密也隔这么久改一次
 const NEAR = 24        // 两下离这么多像素以内，算同一处
@@ -454,7 +478,7 @@ export class Stage {
 
   // 直接停在那里；朝那里去。to 分两批用：先摆好，再出发，出发的那一批才能等浏览器说几时开始
   #set(el, p) { this.E.batch(() => { for (const k in p) this.act.to(el.cell(k), p[k], { from: p[k] }) }) }
-  #to(el, p, delay = 0, speed = {}, fade = 1) { if (this.flat || this.plain) return this.#set(el, p); if (this.still?.matches) { const { opacity, ...rest } = p; this.#set(el, rest); if (opacity !== undefined) this.act.to(el.cell('opacity'), opacity); return } for (const k in p) this.act.to(el.cell(k), p[k], { delay, v: speed[k], k: (k === 'opacity' ? K * fade : K) * this.pace, law: this.law }) }
+  #to(el, p, delay = 0, speed = {}, fade = 1, vertical) { if (this.flat || this.plain) return this.#set(el, p); if (this.still?.matches) { const { opacity, ...rest } = p; this.#set(el, rest); if (opacity !== undefined) this.act.to(el.cell('opacity'), opacity); return } for (const k in p) this.act.to(el.cell(k), p[k], { delay, v: speed[k], k: (k === 'opacity' ? K * fade : K) * this.pace, law: k === 'y' && vertical ? vertical : this.law }) }
   // 换了父级，或者脚下的位子挪了：数跟着挪一样多，位置和速度都不断，画面不动。用没算规则的数（state 的 b、w）：使用者挂的规则照样加在外面，不会算两遍
   // vx、vy：速度也要跟着变的，再加多少
   #slide(T, dx, dy, vx = 0, vy = 0) { this.slide(T.el, dx, dy, vx, vy) }
@@ -533,7 +557,17 @@ export class Stage {
     this.doors.go(); E.batch(() => {
       for (const T of all) {
         const n = T.goal, delay = plan.delay[T.id] ?? 0; if (T.tray.parentNode === n.node || (!T.from && !n.r)) continue
-        if (n.r) { T.aim = this.#fit(T, n.r); this.#to(T.el, { ...T.aim, opacity: 1 }, delay); continue }
+        if (n.r) {
+          T.aim = this.#fit(T, n.r)
+          const arc = !T.page && this.site.things.get(T.id)?.arc
+          if (arc && T.from && T.trip !== this.step) {
+            T.trip = this.step
+            const span = Math.hypot(T.aim.x - E.state(T.el.cell('x')).b, T.aim.y - E.state(T.el.cell('y')).b)
+            T.arc = span > 1 ? arcLaw(this.law ?? spring,arc) : null
+          }
+          this.#to(T.el, { ...T.aim, opacity: 1 }, delay, {}, 1, arc && T.arc)
+          continue
+        }
         // 没有去处：顺着现在的势头停下。应声是给一下子速度，不是换个大小：头一帧就看得见，弹完自己回来
         const now = Object.fromEntries(['x', 'y', 'scale'].map(k => [k, E.state(T.el.cell(k))])), stop = Object.fromEntries(Object.entries(now).map(([k, { b, w }]) => [k, b + w / K])), hit = n.kind === 'wait' && !T.answered && (T === this.trigger || T.role === 'anchor')
         T.answered = n.kind === 'wait'; T.kick = hit ? M.answer * now.scale.b * K * Math.E : 0; if (n.kind === 'gone') stop.scale *= M.gone; if (n.kind === 'gone' && T.undo) Object.assign(stop, this.#back(T)); T.aim = stop; this.#to(T.el, { ...stop, opacity: n.kind === 'gone' ? 0 : 1 }, delay, hit ? { scale: now.scale.w - T.kick } : {})
@@ -600,7 +634,7 @@ export class Stage {
   #sync(P) {
     this.doors.sync(); for (const T of this.things.values()) { const { ride, goal: g } = T; if (!ride || !P.body?.contains(g.node)) continue; const [dx, dy] = ride.sync(); if (dx || dy) { g.r = { ...g.r, x: g.r.x + dx, y: g.r.y + dy }; this.#slide(T, dx, dy) } }
   }
-  #sit(T) { const n = T.goal.node; if (n === T.shell) return this.#home(T); this.#board(T); this.#set(T.el, { ...T.pose, opacity: 1 }) }
+  #sit(T) { T.arc = null; const n = T.goal.node; if (n === T.shell) return this.#home(T); this.#board(T); this.#set(T.el, { ...T.pose, opacity: 1 }) }
   #board(T) { const n = T.goal.node; this.#move(T, n); T.off = offset(n, this.at.body); T.pose = this.#fit(T, { x: 0, y: 0, w: n.clientWidth, h: n.clientHeight }); this.E.batch(() => this.#to(T.el, T.pose)) }
 
   // ---- 有东西在动的时候，隔一会儿看一眼 ----
@@ -638,9 +672,10 @@ export class Stage {
   // 加在原来的位置、大小之外，谁也不耽误谁。时间的函数和每帧读的算装饰，系统设了少动就停；一个数是内容，照样到位，只是不走
   // as 每次还哪几样可以不同：后来才多出来的，看见了就接上；这次没还的，算没动
   follow(cell, value, as) {
-    const { E } = this, key = 'follow ' + ++this.ids, v = E.value(key), num = typeof value === 'number', act = E.begin({ name: key, purpose: num ? 'transition' : 'decor' }), at = num ? value : typeof value === 'function' ? value() : value.at(E.now()), has = new Set(); let fresh = true, over = false
-    const set = x => { if (typeof x === 'number') act.to(v, x, fresh || this.calm ? { from: x } : {}); else act.feed(v, typeof x === 'function' ? { read: () => x() } : x); fresh = false }
-    const put = k => { has.add(k); const mul = /^(scale|opacity|brightness)$/.test(k); act.rule({ on: cell(k), op: mul ? 'mul' : 'add', inputs: [v], fn: x => see(as(x))[k] ?? +mul }) }
+    const { E } = this, key = 'follow ' + ++this.ids, v = E.value(key), num = typeof value === 'number', act = E.begin({ name: key, purpose: num ? 'transition' : 'decor' }), at = num ? value : typeof value === 'function' ? value() : value.read ? value.read() : value.at(E.now()), has = new Set(); let fresh = true, over = false
+    const set = x => { if (typeof x === 'number') act.to(v, x, fresh || this.calm ? { from: x } : {}); else if (x.read) act.feed(v, { read: () => x.read(), wake: x.wake && (resume => x.wake(resume)) }, fresh ? {change:"now"} : {})
+      else act.feed(v, typeof x === 'function' ? { read: () => x() } : x); fresh = false }
+    const put = k => { has.add(k); const mul = /^(scale[XY]?|opacity|brightness)$/.test(k); act.rule({ on: cell(k), op: mul ? 'mul' : 'add', inputs: [v], fn: x => see(as(x))[k] ?? +mul }) }
     const see = r => { for (const k in r) if (!has.has(k)) { has.add(k); queueMicrotask(() => { if (!over) E.batch(() => put(k)) }) } return r }
     E.batch(() => { set(value); const l = Object.keys(as(at)); for (const k of l.length ? l : ['scale']) put(k) }); return { set, end: () => { over = true; act.end(); E.values.delete(key) } }
   }

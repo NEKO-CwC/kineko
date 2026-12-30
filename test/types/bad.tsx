@@ -1,5 +1,5 @@
 // 写错的，类型要拦得住。哪一行没拦住，tsc 会说这个 @ts-expect-error 是多余的
-import { along, Back, beat, beside, Door, Follow, follow, grow, pages, Panel, rise, Spot, Stage, Thing, useStage, way } from 'kineko'
+import { usePageScroll, along, Back, beat, beside, Door, Follow, follow, grow, pages, Panel, rise, Spot, Stage, Thing, useStage, way } from 'kineko'
 const P = () => null, Q = ({ id }: { id: string }) => <p>{id}</p>, home = { path: '/', why: '挑一道', page: P, ways: { direct: { in: rise, back: null } } } as const
 
 // ---- 来去表 ----
@@ -111,3 +111,12 @@ export function I() {
   s.prepare(['/a', '/b'])
   return null
 }
+
+// @ts-expect-error 只读两个方向
+usePageScroll('z')
+// @ts-expect-error 要能退订
+follow({ read: () => 1, wake: () => {} }, b => ({ scaleY: b }))
+// @ts-expect-error 预备开关只收布尔值
+pages({ home: { ...home, ahead: 'no' } })
+// @ts-expect-error 弧高用像素数
+pages({ home }, { things: { token: { why: '指路', thing: P, on: ['home'], arc: 'high' } } })

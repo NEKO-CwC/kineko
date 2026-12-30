@@ -6,6 +6,18 @@ const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..'), [, ,
 
 // 名字：[哪个文件, 原来的, 改成的, 哪一份检查, 检查名字里的几个字]。要改几处的，原来的、改成的都写成一列
 const BAD = {
+  '有落点也等整页来了才抄时间': ['stage/door.js', 'const seat = B || (fresh && guess)', 'const seat = B', 'keep', '记得落点的卡片'],
+  '卡片坐进位子也不接数据': ['stage/door.js','this.#bind(F,place);','', 'extend','详情把数据'],
+  '数据变化不告诉卡片': ['stage/door.js','if (spot.guest) spot.guest(value)','if (spot.guest) return', 'extend','详情把数据'],
+  '直接打开不给替身数据': ['stage/door.js','else spot.stand.send(value)','', 'extend','直接打开时替身'],
+  '卡片刚离开就清掉数据': ['stage/door.js','#lift(F) {','#lift(F) { this.#unbind(F);', 'extend','收回途中仍显示'],
+  '每页都自动预备': ['stage/stage.js','hit && hit.row.ahead !== false','hit', 'extend','单页关闭预备'],
+  '现场值歇不下来': ['stage/stage.js','wake: x.wake &&','wake: false &&', 'extend','跟随值静止后'],
+  '分轴缩放改成相加': ['stage/stage.js','scale[XY]?|opacity|brightness','scale|opacity|brightness', 'extend','跟随值静止后'],
+  '每页都读窗口的滚动': ['react.js',"body()?.[axis === 'x' ? 'scrollLeft' : 'scrollTop']","window.scrollY", 'extend','读当前页的滚动'],
+  '常驻元素忽略弧高': ['stage/stage.js','const arc = !T.page','const arc = false','extend','常驻元素沿弧线'],
+  '弧线落地不弹': ['stage/stage.js','tail = bounce ? duration / 2 : 0','tail = 0','extend','弧线落地后'],
+
   'SVG 文字按普通文字交替画': ['stage/door.js', 'even = scalableText(a,z)', 'even = !a.textContent.trim()', 'paint', '旋转封面'],
   '自转的标签仍把背景拆到相邻图案下面': ['stage/door.js', 'const anim = F.animated.get(l)', 'const anim = undefined', 'paint', '节点 spin'],
   '把持续自转当作悬停样式': ['stage/door.js', '!animated.get(node)?.has(k) && ', '', 'paint', '节点 spin'],

@@ -105,7 +105,10 @@ function check(table, { missing, broken, things }) {
   }
   for (const n of names) { const way = [n]; let b = table[n].ways?.direct?.back; while (b && table[b] && !way.includes(b)) { way.push(b); b = table[b].ways?.direct?.back } if (b === n) { say(`返回绕了一圈，回不到最外面：${[...way, n].join(' → ')}。每一页的 direct.back 写上一级，最外面那页写 null`); break } }
   if (names.length && !names.some(n => table[n].ways?.direct?.back === null)) say('没有一页是最外面的：总有一页再往上没有了，把它的 direct 写成 back: null')
-  for (const [id, t] of Object.entries(things)) { why(`一直在的 ${id}`, t.why); once(`一直在的 ${id}`, t.why); part(`一直在的 ${id} 的 thing`, t.thing); if (!t.on?.length) say(`一直在的 ${id} 没写 on：它在哪几页有位子`); for (const n of t.on ?? []) if (!names.includes(n) && !(missing && n === 'missing')) say(`一直在的 ${id} 的 on 写着 "${n}"，表里没有这一页。有的是 ${list(names)}`); if (t.moves && !(t.moves.value && typeof t.moves.as === 'function')) say(`一直在的 ${id} 的 moves 要写成 follow(值, 函数)，例如 follow(beat(1000), b => ({ scale: 1 + 0.02 * b }))`) }
+  for (const [id, t] of Object.entries(things)) {
+    const a = t.arc
+    if (a !== undefined && !Number.isFinite(a) && !(Number.isFinite(a?.height) && (a.bounce === undefined || (Number.isFinite(a.bounce) && a.bounce >= 0)))) say(`一直在的 ${id} 的 arc 要写像素数，或写 { height, bounce }，回弹高度不能是负数`)
+    why(`一直在的 ${id}`, t.why); once(`一直在的 ${id}`, t.why); part(`一直在的 ${id} 的 thing`, t.thing); if (!t.on?.length) say(`一直在的 ${id} 没写 on：它在哪几页有位子`); for (const n of t.on ?? []) if (!names.includes(n) && !(missing && n === 'missing')) say(`一直在的 ${id} 的 on 写着 "${n}"，表里没有这一页。有的是 ${list(names)}`); if (t.moves && !(t.moves.value && typeof t.moves.as === 'function')) say(`一直在的 ${id} 的 moves 要写成 follow(值, 函数)，例如 follow(beat(1000), b => ({ scale: 1 + 0.02 * b }))`) }
   if (missing) { why('missing', missing.why); part('missing 的 page', missing.page); if (!names.includes(missing.back)) say(`missing 返回去 "${missing.back}"，表里没有这一页`); else if (pattern(table[missing.back].path).keys.length) say(`missing 返回去 ${missing.back}，可是它的网址里有要填的，不知道填什么`) }
   if (broken) { why('broken', broken.why); part('broken 的 page', broken.page) }
   if (bad.length) throw new Error(`kineko：来去表有 ${bad.length} 处没写对\n` + bad.map((s, i) => `  ${i + 1}. ${s}`).join('\n'))

@@ -1,5 +1,5 @@
 // 手册里教的写法，类型都要过
-import { along, Back, beat, beside, cycle, Door, Follow, follow, func, grow, navigate, pages, Panel, rise, Spot, Stage, Thing, useOpen, useSettled, useStage, useUrl, way, type Law, type Manners } from 'kineko'
+import { useSpotData, usePageScroll, along, Back, beat, beside, cycle, Door, Follow, follow, func, grow, navigate, pages, Panel, rise, Spot, Stage, Thing, useOpen, useSettled, useStage, useUrl, way, type Law, type Manners } from 'kineko'
 import { lazy, Suspense, useRef, useState } from 'react'
 
 const Clock = () => <b>1</b>, soft: Law = ({ from, to, t0, k }) => ({ at: t => (t < t0 ? from : to), vel: () => 0, rest: t0 + 1 / k })
@@ -12,7 +12,7 @@ export const site = pages({
   done: { path: '/done', why: '知道付成了', page: () => null, ways: { pay: { in: rise({ law: soft }), back: 'home' }, '*': rise, direct: { in: rise, back: 'home' } } },
 }, {
   base: '/app/',
-  things: { timer: { why: '还剩几分钟', thing: Clock, on: ['home', 'dish'], moves: follow(beat(1000), b => ({ scale: 1 + 0.02 * b })) }, disc: { why: '在放什么', thing: Clock, on: ['home'], moves: follow(() => Math.random(), v => ({ brightness: v, rotate: 3 })) } },
+  things: { timer: { arc: { height: 60, bounce: 8 }, why: '还剩几分钟', thing: Clock, on: ['home', 'dish'], moves: follow(beat(1000), b => ({ scale: 1 + 0.02 * b })) }, disc: { arc: -20, why: '在放什么', thing: Clock, on: ['home'], moves: follow(() => Math.random(), v => ({ brightness: v, rotate: 3 })) } },
   missing: { why: '网址不对', page: () => <Back>回首页</Back>, back: 'home' },
   broken: { why: '出错了也有路回去', page: () => <Back>{to => to.name + to.why + to.href}</Back> },
 })
@@ -36,3 +36,11 @@ const products = pages({
 products.href('item',{shop:'a',id:'b',color:'c'})
 // @ts-expect-error 声明了 color，不能漏掉
 products.href('item',{shop:'a',id:'b'})
+
+function Scroll() {
+  const y = usePageScroll()
+  const data = useSpotData<{ title: string }>()
+  const source = { read: () => 1, wake: (f: () => void) => () => {} }
+  follow(source, x => ({ scaleX: x, scaleY: 2 }))
+  return <Spot data={{ title: 'a' }}><Follow value={y} as={v => ({ scaleY: v })}>{data?.title}</Follow></Spot>
+}

@@ -446,7 +446,16 @@ export class Doors {
   #tuck(F, twin) { const l = this.#extra(F); if (!l.length) return; const a = [...F.box.querySelectorAll('*')], z = twin.querySelectorAll('*'); for (const n of l) z[a.indexOf(n)]?.setAttribute('data-k-shy', '') }
   #away(l, skins) { for (const n of l) if (!skins.has(n)) { const k = skin(n); k.style.display = 'none'; skins.set(n, k) } return skins }
   // 卡片落回去了：等 React 把它们拿走再放开。过一会儿还在的，是真的多出来的（数据来了），这时才露面
-  #settle(door, shy, i = 12) { if (!shy.size) return; this.shies.set(door, shy); setTimeout(() => { if (this.shies.get(door) !== shy) return; if (i && [...shy.keys()].some(n => n.isConnected)) return this.#settle(door, shy, i - 1); this.shies.delete(door); for (const k of shy.values()) k.off() }, 50) }
+  #settle(door, shy) {
+    if (!shy.size) return
+    this.shies.set(door, shy)
+    // 连续短定时器在后台会被限速，不能用回调次数估计已过的时间。
+    setTimeout(() => {
+      if (this.shies.get(door) !== shy) return
+      this.shies.delete(door)
+      for (const k of shy.values()) k.off()
+    }, 600)
+  }
   // 卡片那头的替身露不露。露着的时候内容跟着脸改，里面的动画和脸走到同一处，还回来那一下看不出换过
   #cover(F, on) { F.cover = on; if (!on) F.S.ghost?.removeAttribute('data-k-seen'); else if (F.S.ghost && mirror(F.box, F.S.ghost)) this.#seen(F); else this.#stand(F, 'S') }
   #seen(F) { const { ghost } = F.S; ghost.setAttribute('data-k-seen', ''); const l = F.box.querySelectorAll('video'); if (l.length) this.s.after(() => ghost.querySelectorAll('video').forEach((n, i) => { if (l[i]?.readyState > 1) try { n.poster = film(l[i], n.clientWidth).toDataURL('image/webp', .8) } catch {} })) // 视频露出来的是眼下这一格；别的网站上的视频，浏览器不让抄
@@ -610,7 +619,17 @@ export class Doors {
   // 往回收的、淡掉的那一页不接点击，点到的是底下那一页。这一条会传给页里每一个节点，内容多的页要重算几十毫秒，所以等头两帧出去、块也分好了再换；收完藏起来以后变回去的那一次，留到闲下来再算（#strip 里的 stale）
   #hollow(F) { if (F.P.box.getAttribute('data-k-win') !== mood(F)) this.s.after(() => this.s.after(() => { if (F.flying && F.P.box) F.P.box.setAttribute('data-k-win', mood(F)) })) }
   // 还没换，就有人点下来了：当场换。这一下算点在底下那一页上，等它抬起来，照原样转过去
-  #miss(e) { this.missed = false; for (const F of this.faces.values()) if (F.flying && F.goal !== 'B' && F.P.box.contains(e.target) && F.P.box.getAttribute('data-k-win') !== mood(F)) { F.P.box.setAttribute('data-k-win', mood(F)); this.missed ||= F.goal === 'gone' || !F.host.contains(e.target) } return this.missed }
+  #miss(e) {
+    this.missed = false
+    for (const F of this.faces.values()) {
+      if (!F.flying || F.goal === 'B' || !F.P.box.contains(e.target) || F.P.box.getAttribute('data-k-win') === mood(F)) continue
+      F.P.box.setAttribute('data-k-win', mood(F))
+      // 返回后的第一帧，底下那页可能还藏着。这时重新命中只会点到空窗。
+      if (F.goal === 'S' && F.Q === this.s.at) F.Q.sheet?.removeAttribute('data-k-off')
+      this.missed ||= F.goal === 'gone' || !F.host.contains(e.target)
+    }
+    return this.missed
+  }
   through(e) { if (!this.missed) return false; this.missed = false; e.stopImmediatePropagation(); e.preventDefault(); document.elementFromPoint(e.clientX, e.clientY)?.dispatchEvent(new MouseEvent('click', e)); return true }
   // 这一格眼下走的那条线：任一刻在哪、几时停稳。改终点时整条换新的，旧的不动，所以抄走以后不会变。约好了还没转的不算；all：连它也要
   #line(c, all) { this.E.state(c); let l = c.base; const t = this.E.now(); while (!all && l.make) l = t < l.t0 ? l.prev : l.next; return l }

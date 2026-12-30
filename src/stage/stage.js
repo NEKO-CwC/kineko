@@ -21,6 +21,15 @@ import { MANNERS as ORDER } from '../kernel/coordinate.js'
 // 页里写成 position: fixed 的，照舞台的边摆，不照浏览器窗口（nest 上的 contain: layout）。不能指望路上的平移顺带管这件事：停下来就没有了，外面有侧栏的会偏一截；路上有一层正好不用挪，又会照着一个没有大小的盒子摆
 // 页和面板只写 will-change: opacity：一样单独成一层，点下去不用重画。写了 translate 的，浏览器会一直留着路上头一次画的那零点几像素的偏移，停稳了字还是虚的
 const SHEET = `@layer kineko{
+@media print {
+  [data-k-page]:not([data-k-current]),[data-k-back],[data-k-base],[data-k-loft]{display:none!important}
+  [data-k-root],[data-k-body],[data-k-print-scroll]{overflow:visible!important;height:auto!important;max-height:none!important}
+  [data-k-page],[data-k-pane],[data-k-cut],[data-k-float],[data-k-sheet],[data-k-slide],[data-k-nest]{
+    position:static!important;width:auto!important;height:auto!important;overflow:visible!important;contain:none!important;
+    content-visibility:visible!important;opacity:1!important;translate:none!important;scale:none!important;transform:none!important
+  }
+  [data-k-current] [data-k-ghost]{visibility:visible!important}
+}
 [data-k-root]{position:relative;height:100dvh;overflow:clip;isolation:isolate}
 [data-k-page],[data-k-float],[data-k-sheet],[data-k-air]{position:absolute;inset:0}
 [data-k-page]{pointer-events:none}
@@ -110,6 +119,20 @@ export class Stage {
     if (process.env.NODE_ENV !== 'production' && document.querySelectorAll('[data-k-root]').length > 1) console.error('kineko：一个网页里有两个 Stage。两个都会接管链接，只留一个。')
     if (process.env.NODE_ENV !== 'production') sheet(this.site)
     this.root = root; this.paint = paint; this.shut = false; const off = new AbortController(), on = (to, type, f, o) => to.addEventListener(type, f, { signal: off.signal, ...o })
+    // 只有打印时才查页面自己的滚动框。保留作者用来裁图的 hidden 和 clip。
+    const expanded = new Map()
+    on(window, 'beforeprint', () => {
+      for (const n of this.at.body?.querySelectorAll('*') ?? []) {
+        if (n.scrollHeight <= n.clientHeight || !/^(auto|scroll)$/.test(getComputedStyle(n).overflowY)) continue
+        expanded.set(n, n.scrollTop)
+      }
+      for (const n of expanded.keys()) n.setAttribute('data-k-print-scroll', '')
+    })
+    on(window, 'afterprint', () => {
+      for (const n of expanded.keys()) n.removeAttribute('data-k-print-scroll')
+      for (const [n, y] of expanded) n.scrollTop = y
+      expanded.clear()
+    })
     this.#sky(); const calm = () => this.E.quiet(this.plain || this.still.matches); on(this.still, 'change', calm); calm(); const close = () => { this.shut = true; off.abort(); clearTimeout(this.beat); this.beat = 0; clearTimeout(this.rest); clearTimeout(this.hover) }
     if (this.plain) { on(window, 'resize', () => this.look()); on(root, 'load', () => this.look(), { capture: true }); this.#paint(); return close }
     for (const k of ['transitionrun', 'animationstart']) on(document, k, e => { if (this.E.rate !== 1) for (const a of e.target.getAnimations?.({ subtree: true }) ?? []) if (!this.paces.has(a)) this.#pace(a) }, { capture: true })
@@ -144,7 +167,7 @@ export class Stage {
     if (!P) {
       P = { key, url: u, hit: this.whose(u), kind: this.kind(key), n: ++this.ids, phase: 'new', live: false, laid: false, sought: new Set(), box: null, sheet: null, nest: null, body: null, used: 0, el: this.E.element('page ' + this.ids) }
       const seen = new MutationObserver(() => this.#came(P))
-      P.hold = box => { if (box) { const q = k => box.querySelector(`[data-k-${k}]`); Object.assign(P, { box, sheet: q('sheet'), slide: q('slide'), nest: q('slide').firstElementChild, back: q('back'), base: q('base'), loft: q('loft'), panes: ['tl', 'br', 'all'].map(k => q(`pane=${k}`)) }); this.homes.set(box, P); P.el.attach(q('float'), P.sheet); seen.observe(P.nest, { childList: true }); this.#came(P) } else { seen.disconnect(); P.el.detach(); P.box = P.sheet = P.nest = P.body = null; P.laid = false } }
+      P.hold = box => { if (box) { box.toggleAttribute('data-k-current', P === this.at); const q = k => box.querySelector(`[data-k-${k}]`); Object.assign(P, { box, sheet: q('sheet'), slide: q('slide'), nest: q('slide').firstElementChild, back: q('back'), base: q('base'), loft: q('loft'), panes: ['tl', 'br', 'all'].map(k => q(`pane=${k}`)) }); this.homes.set(box, P); P.el.attach(q('float'), P.sheet); seen.observe(P.nest, { childList: true }); this.#came(P) } else { seen.disconnect(); P.el.detach(); P.box = P.sheet = P.nest = P.body = null; P.laid = false } }
       P.watch = seen; this.pages.set(key, P)
     }
     return P
@@ -285,7 +308,7 @@ export class Stage {
     const t = this.now(), t0 = performance.now(), box = by?.closest?.('[data-k-box]') ?? by?.closest?.('a')?.querySelector('[data-k-shell]>[data-k-box]'); clearTimeout(this.rest); this.flat = !!flat; const on = (by?.closest && this.owner(by)) || from; this.#step(on, P, by, back, way); this.trigger = box ? this.boxes.get(box) ?? this.#borrow(box, this.owner(box) ?? from) : [...this.things.values()].findLast(T => T.page === P) ?? null // 回到它自己那一页：这次说的就是它，不排在别人后面。on：这一下点在哪一页上，不一定是眼前那页（点错了，改点还没盖住的旁边那样）
     if (!box && this.trigger && P.body && this.trigger.shell.isConnected && !this.trigger.aside) astray(this.trigger.shell, P.body, true) // 要回的地方滚到外面去了：先滚过去
     for (const T of this.things.values()) T.undo = !!T.page && T.page === on && on !== from && T !== this.trigger // 从同一页里先点的那样：撤掉，退回原处
-    if (!from.title) this.#title(); this.doors.turn(from, P, by, this.step.way.kind === 'grow'); this.at = P; P.since = P.used = t; from.used = t; P.live = true; from.settled = false; from.phase = 'leaving'; P.scrolled = false; P.sought.clear(); P.way = way; this.went = by && this.pressed && (this.pressed.now || t0 - this.pressed.t < 200) ? { ...this.pressed, from: on, repeat: this.recur } : null
+    if (!from.title) this.#title(); this.doors.turn(from, P, by, this.step.way.kind === 'grow'); from.box?.removeAttribute('data-k-current'); P.box?.setAttribute('data-k-current', ''); this.at = P; P.since = P.used = t; from.used = t; P.live = true; from.settled = false; from.phase = 'leaving'; P.scrolled = false; P.sought.clear(); P.way = way; this.went = by && this.pressed && (this.pressed.now || t0 - this.pressed.t < 200) ? { ...this.pressed, from: on, repeat: this.recur } : null
     this.aim(); this.#after(() => { if (this.doors.raw) this.aim(); if (way) this.#tell(way.key, from); this.by = by; this.#attend(); this.#titled(); this.#paint(); this.#told() }) // 先让动起来的这一帧出去，再把脸分块；React 搭页、接 effect 都在这以后
     return P
   }

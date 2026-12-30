@@ -42,3 +42,17 @@ test('恢复滚动位置会等内容长高，自己先滚了就让开',async ope
     eq(await y(v),own ? 165 : 1760,'重新排版后位置不对')
   }
 })
+test('打印长页与换页途中打印都只排当前页，结束后还能返回',async open => {
+  const v = await start(open)
+  await v.run(()=>lab.stage.slow(2))
+  await v.go('/search'); await sleep(170)
+  for (const ready of [false,true]) {
+    if(ready) await v.rest()
+    await v.p.emulateMediaType('print')
+    const [h,b,n] = await v.run(() => [lab.stage.root.offsetHeight,lab.stage.at.body.offsetHeight,
+      [...document.querySelectorAll('[data-k-page]')].filter(p=>p.getClientRects().length).length])
+    ok(h>3000 && b>3000 && n===1,'长页截断或叠印了别页',[h,b,n])
+    await v.p.emulateMediaType('screen')
+  }
+  await back(v); eq(await v.run(()=>location.pathname),'/','打印后无法返回')
+})

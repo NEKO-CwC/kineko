@@ -207,7 +207,30 @@ test('点开的头一格、收回停稳以后：画面和点之前一样', async
 // 抓的是：飞着的那一套和坐下以后的真东西对不齐，停稳那一下闪一道、挪一像素，字从虚变清楚
 // 图的四个圆角各有 13 小块不一样，不算：路上的圆角往外让了一像素，免得漏出细线（src/stage/door.js 的 pane）。一条边差一行，至少 90 小块
 test('坐下的那一下、收回落稳的那一下：前后两张画面一样', async open => {
-  const bad = []; for (const [at, id] of [picked[1], picked[2]]) { const v = await start(open, at, { size: WIDE }), shot = await camera(v); await sleep(400); await slow(v, .5); for (const [way, act] of [['坐下', () => click(v, id)], ['收回', v.back]]) { await hold(v, true); await act(); await sleep(700); const a = await shot(); await hold(v, false); await v.rest(); await sleep(100); const d = await v.run(DIFF, a, await shot(), 4, 40); if (d.n > 60) bad.push([id, way, d]) } } eq(bad, [], '不一样')
+  const bad = []
+  for (const [at, id, dense] of [picked[1], picked[2], [...picked[1], true]]) {
+    const v = await start(open, at, { size: WIDE })
+    if (dense) {
+      await v.p.setViewport({ width: WIDE[0], height: WIDE[1], deviceScaleFactor: 2 })
+      await v.rest()
+      await v.p.mouse.move(3, 3)
+    }
+    const shot = dense ? async () => {
+      const png = await v.p.screenshot({ type: 'png' })
+      const header = Buffer.from(png)
+      eq([header.readUInt32BE(16), header.readUInt32BE(20)], WIDE.map(x => x * 2), '没有拿到两倍尺寸的截图')
+      return header.toString('base64')
+    } : await camera(v)
+    await sleep(400); await slow(v, .5)
+    for (const [way, act] of [['坐下', () => click(v, id)], ['收回', v.back]]) {
+      await hold(v, true); await act(); await sleep(700)
+      const a = await shot()
+      await hold(v, false); await v.rest(); await sleep(100)
+      const d = await v.run(DIFF, a, await shot(), 4, 40)
+      if (d.n > 60) bad.push([id, way, dense ? '两倍' : '默认', d])
+    }
+  }
+  eq(bad, [], '不一样')
 })
 // 抓的是：停稳了还留着合成层、零点几像素的偏移，整页的字和边一直是虚的，直接打开就不虚
 test('停稳以后的整页，和直接打开的这一页一样清楚', async open => {

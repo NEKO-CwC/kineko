@@ -49,7 +49,7 @@ for (const key of ['thumb', 'big', 'art', 'border', 'words', 'cap', 'tilt']) T.s
   }
   const click = () => v.p.mouse.click(200, 520)
   const go = await film('open', click), back = await film('back', () => v.back()), half = await film('turn', async () => { await click(); await sleep(130); await v.back() })
-  // 蓝点的左边缘只量到整像素。用蓝点中心在起终点连线上的投影估计进度，紫块四条边仍独立核对。
+  // 只取左边缘会放大取整误差。这里用蓝点中心在起终点连线上的投影估计进度，紫块四条边独立核对。
   const [a, z] = [go[0], go.at(-1)]
   const cx = B => (B.l + B.r) / 2, cy = B => (B.t + B.b) / 2
   const x = cx(a[1]), y = cy(a[1]), dx = cx(z[1]) - x, dy = cy(z[1]) - y

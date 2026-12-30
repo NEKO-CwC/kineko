@@ -63,3 +63,25 @@ test('悬停露出的图在点开时不闪',async open=>{
   })
   ok(Math.min(...samples)>.95,'悬停内容消失',samples);await finish(v)
 })
+test('伸出卡片的图在窗外也看得见',async open=>{
+  const v=await start(open,'over')
+  const before=await colors(v)
+  await play(v,8);await hit(v); await sleep(70)
+  const during=await colors(v)
+  ok(before.pink>1000 && during.pink>before.pink*.75,'框外的部分没了',[before,during])
+  await finish(v)
+})
+for(const key of ['clip','reveal']) test('内框的裁切一路跟着画 '+key,async open=>{
+  const v=await start(open,key)
+  await play(v,5); await hit(v); await sleep(140)
+  // 中间的粉色方块从 60 长到 220，外框放开时从 60 长到 660。用同一帧的方块算外框，避免依赖截图耗时。
+  const check = ({pink,green}) => {
+    const side = Math.sqrt(pink), visible = Math.sqrt(pink+green)
+    const expected = key==='clip' ? side : 60+(side-60)*600/160
+    ok(pink>2300 && (key==='clip' ? green<80 : Math.abs(visible-expected)<15),'画与裁切框不同步',{pink,green,expected,visible})
+  }
+  check(await colors(v))
+  await sleep(390); await v.back(); await sleep(480)
+  check(await colors(v))
+  await finish(v)
+})

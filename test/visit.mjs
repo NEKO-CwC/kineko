@@ -148,3 +148,22 @@ test('锚点平滑滚动时立刻后退，最后一帧不多滚一截',async ope
     eq(await y(v),n,'仍有前一次滚动的位移')
   }
 })
+test('阻塞一秒以后，第二个元素跟同组的第一个一起到位',async open=>{
+  const v=await start(open)
+  const end=await v.run(async()=>{
+    const E=lab.stage.engine, act=E.begin()
+    const nodes=['a','b'].map(name=>{
+      const o=document.createElement('div'), i=document.createElement('div')
+      o.style.cssText='position:absolute;left:0;top:-100px'
+      o.append(i);document.body.append(o)
+      return E.element('pair '+name,{group:'pair'}).attach(o,i)
+    })
+    act.to(nodes[0].cell('x'),300)
+    const t=performance.now()
+    while(performance.now()-t<1100) {}
+    act.to(nodes[1].cell('x'),50)
+    await new Promise(resolve=>setTimeout(resolve,1550))
+    return nodes.map(e=>Math.round(e.inner.getBoundingClientRect().x))
+  })
+  eq(end,[300,50],'同组动画停住')
+})

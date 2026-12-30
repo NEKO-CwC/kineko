@@ -6,6 +6,13 @@ const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..'), [, ,
 
 // 名字：[哪个文件, 原来的, 改成的, 哪一份检查, 检查名字里的几个字]。要改几处的，原来的、改成的都写成一列
 const BAD = {
+  '同组动画采样的起止时间相同': ['kernel/run.js', 'last > t ? last : t + SPAN', 'last', 'visit', '阻塞一秒'],
+  '沿用外层定位坐标': ['stage/door.js', 'const fixed = anchors(L.place, F.box)', 'const fixed = []', 'paint', '收回时画的参照'],
+  '跳过 SVG 内部画笔': ['stage/door.js', "if (a.localName !== 'svg') return true", 'return true', 'paint', '图里线条'],
+  '悬停样式被移层清掉': ['stage/door.js', 'const face = held &&', 'const face = false &&', 'paint', '悬停露出'],
+  '窗外的图被截断': ['stage/door.js', 'if (protrudes(F.door, F.S.ghost))', 'if (false)', 'paint', '伸出卡片'],
+  '不再保留作者写的内框': ['stage/door.js', 'const windowed = (left || right) && a !== card', 'const windowed = false', 'paint', '内框的裁切'],
+
   '两个入口指向同一页，忽略第二个': ['stage/stage.js', 'on !== P && this.doors.redirect(on, P, by)', 'false', 'visit', '两个入口指向'],
   '过滤条件不同的列表共用一份输入': ['stage/stage.js', "target: route + '?' + params", 'target: route', 'visit', '筛选改变网址'],
   '页内后退不恢复滚动': ['stage/stage.js', 'if (travel && P.body) {', 'if (false) {', 'visit', '页内锚点'],

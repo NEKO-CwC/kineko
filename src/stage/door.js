@@ -131,6 +131,36 @@ const LOUD = { bare: c => !hollow(c.backgroundColor) || c.backgroundImage !== 'n
 const settled = n => { for (const a of n.getAnimations()) if (a.transitionProperty) a.finish() } // 换这两条规则引起的过渡，当场走完
 // 裁着里面的：路上放开。放开了会让上下外边距并到一起、挪动排版的，不放
 const frees = (n, css) => css.overflowX !== 'visible' && (/flex|grid/.test(css.display) || [[n.firstElementChild, 'margin-top'], [n.lastElementChild, 'margin-bottom']].every(([c, k]) => !c || !num(getComputedStyle(c), k)))
+// 两端都以卡片内容的原点为准。不裁的一端把窗口放到能容下整幅画。
+function crop(node, css, r, origin, clipped) {
+  if (clipped) {
+    const [t, right, b, l] = SIDES.map(k => num(css,'border-' + k + '-width'))
+    return [r.y+t, r.x+r.w-right, r.y+r.h-b, r.x+l, ...radii(css,r.w,r.h)]
+  }
+  const all = [r]
+  for (const child of node.querySelectorAll('*')) {
+    if (child.ownerSVGElement) continue
+    const box = rect(child, origin)
+    if (box) all.push(box)
+  }
+  const {x,y,w,h} = hull(all)
+  return [y,x+w,y+h,x,0,0,0,0]
+}
+// 用同组的位置轨迹控制裁切进度。把关键帧交给浏览器，打断时沿用原轨迹和速度。
+function mask(node, box, a, b) {
+  const cover = skin(node)
+  const inset = x => {
+    const [t,r,d,l,...corners] = a.map((v,i) => v+(b[i]-v)*parseFloat(x)/1000)
+    const px = n => n.toFixed(3)+'px'
+    return `inset(${[t-box.y,box.x+box.w-r,box.y+box.h-d,l-box.x].map(px).join(' ')} round ${corners.map(n=>px(Math.max(0,n))).join(' ')})`
+  }
+  return {
+    style: { set translate(v) { cover.style.clipPath = inset(v) } },
+    animate({offset, translate}, opts) { return node.animate({offset, clipPath:translate.map(inset)}, opts) },
+    off() { cover.off() }
+  }
+}
+
 // 字真正占的地方，一行一块；几行合起来占多大
 function ink(n, o) {
   const range = document.createRange(), l = []; range.selectNodeContents(n)
@@ -194,6 +224,19 @@ function anchors(place, box) {
     }])
   }
   return out
+}
+
+// 只让原先伸出卡片的内容越过窗口。正文和底色仍留在窗口里。
+function protrudes(door, box) {
+  if (!box || getComputedStyle(door).overflowX !== 'visible') return false
+  const bounds = door.getBoundingClientRect()
+  for (const n of box.querySelectorAll('*')) {
+    if (n.ownerSVGElement) continue
+    const r = n.getBoundingClientRect()
+    if (r.width && r.height && (r.left < bounds.left - .5 || r.top < bounds.top - .5 ||
+      r.bottom > bounds.bottom + .5 || r.right > bounds.right + .5)) return true
+  }
+  return false
 }
 
 // ---- 拷贝 ----
@@ -320,6 +363,7 @@ export class Doors {
     this.faces.delete(old)
     F.P = next
     this.faces.set(next, F)
+    if (F.outside) shift(next.box, F.outside)
     next.box.setAttribute('data-k-win', next.returning ? 'out' : '')
     for (const n of [...old.back.children]) shift(next.back, n)
     for (const n of [...old.loft.children]) shift(next.loft, n)
@@ -385,6 +429,11 @@ export class Doors {
       }
     }
     for (const [node, props] of fixed) freeze(node, props)
+    if (protrudes(F.door, F.S.ghost)) {
+      F.outside = P.loft.cloneNode(false)
+      P.box.append(F.outside)
+      shift(F.outside, F.peg)
+    }
     F.placed = false
   }
   #el(F, key, o, i, opts) { const el = this.E.element(`door ${F.n} ${key}`, opts).attach(o, i); F.els.set(key, el); this.s.R.leads.add(el.key); return el } // 刚造出来的就算带头的：摆在起点那一批也要直接交给浏览器，块一多先进了循环，头一次出发就叠不上去
@@ -405,7 +454,7 @@ export class Doors {
   // 藏起来的底、边、裁切都还给使用者的节点
   #bare(F) { for (const [n, k] of F.skins) { k.off(); if (k.firm.size) { for (const how of k.firm) n.removeAttribute('data-k-' + how); settled(n) } } F.skins.clear() }
   // 拆掉窗，动画、底板都不留
-  #strip(F) { F.ride?.cut(); F.ride = null; this.#unbase(F); for (const el of F.els.values()) el.release(); for (const b of F.blocks.values()) b.skin?.off(); for (const k of F.tucked.values()) k.off(); this.#bare(F); const { P } = F; for (const n of [...P.panes, P.slide]) { n.removeAttribute('style'); n.firstElementChild.removeAttribute('style') } P.back.replaceChildren(); P.loft.replaceChildren(); if (P.box.getAttribute('data-k-win')) P.stale = true; P.box.removeAttribute('data-k-win'); P.box.style.removeProperty('opacity'); if (P.returning) { P.box.remove(); P.box = null } F.flying = false; this.E.values.delete(F.clock); F.els = F.blocks = F.skins = F.tucked = F.frame = F.plate = F.look = F.based = F.host = F.twin = F.lit = F.u = F.veil = F.aimed = null }
+  #strip(F) { F.ride?.cut(); F.ride = null; this.#unbase(F); for (const el of F.els.values()) el.release(); for (const b of F.blocks.values()) b.skin?.off(); for (const k of F.tucked.values()) k.off(); this.#bare(F); const { P } = F; for (const n of [...P.panes, P.slide]) { n.removeAttribute('style'); n.firstElementChild.removeAttribute('style') } P.back.replaceChildren(); P.loft.replaceChildren(); F.outside?.remove(); F.outside = null; if (P.box.getAttribute('data-k-win')) P.stale = true; P.box.removeAttribute('data-k-win'); P.box.style.removeProperty('opacity'); if (P.returning) { P.box.remove(); P.box = null } F.flying = false; this.E.values.delete(F.clock); F.els = F.blocks = F.skins = F.tucked = F.frame = F.plate = F.look = F.based = F.host = F.twin = F.lit = F.u = F.veil = F.aimed = null }
   // 路上换了深浅色：抄来的颜色重抄一遍
   dye() {
     for (const F of this.faces.values()) {
@@ -608,18 +657,43 @@ export class Doors {
       const ra = tight ? hull(ink(a, A.o)) : p, rz = tight ? hull(ink(z, Z.o)) : q, mid = tight ? 0 : .5, pa = [ra.x + ra.w * side, ra.y + ra.h * mid], qa = [rz.x + rz.w * side, rz.y + rz.h * mid], oa = +ca.opacity, oz = +cz.opacity; lit(t)
       add(key + ' a', l, null, [{ x: 0, y: 0, scale: 1, opacity: oa }, { ...pin(ca, p, k, pa, qa), scale: k, opacity: 0 }], true, posed(ca, p, pa)); add(key + ' z', t, null, [{ ...pin(cz, q, 1 / k, qa, pa), scale: 1 / k, opacity: 0 }, { x: 0, y: 0, scale: 1, opacity: oz }], true, posed(cz, q, qa))
     }
+    const masks = []
+    const clip = (key,node,box,a,z) => {
+      const signature = [box.x,box.y,box.w,box.h,...a,...z].join()
+      const prev = old.get(key)
+      const k = prev?.signature === signature && prev.target === node ? prev.node : mask(node,box,a,z)
+      const b = add(key,k,null,[{x:0},{x:1000}])
+      Object.assign(b,{skin:k,target:node,signature})
+    }
+    // 单独画的底色和图片也要经过外面几层裁切。
+    const cropped = (key, root) => {
+      let child = root
+      for (let j = masks.length-1; j >= 0; j--) {
+        const name = key+' crop '+j
+        const host = old.get(name)?.target ?? div('data-k-peg')
+        if (!host.isConnected) {
+          put(host,{left:'0', top:'0',width:A.w+'px',height:A.h+'px'})
+          F.tray.append(host)
+        }
+        shift(host,child)
+        clip(name,host,{x:0,y:0,w:A.w,h:A.h},...masks[j])
+        next.get(name).wrapper=host
+        child=host
+      }
+      return child
+    }
     const image = (key, l, a, z, p, q) => {
       const ca = getComputedStyle(a), cz = getComputedStyle(z), video = l.tagName === 'VIDEO', w = video ? l.readyState > 1 && l.videoWidth : l.naturalWidth, h = video ? l.videoHeight : l.naturalHeight; if (!video && !l.complete) { add(key + ' live', l, null, [{ opacity: 0 }, { opacity: 0 }], true); return true } // 还没下载完的先藏着，到了再分一次块，不然露出来的是没裁过的
       if (!w || !h || [ca, cz].some(c => SIDES.some(k => num(c, `border-${k}-width`) || num(c, `padding-${k}`)))) return false
       const ia = drawn(p, ca, w, h), iz = drawn(q, cz, w, h); if (!ia || !iz) return false; const va = meet(p, ia), vz = meet(q, iz), ra = rims(a, va, A.place, A.o), rz = rims(z, vz, Z.place, Z.o), own = radii(ca, p.w, p.h); if (stiff(a, z, A.o, Z.o) && ra.every((r, i) => close(r, rz[i]) && close(r, own[i]))) return false
-      const was = old.get(key + ' 0')?.pane ?? null, shape = [...ra, ...rz].map(Math.round).join(), pic = was?.src === l.currentSrc && was.shape === shape ? was : pane(F.tray, l, iz.w, iz.h, [ra, rz], Math.max(ia.w, iz.w)); pic.shape = shape; if (was && was !== pic) was.bits[0].o.remove(); F.tray.prepend(pic.bits[0].o); pic.round(pic.side = +(now > .5))
+      const was = old.get(key + ' 0')?.pane ?? null, shape = [...ra, ...rz].map(Math.round).join(), pic = was?.src === l.currentSrc && was.shape === shape ? was : pane(F.tray, l, iz.w, iz.h, [ra, rz], Math.max(ia.w, iz.w)); pic.shape = shape; if (was && was !== pic) was.bits[0].o.remove(); F.tray.prepend(cropped(key + ' pic',pic.bits[0].o)); pic.round(pic.side = +(now > .5))
       const ea = { ...edges(va), x: ia.x, y: ia.y, q: pic.q[0] }, ez = { ...edges(vz), x: iz.x, y: iz.y, q: pic.q[1] }; pic.bits.forEach((b, i) => { const zoom = i === pic.bits.length - 1 ? [{ scale: ia.w / pic.w }, { scale: iz.w / pic.w }] : [{}, {}]; add(`${key} ${i}`, b.o, b.i, [{ ...b.at(ea), ...zoom[0] }, { ...b.at(ez), ...zoom[1] }]).pane = pic }); add(key + ' live', l, null, [{ opacity: 0 }, { opacity: 0 }], true); return true
     }
     const hush = (l, how) => { let k = F.skins.get(l); if (!k) F.skins.set(l, k = { ...skin(l), how: new Set, firm: new Set }); if (!k.how.has(how)) { k.how.add(how); Object.assign(k.style, HUSH[how]) } }
     // 有底色、边框，里面还有东西的：底另画一层，跟着变大变小，里面的各走各的。卡片自己的那张底已经画在窗上了
     const under = (key, l, a, z, ca, cz, p, q) => {
       hush(l, 'bare'); const on = [painted(ca) && a !== card, painted(cz) && z !== card]
-      const sheet = (name, css, r, to, fade) => { const was = old.get(key + name), o = was?.node ?? div('data-k-peg'), i = was?.inner ?? div('data-k-bit'); put(i, { left: '0', top: '0', width: r.w + 'px', height: r.h + 'px', 'transform-origin': '0 0', ...take(css, PAINT) }); if (!was) { o.append(i); F.tray.append(o) } o.style.zIndex = n - 9999; const ends = [r, to].map(t => ({ x: t.x, y: t.y, scaleX: t.w / r.w, scaleY: t.h / r.h })); add(key + name, o, i, (r === p ? ends : ends.reverse()).map((e, k) => ({ ...e, opacity: fade[k] }))).inner = i }
+      const sheet = (name, css, r, to, fade) => { const was = old.get(key + name), o = was?.node ?? div('data-k-peg'), i = was?.inner ?? div('data-k-bit'); put(i, { left: '0', top: '0', width: r.w + 'px', height: r.h + 'px', 'transform-origin': '0 0', ...take(css, PAINT) }); if (!was) { o.append(i); F.tray.append(o) } cropped(key+name,o).style.zIndex = n - 9999; const ends = [r, to].map(t => ({ x: t.x, y: t.y, scaleX: t.w / r.w, scaleY: t.h / r.h })); add(key + name, o, i, (r === p ? ends : ends.reverse()).map((e, k) => ({ ...e, opacity: fade[k] }))).inner = i }
       if (on[0]) sheet(' under a', ca, p, q, [1, on[1] ? 1 : 0]); if (on[1]) sheet(' under z', cz, q, p, [0, 1]) // 两头都有底的，旧的一直垫着，新的盖上来：中间不透
     }
     const visit = (l, a, z, t) => {
@@ -631,7 +705,21 @@ export class Doors {
       if (words(l) && !solid) return deep(a, z) && inked(a, z, A.o, Z.o) ? rigid(ink(a, A.o)[0], ink(z, Z.o)[0]) : morph(key, l, a, z, t, p, q, true)
       const box = l.tagName === 'BUTTON' || !ATOM.has(l.tagName), holds = l.children.length && box && !words(l); if (holds) {
         if (ca.opacity !== cz.opacity) add(key + ' opacity', l, null, [{opacity:+ca.opacity}, {opacity:+cz.opacity}], true)
-        if (frees(l, ca)) hush(l, 'free'); if (frees(t, cz)) t.style.setProperty('overflow', 'visible', 'important'); if (solid) under(key, l, a, z, ca, cz, p, q); return each(l, a, z, t) }
+        const left = frees(l, ca), right = frees(t, cz)
+        const windowed = (left || right) && a !== card
+        if (left) hush(l, 'free')
+        if (right) t.style.setProperty('overflow','visible','important')
+        if (windowed) {
+          const bounds = [crop(a,ca,p,A.o,left),crop(z,cz,q,Z.o,right)]
+          clip(key+' left',l,p,...bounds)
+          clip(key+' right',t,q,...bounds)
+          masks.push(bounds)
+        }
+        if (solid) under(key, l, a, z, ca, cz, p, q)
+        each(l, a, z, t)
+        if (windowed) masks.pop()
+        return
+      }
       {
         const k = q.w / p.w, ra = radii(ca, p.w, p.h), rz = radii(cz, q.w, q.h), even = !a.textContent.trim() && !('value' in l) && close(q.h / p.h / k, 1, .01) && ra.every((r, i) => close(r * k, rz[i], .75)) && SIDES.every(m => close(num(ca, `border-${m}-width`) * k, num(cz, `border-${m}-width`), .75)) && ['color', 'backgroundColor', 'backgroundImage', 'fill', 'stroke', 'strokeWidth', 'opacity'].every(m => ca[m] === cz[m]) && sameInk(a,z)
         // 有底色、换了长宽比的（纯色的封面、拉满宽的按钮）：底另画一层，跟着变宽变高，字单独走。整块拿去叠着换，路上是两块形状不一样的
@@ -642,7 +730,7 @@ export class Doors {
     const each = (l, a, z, t) => { [...l.children].forEach((c, i) => visit(c, a.children[i], z.children[i], t.children[i])) }; if (lead) { F.host.style.setProperty('translate', 'none'); add('host', F.host, null, [{ x: 0, y: 0 }, lead]) } each(F.box, A.ghost, Z.ghost, twin) // translate 原来带着 !important（shell），动画压不住，换掉
     for (const [el, x, y] of shifts) s.slide(el, x, y)
     for (const [n, k] of F.skins) for (const how of k.how) if (!k.firm.has(how) && LOUD[how](getComputedStyle(n))) { k.firm.add(how); n.setAttribute('data-k-' + how, ''); settled(n) }
-    for (const [k, b] of old) { b.el.release(); b.skin?.off(); if (b.pane && ![...next.values()].some(x => x.pane === b.pane)) b.pane.bits[0].o.remove(); if (b.inner) b.node.remove(); F.els.delete(k) } if (!shown) { F.twin.remove(); F.twin = null } else if (!F.twin.isConnected) {
+    for (const [k, b] of old) { b.el.release(); b.skin?.off(); if (b.pane && ![...next.values()].some(x => x.pane === b.pane)) b.pane.bits[0].o.remove(); if (b.inner) b.node.remove(); b.wrapper?.remove(); F.els.delete(k) } if (!shown) { F.twin.remove(); F.twin = null } else if (!F.twin.isConnected) {
       const fixed = anchors(Z.place, Z.ghost)
       if (fixed.length) {
         const all = [...Z.ghost.querySelectorAll('*')], copies = twin.querySelectorAll('*')
@@ -667,7 +755,7 @@ export class Doors {
   // 跟着滚：往回收的，整扇窗挂在卡片外面那几层上（back）；打开的，只有脸挂在位子外面那几层上，窗是整页的边，不动。换一处挂以前，已经挪了的并进各层自己的数里，画面不动
   #hitch(F) {
     const { P, Q, ride, goal } = F, back = goal === 'S', place = back ? F.door : F.B?.place, body = (back ? Q : P).body; if (goal === 'gone' || (ride && ride.place === place && ride.back === back)) return
-    this.#unhitch(F); if (place && body?.contains(place)) F.ride = Object.assign(this.s.ride(back ? P.box : P.loft, place, body), { back })
+    this.#unhitch(F); if (place && body?.contains(place)) F.ride = Object.assign(this.s.ride(back ? P.box : F.outside ?? P.loft, place, body), { back })
   }
   #unhitch(F) { const { ride } = F; if (!ride) return; const { x, y } = ride.by; ride.cut(); F.ride = null; this.#shift(F, x, y, ride.back) }
   #shift(F, dx, dy, all) {

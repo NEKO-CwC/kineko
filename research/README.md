@@ -4,7 +4,7 @@
 
 | 目录 | 是什么 |
 |---|---|
-| [kernel](kernel/README.md) | 内核的定义、保证和单元测试，正文在 `src/kernel/`。不认识 React，也不认识“页”。`node --test kernel/test/*.test.mjs`。眼下是第 8 版，每一版改了什么、哪些数是哪一版量的，记在[版本](kernel/版本.md) |
+| [kernel](kernel/README.md) | 内核的定义、保证和单元测试，正文在 `src/kernel/`。不认识 React，也不认识“页”。`node --test kernel/test/*.test.mjs`。眼下是第 10 版，每一版改了什么、哪些数是哪一版量的，记在[版本](kernel/版本.md) |
 | [stage](stage/README.md) | 舞台里面怎么运转，正文在 `src/stage/` 和 `src/react.js`。改引擎以前看。怎么用在[使用文档](../docs/使用文档.md) |
 | [experiments](experiments) | 实验，一个问题一个脚本，[怎么做](experiments/README.md)写在里面。00 是量具，01 到 11 是单项，20 到 25 验新骨架的论断，26 和原生、React、Motion 比开销，27 试落点晚到时改终点跳不跳，28 用一个圆盘加四个按钮验舞台，29 让没见过引擎的 AI 只看手册搭一个应用，30 试卡片点开长成整页 |
 | [datasets](datasets) | 实验写出来的数，论文的表从这里生成，不手填。[superseded](datasets/superseded/README.md) 里是作废的，不参与出表 |

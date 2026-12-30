@@ -147,6 +147,13 @@ ${of('调快慢和样子', 1)}) }`,
   整个站: `import { Back, pages, rise, Stage } from "kineko"
 ${page('Home', '<a id="a" href="/a">照整个站的</a><a id="b" href="/b">照自己的</a>')}${page('One', back)}${page('Two', back)}${table([row('one', '/a', 'One', 'home: rise'), row('two', '/b', 'Two', 'home: rise({ slow: 0.7 })')])}
 export default function App() { return <Stage pages={site} manners={{ slow: 2, page: 100 }} /> }`,
+  做法: `import { Back, Door, grow, pages, rise, Stage } from "kineko"
+${of('整页才取到的数据')}
+${of('跟着页面滚动')}
+${page('Home', '<Door href="/recipe" className="h-40 w-60 bg-white"/>')}
+function Large() { return <main style={{height:2400}}><Back>返回</Back><Recipe steps="先煎后炖"/><ReadingBar/></main> }
+const site = pages({ ${HOME}, dish: { path: "/recipe", why: "看做法", ahead: false, page: Large, card: RecipeCard, ways: { home: grow, direct: { in: rise, back: "home" } } } })
+${APP}`,
   起伏: `import { beat, follow, pages, rise, Spot, Stage } from "kineko"
 declare global { interface Window { drawn: number } }
 window.drawn = 0
@@ -324,6 +331,21 @@ let srv, at; try {
   test('整个站', 'manners 里写的 slow 管所有的路，某条路上写了的照它自己的', async open => {
     const v = await open('/'), took = async (go, q) => { await v.film(q); await sleep(30); await v.tap(go); await v.rest(); const f = (await v.cut()).filter(x => x[1]?.[2]), at = y => f.find(x => x[1][1] < y)[0]; await v.tap('[data-back]'); await v.rest(); return at(5) - at(95) }, a = await took('#a', 'main#One'), b = await took('#b', 'main#Two'); ok(a > 540 && a < 720 && b > 170 && b < 270, '不是慢 2 倍，和快到 0.7', [a, b])
   })
+  test('做法', '卡片坐下后显示做法，横条只随当前页滚动',async open => {
+    const v = await open('/')
+    await v.tap('[data-k-door] > a')
+    await v.rest()
+    eq(await v.run(() => lab.stage.at.body.querySelector('[data-k-spot] [data-k-box] p')?.textContent), '先煎后炖', '没显示做法')
+    await v.run(() => { lab.stage.at.body.scrollTop=300 })
+    await sleep(700)
+    const ratio = await v.run(() => { const bar=lab.stage.at.body.querySelector('[data-k-follow]'); return bar.getBoundingClientRect().width/bar.offsetWidth })
+    ok(Math.abs(ratio-.5)<.01, '滚动 300 像素后横条没有占到一半', ratio)
+    await v.back()
+    await v.rest()
+    eq(await v.run(() => !!lab.stage.at.body.querySelector('article p')),false,'回到列表还显示做法')
+    const calm = await open('/recipe', { before: p => p.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'reduce' }]) })
+    eq(await calm.run(() => getComputedStyle(lab.stage.at.body.querySelector('[data-k-follow]')).display),'none','减少动态时装饰条没有隐藏')
+  })
   test('起伏', '一秒一跳，拍子落下的那一刻最大，不重新渲染', async open => { const v = await open('/', { quiet: true }), n = await v.run(() => window.drawn); await v.film('#timer'); await sleep(2300); const f = await v.cut(), w = f.map(x => x[1][2]), top = f.filter(x => x[1][2] > 163).map(x => { const t = x[0] % 1000; return Math.round(Math.min(t, 1000 - t)) }); ok(Math.max(...w) > 163 && Math.max(...w) < 163.3 && Math.min(...w) < 160.3 && Math.min(...w) > 159.9, '没有起伏', [Math.min(...w), Math.max(...w)]); ok(top.length && Math.max(...top) < 60, '没对上拍子', top); eq(await v.run(() => window.drawn), n, '重新渲染了') })
   test('封面', '跟着音量变大变亮，不重新渲染；给一个数的，变了就滑过去，系统少动时当场到位', async open => {
     const v = await open('/'), n = await v.run(() => window.drawn), look = v => v.run(() => { const n = document.querySelector('img'); return [Math.round(n.getBoundingClientRect().width), getComputedStyle(n.closest('[data-k-follow]')).filter] }); eq((await look(v))[0], 240, '起头不对'); await v.run(() => { window.level = 1 }); await sleep(200); eq([await look(v), await v.run(() => window.drawn)], [[264, 'brightness(1.3)'], n], '没跟上，或者重新渲染了')
@@ -341,7 +363,7 @@ let srv, at; try {
   const inside = t => (t.match(/^\| `[^|]*\|/gm) ?? []).flatMap(l => [...l.matchAll(/`([\w-]+)/g)].map(m => m[1])), fields = body => [...body.matchAll(/^ {2}(?:readonly )?'?([\w-]+)'?\??[:(]/gm)].map(m => m[1]), type = n => fields(dts.match(new RegExp(`(?:interface|type) ${n}\\b[^{]*\\{([\\s\\S]*?)\\n\\}`))[1]), under = (t, n = 0) => (doc.split(new RegExp(`\\n#+ ${t}\\n`))[1].split(/\n#+ /)[0].match(/(?:^\|.*\n)+/gm) ?? [])[n] ?? ''
   const same = (what, told, has) => judge(JSON.stringify([...told].sort()) === JSON.stringify([...has].sort()), what + '，表里和类型一样', { 多写了: told.filter(k => !has.includes(k)), 漏了: has.filter(k => !told.includes(k)) })
   for (const n of ['Stage', 'Door', 'Spot', 'Back', 'Thing', 'Panel', 'Follow']) same(`${n} 的属性`, inside(table_(n)), type(n + 'Props'))
-  same('来去表一行的键', inside(under('来去表')), ['path', 'why', 'page', 'card', 'ways']); same('things 的键', inside(under('一直在的东西')), type('Resident')); same('pages 的第二个参数', inside(under('网址不对、出错和子目录')), ['base', 'things', 'missing', 'broken']); same('关系后面能写的', inside(under('调快慢和样子')).filter(k => k !== 'manners'), type('Feel')); same('manners 的各项', inside(under('调快慢和样子', 1)), Object.keys(MANNERS)); same('law 收到的', inside(under('自己写规律')), ['from', 'to', 'v', 'a', 't0', 'k', 'eps']); same('跟着动能写的样子', inside(under('跟着一个值动')), type('Look')); same('useStage 返回的', inside(under('Hook', 1)).filter(k => k !== 'useStage'), type('StageHandle'))
+  same('来去表一行的键', inside(under('来去表')), ['path', 'why', 'page', 'ahead', 'card', 'ways']); same('things 的键', inside(under('一直在的东西')), type('Resident')); same('pages 的第二个参数', inside(under('网址不对、出错和子目录')), ['base', 'things', 'missing', 'broken']); same('关系后面能写的', inside(under('调快慢和样子')).filter(k => k !== 'manners'), type('Feel')); same('manners 的各项', inside(under('调快慢和样子', 1)), Object.keys(MANNERS)); same('law 收到的', inside(under('自己写规律')), ['from', 'to', 'v', 'a', 't0', 'k', 'eps']); same('跟着动能写的样子', inside(under('跟着一个值动')), type('Look')); same('useStage 返回的', inside(under('Hook', 1)).filter(k => k !== 'useStage'), type('StageHandle'))
   const manners = Object.fromEntries([...doc.matchAll(/^\| `(\w+)` \| `([\d.]+)` \|/gm)].map(m => [m[1], +m[2]]).filter(([k]) => k in MANNERS)); judge(JSON.stringify(Object.entries(manners).sort()) === JSON.stringify(Object.entries(MANNERS).sort()), 'manners 的默认值和代码一样', [manners, MANNERS])
   const text = doc.replace(/^```[\s\S]*?^```$/gm, ''), slug = t => t.trim().toLowerCase().replace(/`/g, '').replace(/[^\p{L}\p{N}\s_-]/gu, '').replace(/\s/g, '-'), heads = [...text.matchAll(/^#+ (.+)$/gm)].map(m => slug(m[1])), links = [...text.matchAll(/\]\(#([^)]+)\)/g)].map(m => m[1]); judge(new Set(heads).size === heads.length && links.every(l => heads.includes(l)), '页内的链接都指得到', links.filter(l => !heads.includes(l)))
   // 讲表的那几句，拿 pages() 本身试。写错了会报，只在开发时；前面替项目正式构建过一次，会把这里也改成正式的

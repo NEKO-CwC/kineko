@@ -90,6 +90,7 @@ function check(table, { missing, broken, things }) {
   for (const name of names) {
     const { path, why: w, page, ways } = table[name], who = `页 ${name}`, { parts, query, keys } = pattern(typeof path === 'string' ? path : ''); if (TAKEN.includes(name)) say(`页不能叫 "${name}"，这个名字有别的用处`)
     if (path?.[0] !== '/') say(`${who} 的 path 要从 / 写起，现在是 ${JSON.stringify(path)}`); why(who, w); once(who, w); part(`${who} 的 page`, page); for (const k of keys) if (PROPS.includes(k)) say(`${who} 的网址里不能用 :${k}，React 自己要用这个名字`)
+    if (table[name].ahead !== undefined && typeof table[name].ahead !== 'boolean') say(`${who} 的 ahead 要写 true 或 false`)
     if (new Set(keys).size !== keys.length || new Set(query.map(([k]) => k)).size !== query.length) say(`${who} 的网址有重复参数`)
     if (query.some(([k, v]) => !k || v === ':') || path?.includes('#')) say(`${who} 的网址写法不对，查询参数写成 ?id=:id，不写锚点`)
     const shapeOf = p => p[0] === ':' ? ':' : p

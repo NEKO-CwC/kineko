@@ -17,6 +17,8 @@ export type Page<T, K extends keyof T> = {
   /** What a visitor comes here to do, in one sentence. No two pages may say the same. */
   why: string;
   page: ComponentType<ParamsOf<T, K>>;
+  /** Skip automatic preparation with false. Explicit prepare() still works. */
+  ahead?: boolean;
   /** The card of this page: drawn by a `Door` that leads here, and by its own `Spot` when no card came in. */
   card?: ComponentType<ParamsOf<T, K>>;
   /**

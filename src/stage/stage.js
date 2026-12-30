@@ -237,7 +237,12 @@ export class Stage {
   // 提前备好：交给 React 在空闲时搭（藏着的那种），搭完我们再逼一次排版
   prepare(url) { const P = this.#ready(url); P.called = true; return P } // called：使用者点名要备的，不和我们自己猜的抢名额
   #ready(url) { const P = this.page(url); if (P !== this.at && P.url.href !== new URL(url, location.href).href) { P.url = new URL(url, location.href); P.stale = true; this.#paint() } P.used = this.now(); if (P.phase === 'new' && !P.asked) { P.asked = true; this.#paint() } return P }
-  #inside(a) { const u = URL.parse(a.href, location.href); return u?.origin === location.origin && !a.target && !a.hasAttribute('download') && this.site.route(u) !== this.at.route && this.owns(u) ? u : null }
+  #inside(a) {
+    const u = URL.parse(a.href, location.href)
+    if (u?.origin !== location.origin || a.target || a.hasAttribute('download') || this.site.route(u) === this.at.route) return null
+    const hit = this.site.match(u)
+    return hit && hit.row.ahead !== false ? u : null
+  }
   // 停下来以后的闲活，一次一件：排藏着的页；拆多余的页；备眼前看得见的链接
   #soon(ms = REST) {
     if (this.plain) return; clearTimeout(this.rest); this.rest = setTimeout(async () => {

@@ -225,7 +225,7 @@ const AT = [
     [0, 1]
   ],
   OUT = 1 - Math.SQRT1_2 // 圆角往外挪半径的这么多倍，就一点也裁不着了
-function pane(host, img, w, h, [ra, rz], big) {
+function cutter(host, [ra, rz]) {
   const out = [],
     turns = [],
     corner = (i, d) => e => [AT[i][0] ? e.r + d(e) : e.l - d(e), AT[i][1] ? e.b + d(e) : e.t - d(e)],
@@ -264,20 +264,29 @@ function pane(host, img, w, h, [ra, rz], big) {
     last.node.append(node)
     last = { node, ax, ay, abs: corner(i, () => 0) }
   }
+  const q = [ra, rz].map((r, k) =>
+    r.map((x, i) => (x >= [rz, ra][k][i] ? 1 : OUT * ([rz, ra][k][i] + 2.5 - x) + 0.5))
+  )
+  return { bits: out, last, q, round: side => turns.forEach(f => f(side)) }
+}
+function pane(host, img, w, h, rims, big) {
+  const { bits, last, q, round } = cutter(host, rims)
   const n =
     img.tagName === 'VIDEO'
       ? film(img, big)
       : Object.assign(new Image(), { decoding: 'sync', alt: '', src: img.currentSrc || img.src })
   n.style.cssText = 'all:unset;display:block;width:100%;height:100%'
-  bit(out, last, [0, 0], e => [e.x, e.y], {
+  bit(bits, last, [0, 0], e => [e.x, e.y], {
     width: w + 'px',
     height: h + 'px',
     'transform-origin': '0 0'
   }).node.append(n)
-  const q = [ra, rz].map((r, k) =>
-    r.map((x, i) => (x >= [rz, ra][k][i] ? 1 : OUT * ([rz, ra][k][i] + 2.5 - x) + 0.5))
-  )
-  return { bits: out, q, w, src: img.currentSrc, round: side => turns.forEach(f => f(side)) }
+  return { bits, q, w, src: img.currentSrc, round }
+}
+// 作者写了裁切的框也这样裁，不用 clip-path：主线程一交帧，clip-path 就比里面的画晚一格。room 里的坐标和 host 一样
+function frame(host, rims) {
+  const { bits, last, q, round } = cutter(host, rims)
+  return { bits, q, round, room: bit(bits, last, [0, 0], () => [0, 0], { width: '0', height: '0' }).node }
 }
 // 视频路上由一张画布替它：接着放，一格一格照着画。画到最大的时候那么清楚就够
 function film(v, w) {
@@ -356,41 +365,29 @@ const frees = (n, css) =>
       [n.firstElementChild, 'margin-top'],
       [n.lastElementChild, 'margin-bottom']
     ].every(([c, k]) => !c || !num(getComputedStyle(c), k)))
-// 两端都以卡片内容的原点为准。不裁的一端把窗口放到能容下整幅画。
-function crop(node, css, r, origin, clipped) {
-  if (clipped) {
-    const [t, right, b, l] = SIDES.map(k => num(css, 'border-' + k + '-width'))
-    return [r.y + t, r.x + r.w - right, r.y + r.h - b, r.x + l, ...radii(css, r.w, r.h)]
-  }
+// 作者写了裁切的框，在这一头裁到哪、四个角多圆。这一头不裁的，放到容得下里面全部的东西。spill：里面有东西伸到框外
+function rim(node, css, r, origin, clipped) {
   const all = [r]
   for (const child of node.querySelectorAll('*')) {
     if (child.ownerSVGElement) continue
     const box = rect(child, origin)
     if (box) all.push(box)
   }
-  const { x, y, w, h } = hull(all)
-  return [y, x + w, y + h, x, 0, 0, 0, 0]
-}
-// 用同组的位置轨迹控制裁切进度。把关键帧交给浏览器，打断时沿用原轨迹和速度。
-function mask(node, box, a, b) {
-  const cover = skin(node)
-  const inset = x => {
-    const [t, r, d, l, ...corners] = a.map((v, i) => v + ((b[i] - v) * parseFloat(x)) / 1000)
-    const px = n => n.toFixed(3) + 'px'
-    return `inset(${[t - box.y, box.x + box.w - r, box.y + box.h - d, l - box.x].map(px).join(' ')} round ${corners.map(n => px(Math.max(0, n))).join(' ')})`
-  }
+  const whole = edges(hull(all))
+  if (!clipped) return { ...whole, round: [0, 0, 0, 0], spill: false }
+  const [t, right, b, l] = SIDES.map(k => num(css, `border-${k}-width`)),
+    e = { l: r.x + l, t: r.y + t, r: r.x + r.w - right, b: r.y + r.h - b },
+    round = radii(css, r.w, r.h).map((x, i) => Math.max(0, x - Math.max(i === 1 || i === 2 ? right : l, i > 1 ? b : t)))
   return {
-    style: {
-      set translate(v) {
-        cover.style.clipPath = inset(v)
-      }
-    },
-    animate({ offset, translate }, opts) {
-      return node.animate({ offset, clipPath: translate.map(inset) }, opts)
-    },
-    off() {
-      cover.off()
-    }
+    ...e,
+    round,
+    spill:
+      whole.l < e.l - 0.5 ||
+      whole.t < e.t - 0.5 ||
+      whole.r > e.r + right + 0.5 ||
+      whole.b > e.b + b + 0.5 ||
+      node.scrollWidth > node.clientWidth + 1 ||
+      node.scrollHeight > node.clientHeight + 1
   }
 }
 
@@ -2239,9 +2236,14 @@ export class Doors {
     F.lit = new Set()
     // pose：不挪的时候，缩到几成，它的锚点画在哪
     let layer = F.tray
+    // 裁着的框里，路上画的是拷贝：活的节点 → 拷贝里的那一个
+    let swap = new Map()
+    // 活的节点待在自己也在挪的父级里，终点要减去父级挪的这一截。图、底、裁切框单独画在托盘里，不跟父级走，不减
+    let pull = lead
     const add = (key, node, inner, at, own, pose) => {
+      if (own) node = swap.get(node) ?? node
       const was = old.get(key),
-        same = was && (was.adapter ?? was.node) === node
+        same = was?.node === node
       old.delete(key)
       let b = same ? was : null
       if (b?.pose && pose) {
@@ -2259,8 +2261,8 @@ export class Doors {
         const k = own ? skin(node) : null
         b = { node, skin: k, el: this.#el(F, key, k ?? node, inner, { flat: true, group }) }
       }
-      if (layer === F.tray && lead && own && F.box.contains(node) && 'x' in at[1])
-        at = [at[0], { ...at[1], x: at[1].x - lead.x, y: at[1].y - lead.y }]
+      if (pull && own && F.box.contains(node) && 'x' in at[1])
+        at = [at[0], { ...at[1], x: at[1].x - pull.x, y: at[1].y - pull.y }]
       for (const k in at[0])
         if (!b.el.cells.has(k)) {
           const l = k === 'opacity' ? fade : step,
@@ -2330,31 +2332,6 @@ export class Doors {
         posed(cz, q, qa)
       )
     }
-    let masks = []
-    const clip = (key, node, box, a, z) => {
-      const signature = [box.x, box.y, box.w, box.h, ...a, ...z].join()
-      const prev = old.get(key)
-      const k = prev?.signature === signature && prev.node === node ? prev.adapter : mask(node, box, a, z)
-      const b = add(key, k, null, [{ x: 0 }, { x: 1000 }])
-      Object.assign(b, { skin: k, adapter: k, node, signature })
-    }
-    // 单独画的底色和图片也要经过外面几层裁切。
-    const cropped = (key, root) => {
-      let child = root
-      for (let j = masks.length - 1; j >= 0; j--) {
-        const name = key + ' crop ' + j
-        const host = old.get(name)?.node ?? div('data-k-peg')
-        if (!host.isConnected) {
-          put(host, { left: '0', top: '0', width: A.w + 'px', height: A.h + 'px' })
-          layer.append(host)
-        }
-        shift(host, child)
-        clip(name, host, { x: 0, y: 0, w: A.w, h: A.h }, ...masks[j])
-        next.get(name).wrapper = host
-        child = host
-      }
-      return child
-    }
     const image = (key, l, a, z, p, q) => {
       const ca = getComputedStyle(a),
         cz = getComputedStyle(z),
@@ -2384,7 +2361,7 @@ export class Doors {
             : pane(layer, l, iz.w, iz.h, [ra, rz], Math.max(ia.w, iz.w))
       pic.shape = shape
       if (was && was !== pic) was.bits[0].o.remove()
-      layer.prepend(cropped(key + ' pic', pic.bits[0].o))
+      layer.prepend(pic.bits[0].o)
       pic.round((pic.side = +(now > 0.5)))
       const ea = { ...edges(va), x: ia.x, y: ia.y, q: pic.q[0] },
         ez = { ...edges(vz), x: iz.x, y: iz.y, q: pic.q[1] }
@@ -2399,6 +2376,7 @@ export class Doors {
       return true
     }
     const hush = (l, how) => {
+      l = swap.get(l) ?? l
       let k = F.skins.get(l)
       if (!k) F.skins.set(l, (k = { ...skin(l), how: new Set(), firm: new Set() }))
       if (!k.how.has(how)) {
@@ -2422,11 +2400,9 @@ export class Doors {
           'transform-origin': '0 0',
           ...take(css, PAINT)
         })
-        if (!was) {
-          o.append(i)
-          layer.append(o)
-        }
-        cropped(key + name, o).style.zIndex = n - 9999
+        if (!was) o.append(i)
+        if (o.parentNode !== layer) layer.append(o)
+        o.style.zIndex = n - 9999
         const ends = [r, to].map(t => ({ x: t.x, y: t.y, scaleX: t.w / r.w, scaleY: t.h / r.h }))
         add(
           key + name,
@@ -2454,7 +2430,7 @@ export class Doors {
       const outside = layer,
         before = A.o,
         after = Z.o,
-        outerMasks = masks
+        pulled = pull
       try {
         const size = [rect(a, before), rect(z, after)]
         if (!size.every(r => r?.w && r.h)) return false
@@ -2477,33 +2453,27 @@ export class Doors {
         if (!backing) {
           put(i, { left: '0', top: '0', width: '0', height: '0' })
           o.append(i)
-          outside.append(o)
         }
-        cropped(key + ' axis', o).style.zIndex = n - 9999
+        if (o.parentNode !== outside) outside.append(o)
+        o.style.zIndex = n - 9999
         const b = add(key + ' axis', o, i, motion({ x: 0, y: 0 }))
         b.inner = i
         layer = i
-        masks = []
+        pull = null
         A.o = { x: before.x + local[0].x, y: before.y + local[0].y }
         Z.o = { x: after.x + local[1].x, y: after.y + local[1].y }
         const [r, u] = size.map(({ w, h }) => ({ x: -w / 2, y: -h / 2, w, h }))
         if (painted(ca) || painted(cz)) under(key, l, a, z, ca, cz, r, u)
         const left = frees(l, ca),
           right = frees(t, cz)
-        if (l.children.length && (left || right) && a !== card) {
-          if (left) hush(l, 'free')
-          if (right) t.style.setProperty('overflow', 'visible', 'important')
-          const bounds = [crop(a, ca, r, A.o, left), crop(z, cz, u, Z.o, right)]
-          clip(key + ' left', l, r, ...bounds)
-          clip(key + ' right', t, u, ...bounds)
-          masks.push(bounds)
-        }
-        each(l, a, z, t)
+        if (l.children.length && (left || right) && a !== card && z !== card)
+          framed(key, l, a, z, t, r, u, ca, cz, left, right, true)
+        else each(l, a, z, t)
         if (shown !== oldShown) spin(' twin turn', t, 1)
         return true
       } finally {
         layer = outside
-        masks = outerMasks
+        pull = pulled
         A.o = before
         Z.o = after
         restoreA()
@@ -2568,7 +2538,7 @@ export class Doors {
         if (left && right && close(left.w, right.w) && close(left.h, right.h)) {
           const dx = right.x - left.x,
             dy = right.y - left.y,
-            point = Z.o
+            outer = pull
           add(
             key + ' caption',
             l,
@@ -2580,12 +2550,9 @@ export class Doors {
             true,
             () => [left.x, left.y]
           )
-          Z.o = { x: point.x + dx, y: point.y + dy }
-          try {
-            each(l, a, z, t)
-          } finally {
-            Z.o = point
-          }
+          pull = { x: dx, y: dy }
+          each(l, a, z, t)
+          pull = outer
           return
         }
       }
@@ -2596,22 +2563,15 @@ export class Doors {
       const box = l.tagName === 'BUTTON' || !ATOM.has(l.tagName),
         holds = l.children.length && box && !words(l)
       if (holds) {
-        if (ca.opacity !== cz.opacity)
-          add(key + ' opacity', l, null, [{ opacity: +ca.opacity }, { opacity: +cz.opacity }], true)
         const left = frees(l, ca),
           right = frees(t, cz)
-        const windowed = (left || right) && a !== card
+        if (solid) under(key, l, a, z, ca, cz, p, q) // 框自己的底和边不归它自己裁
+        if ((left || right) && a !== card && z !== card) return framed(key, l, a, z, t, p, q, ca, cz, left, right)
+        if (ca.opacity !== cz.opacity)
+          add(key + ' opacity', l, null, [{ opacity: +ca.opacity }, { opacity: +cz.opacity }], true)
         if (left) hush(l, 'free')
         if (right) t.style.setProperty('overflow', 'visible', 'important')
-        if (windowed) {
-          const bounds = [crop(a, ca, p, A.o, left), crop(z, cz, q, Z.o, right)]
-          clip(key + ' left', l, p, ...bounds)
-          clip(key + ' right', t, q, ...bounds)
-          masks.push(bounds)
-        }
-        if (solid) under(key, l, a, z, ca, cz, p, q)
         each(l, a, z, t)
-        if (windowed) masks.pop()
         return
       }
       {
@@ -2656,6 +2616,101 @@ export class Doors {
         )
       }
     }
+    // 作者写了裁切的框。里面的东西两头都没伸到外面、又只有图的，图自己会裁会圆角，放开就行
+    // 别的，外面套几层只平移的盒子。活的节点挪不进盒子（那是 React 的），所以盒子里两头各放一份拷贝来画，活的那份藏着，和图片一个办法
+    const home = [A.o, Z.o],
+      nodes = r => [...r.querySelectorAll('*')]
+    const framed = (key, l, a, z, t, p, q, ca, cz, left, right, turned) => {
+      const ea = rim(a, ca, p, A.o, left),
+        ez = rim(z, cz, q, Z.o, right),
+        inside = nodes(l),
+        shots = inside.every(
+          n =>
+            /^(IMG|VIDEO|PICTURE|SOURCE)$/.test(n.tagName) ||
+            (n.children.length && !words(n) && !painted(getComputedStyle(n)))
+        )
+      if (!ea.spill && !ez.spill && (shots || ![...ea.round, ...ez.round].some(r => r > 0.5))) {
+        if (ca.opacity !== cz.opacity)
+          add(key + ' opacity', l, null, [{ opacity: +ca.opacity }, { opacity: +cz.opacity }], true)
+        if (left) hush(l, 'free')
+        if (right) t.style.setProperty('overflow', 'visible', 'important')
+        return each(l, a, z, t)
+      }
+      const shape = [...ea.round, ...ez.round].map(Math.round).join()
+      let w = old.get(key + ' win 0')?.pane
+      const lay = X => {
+        const Y = X === F.S ? F.Q : F.P,
+          n = shell(X.place, X.w, X.h, (Y.vars ??= s.vars(Y))),
+          c = copy(X.ghost, 'data-k-twin'),
+          to = nodes(c)
+        for (const k of ['data-k-ghost', 'data-k-seen']) c.removeAttribute(k)
+        nodes(X.ghost).forEach((g, i) => initialStyle.has(g) && initialStyle.set(to[i], initialStyle.get(g)))
+        loose(n)
+        n.append(c)
+        return n
+      }
+      if (
+        w?.shape !== shape ||
+        !mirror(F.box, w.a.firstElementChild) ||
+        !mirror(F.box, w.z.firstElementChild)
+      ) {
+        w?.bits[0].o.remove()
+        w = frame(layer, [ea.round, ez.round])
+        w.shape = shape
+        w.room.append((w.a = lay(A)), (w.z = lay(Z)))
+        for (const n of [w.a, w.z]) tune(F.box, n.firstElementChild)
+      } else {
+        size(w.a, A)
+        size(w.z, Z)
+      }
+      const { o } = w.bits[0]
+      if (o.parentNode !== layer) layer.append(o)
+      o.style.zIndex = n - 9999
+      const i = nodes(A.ghost).indexOf(a),
+        pair = [w.a, w.z].map((c, k) => {
+          for (const [x, d] of [
+            ['left', home[k].x - [A, Z][k].o.x],
+            ['top', home[k].y - [A, Z][k].o.y]
+          ])
+            c.style.setProperty(x, d + 'px', 'important')
+          const n = nodes(c.firstElementChild)[i]
+          for (const [x, v] of [
+            ['overflow', 'visible'],
+            ['background', 'none'],
+            ['border-color', 'transparent'],
+            ['box-shadow', 'none'],
+            ['opacity', '1'],
+            ...(turned
+              ? [
+                  ['transform', 'none'],
+                  ['rotate', 'none']
+                ]
+              : [])
+          ])
+            n.style.setProperty(x, v, 'important')
+          return n
+        })
+      pair[0].style.setProperty('visibility', 'visible')
+      add(key + ' live', l, null, [{ opacity: 0 }, { opacity: 0 }], true)
+      const dim = [{ opacity: +ca.opacity }, { opacity: +cz.opacity }]
+      w.bits.forEach((b, j) => {
+        const end = j === w.bits.length - 1 && (dim[0].opacity < 1 || dim[1].opacity < 1) ? dim : [{}, {}]
+        add(`${key} win ${j}`, b.o, b.i, [
+          { ...b.at({ ...ea, q: w.q[0] }), ...end[0] },
+          { ...b.at({ ...ez, q: w.q[1] }), ...end[1] }
+        ]).pane = w
+      })
+      w.round((w.side = +(now > 0.5)))
+      const outer = [layer, swap, shown],
+        into = nodes(pair[0])
+      layer = w.room
+      swap = new Map(swap)
+      inside.forEach((c, j) => swap.set(c, into[j]))
+      each(l, a, z, pair[1])
+      if (shown === outer[2]) w.z.style.setProperty('display', 'none', 'important')
+      else w.z.style.removeProperty('display')
+      ;[layer, swap, shown] = outer
+    }
     const each = (l, a, z, t) => {
       ;[...l.children].forEach((c, i) => visit(c, a.children[i], z.children[i], t.children[i]))
     }
@@ -2677,7 +2732,6 @@ export class Doors {
       b.skin?.off()
       if (b.pane && ![...next.values()].some(x => x.pane === b.pane)) b.pane.bits[0].o.remove()
       if (b.inner) b.node.remove()
-      b.wrapper?.remove()
       F.els.delete(k)
     }
     if (!shown) {

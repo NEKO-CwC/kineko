@@ -358,13 +358,33 @@ export class Doors {
     // 三样各算一组，不并成一组：点开的时候窗先走，块后走，并在一起，块就得等窗，白晚三格
     const [tl, br, all] = P.panes, late = group => ({ group: group + ' ' + F.n }); F.frame = [{ o: tl, i: tl.firstElementChild, at: e => ({ x: e.l, y: e.t }) }, { o: br, i: br.firstElementChild, at: e => ({ x: e.r - e.l, y: e.b - e.t }) }, { o: all, i: all.firstElementChild, at: e => ({ x: -e.r, y: -e.b }) }, ...(F.plate = plate(P.back, F.look))]; F.frame.forEach((b, i) => { b.el = this.#el(F, 'frame ' + i, b.o, b.i, late('win')) })
     F.peg = div('data-k-peg'); F.tray = div('data-k-bit'); F.tray.style.transformOrigin = `${r.width / 2}px ${r.height / 2}px`; F.peg.append(F.tray); P.loft.append(F.peg); F.face = this.#el(F, 'face', F.peg, F.tray, late('peg')); F.slide = this.#el(F, 'slide', P.slide, P.slide.firstElementChild, late('peg'))
+    // 移到飞行层后，原来的 :hover 和 :focus-within 可能立即消失。先读起点，搬完再比较。
     const fixed = anchors(L.place, F.box)
+    const held = live === 'S' && L.place.matches(':hover,:active,:focus-within')
+    const face = held && [...F.box.querySelectorAll('*')].map(node => {
+      if (node.ownerSVGElement) return null
+      const { opacity, transform, visibility } = getComputedStyle(node)
+      return { node, opacity, transform, visibility }
+    })
     F.host = shell(L.place, r.width, r.height, vars); F.tray.append(F.host); this.#stand(F, live); move(F.host, F.box) // 先放替身再搬走，搬完才量：中间空一下，页会变矮，滚到哪就丢了
-    for (const [node, props] of fixed) {
-      const k = skin(node)
-      F.skins.set(node, { ...k, how: new Set(), firm: new Set() })
-      Object.assign(k.style, props)
+    const freeze = (node, props) => {
+      if (!F.skins.has(node)) F.skins.set(node, { ...skin(node), how: new Set(), firm: new Set() })
+      Object.assign(F.skins.get(node).style, props)
     }
+    if (face) {
+      const copy = L.ghost.querySelectorAll('*'), changed = []
+      face.forEach((was,i) => {
+        if (!was) return
+        const { node, ...style } = was, now = getComputedStyle(node)
+        const diff = Object.entries(style).filter(([k,v]) => v !== now[k])
+        if (diff.length) changed.push([node, copy[i], Object.fromEntries(diff)])
+      })
+      for (const [node, ghost, props] of changed) {
+        freeze(node, props)
+        Object.assign(ghost.style, props)
+      }
+    }
+    for (const [node, props] of fixed) freeze(node, props)
     F.placed = false
   }
   #el(F, key, o, i, opts) { const el = this.E.element(`door ${F.n} ${key}`, opts).attach(o, i); F.els.set(key, el); this.s.R.leads.add(el.key); return el } // 刚造出来的就算带头的：摆在起点那一批也要直接交给浏览器，块一多先进了循环，头一次出发就叠不上去
@@ -609,7 +629,9 @@ export class Doors {
       const rigid = (from, to) => { const d = { x: to.x - from.x, y: to.y - from.y }; if (lead || old.has(key + ' a') || Math.hypot(d.x, d.y) > .05) add(key + ' a', l, null, [{ x: 0, y: 0 }, d], true, () => [from.x, from.y]) }
       if (stiff(a, z, A.o, Z.o)) return rigid(p, q); const ca = getComputedStyle(a), cz = getComputedStyle(z), solid = painted(ca) || painted(cz)
       if (words(l) && !solid) return deep(a, z) && inked(a, z, A.o, Z.o) ? rigid(ink(a, A.o)[0], ink(z, Z.o)[0]) : morph(key, l, a, z, t, p, q, true)
-      const box = l.tagName === 'BUTTON' || !ATOM.has(l.tagName), holds = l.children.length && box && !words(l); if (holds) { if (frees(l, ca)) hush(l, 'free'); if (frees(t, cz)) t.style.setProperty('overflow', 'visible', 'important'); if (solid) under(key, l, a, z, ca, cz, p, q); return each(l, a, z, t) }
+      const box = l.tagName === 'BUTTON' || !ATOM.has(l.tagName), holds = l.children.length && box && !words(l); if (holds) {
+        if (ca.opacity !== cz.opacity) add(key + ' opacity', l, null, [{opacity:+ca.opacity}, {opacity:+cz.opacity}], true)
+        if (frees(l, ca)) hush(l, 'free'); if (frees(t, cz)) t.style.setProperty('overflow', 'visible', 'important'); if (solid) under(key, l, a, z, ca, cz, p, q); return each(l, a, z, t) }
       {
         const k = q.w / p.w, ra = radii(ca, p.w, p.h), rz = radii(cz, q.w, q.h), even = !a.textContent.trim() && !('value' in l) && close(q.h / p.h / k, 1, .01) && ra.every((r, i) => close(r * k, rz[i], .75)) && SIDES.every(m => close(num(ca, `border-${m}-width`) * k, num(cz, `border-${m}-width`), .75)) && ['color', 'backgroundColor', 'backgroundImage', 'fill', 'stroke', 'strokeWidth', 'opacity'].every(m => ca[m] === cz[m]) && sameInk(a,z)
         // 有底色、换了长宽比的（纯色的封面、拉满宽的按钮）：底另画一层，跟着变宽变高，字单独走。整块拿去叠着换，路上是两块形状不一样的

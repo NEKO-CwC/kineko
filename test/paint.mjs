@@ -49,3 +49,17 @@ for(const key of ['ink','line']) test('图里线条粗细和颜色途中接上 '
   ok(mid.some(([,w,a])=>parseFloat(w)>4 && a>.02) && mid.some(([,w,a])=>parseFloat(w)<18 && a>.02),'只有一头的线',mid)
   await finish(v)
 })
+test('悬停露出的图在点开时不闪',async open=>{
+  const v=await start(open,'hover')
+  await play(v,3); await hit(v)
+  const samples=await v.run(async()=>{
+    const out=[]
+    for(let i=0;i<14;i++) {
+      await new Promise(requestAnimationFrame)
+      const n=document.querySelector('[data-k-box] .hover .frame')
+      out.push(+getComputedStyle(n).opacity)
+    }
+    return out
+  })
+  ok(Math.min(...samples)>.95,'悬停内容消失',samples);await finish(v)
+})

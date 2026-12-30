@@ -33,3 +33,8 @@ main { min-height:100%; background:white }
 .needle { left:155px; top:30px; width:2px; height:60px; background:#15234b }
 [data-spot] .wheel { left:110px; top:160px; width:220px; height:220px }
 [data-spot] .needle { left:390px; top:180px; height:110px }
+
+.playing > i { position:absolute; inset:2px; background:#00cf45; border-radius:50% }
+.playing > div { position:relative; animation:revolve 3s linear infinite }
+.playing b { position:absolute; left:45%; top:10%; width:10%; height:20%; background:white }
+@keyframes revolve { to { transform:rotate(360deg) } }

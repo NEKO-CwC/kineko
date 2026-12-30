@@ -95,8 +95,12 @@ test('和裸文字同一层的图独立变大，悬停后没有两张尺寸不�
   await finish(v)
 })
 
-test('旋转途中同心圆和斜线保持形状，掉头时不换节点',async open=>{
-  const v=await start(open,'tilt')
+for(const kind of ['tilt','spin']) test('旋转途中同心圆和斜线保持形状，掉头时不换节点 '+kind,async open=>{
+  const v=await start(open,kind)
+  if(kind==='spin') await v.run(()=>{
+    lab.hub=lab.stage.at.body.querySelector('.playing > div')
+    lab.animation=lab.hub.getAnimations().find(a=>a instanceof CSSAnimation)
+  })
   await v.run(()=>{lab.target=lab.stage.at.body.querySelector('.wheel')})
   const shot=async moving=>{
     const sample=await v.run(async data=>{
@@ -129,12 +133,22 @@ test('旋转途中同心圆和斜线保持形状，掉头时不换节点',async 
     ok(gap<=2 && round<=2 && diameter>=92 && diameter<=222,'圆心或轮廓偏移',sample)
     ok(length>=53 && width<=3 && Math.abs(angle-8)<1.6,'线宽或倾角不对',sample)
   }
+  const checkSpin=async()=>{
+    if(kind!=='spin') return
+    const result=await v.run(async()=>{
+      const a=lab.animation,n=lab.hub, start=getComputedStyle(n).transform
+      await new Promise(r=>setTimeout(r,75))
+      return [n.getAnimations().includes(a),start!==getComputedStyle(n).transform,
+        document.querySelectorAll('[data-k-ghost] .playing > [style]').length]
+    })
+    eq(result,[true,true,0],'自转被固定在一帧，或在替身里留下了样式')
+  }
   await shot(false)
-  await play(v,4); await hit(v); await sleep(450); await shot(true)
+  await play(v,4); await hit(v); await sleep(375); await checkSpin(); await shot(true)
   await v.back(); await sleep(290); await shot(true)
   await finish(v); await shot(false)
   eq(await v.run(()=>lab.target===lab.stage.at.body.querySelector('.wheel')),true,'掉头换了节点')
-  await hit(v); await v.rest(); await shot(false)
+  await hit(v); await v.rest(); await shot(false); await checkSpin()
   eq(await v.run(()=>[location.pathname,lab.target===lab.stage.at.body.querySelector('[data-spot] > [data-k-box] .wheel'),lab.target.isConnected,lab.target.closest('[data-k-spot]')!=null]),['/view',true,true,true],'落地换了节点')
   await finish(v)
 })

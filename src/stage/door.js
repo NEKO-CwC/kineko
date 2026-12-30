@@ -424,6 +424,16 @@ export class Doors {
     F.peg = div('data-k-peg'); F.tray = div('data-k-bit'); F.tray.style.transformOrigin = `${r.width / 2}px ${r.height / 2}px`; F.peg.append(F.tray); P.loft.append(F.peg); F.face = this.#el(F, 'face', F.peg, F.tray, late('peg')); F.slide = this.#el(F, 'slide', P.slide, P.slide.firstElementChild, late('peg'))
     // 移到飞行层后，原来的 :hover 和 :focus-within 可能立即消失。先读起点，搬完再比较。
     const fixed = anchors(L.place, F.box)
+    // 替身不播 CSS 动画。正在转的图和替身角度不同，不能把这一帧当作悬停样式。
+    const animated = new WeakMap()
+    for (const anim of F.box.getAnimations({subtree:true})) {
+      if (!(anim instanceof CSSAnimation)) continue
+      const node = anim.effect.target
+      const keys = animated.get(node) ?? new Set()
+      for (const frame of anim.effect.getKeyframes()) for (const k of Object.keys(frame)) keys.add(k)
+      animated.set(node, keys)
+    }
+    F.animated = animated
     const held = live === 'S' && L.place.matches(':hover,:active,:focus-within')
     const face = held && [...F.box.querySelectorAll('*')].map(node => {
       if (node.ownerSVGElement) return null
@@ -441,7 +451,7 @@ export class Doors {
         if (!was) return
         const { node, ...style } = was, now = getComputedStyle(node)
         const start = getComputedStyle(copy[i])
-        const diff = Object.entries(style).filter(([k,v]) => v !== now[k] || (k !== 'visibility' && v !== start[k]))
+        const diff = Object.entries(style).filter(([k,v]) => !animated.get(node)?.has(k) && (v !== now[k] || (k !== 'visibility' && v !== start[k])))
         if (diff.length) changed.push([node, copy[i], Object.fromEntries(diff)])
       })
       for (const [node, ghost, props] of changed) {
@@ -807,6 +817,13 @@ export class Doors {
       if (l.tagName === 'IMG' && image(key, l, a, z, p, q)) return
       const rigid = (from, to) => { const d = { x: to.x - from.x, y: to.y - from.y }; if (lead || old.has(key + ' a') || Math.hypot(d.x, d.y) > .05) add(key + ' a', l, null, [{ x: 0, y: 0 }, d], true, () => [from.x, from.y]) }
       const ca = getComputedStyle(a), cz = getComputedStyle(z)
+      // 自转由原节点上的动画继续管。连同里面的图案一起平移、等比缩放，保留兄弟节点间的遮挡顺序。
+      const anim = F.animated.get(l)
+      if ((anim?.has('transform') || anim?.has('rotate')) && p.w && p.h && close(q.w/p.w,q.h/p.h,.01)) {
+        const from = midPoint(p), to = midPoint(q)
+        add(key+' spin',l,null,[{x:0,y:0,scale:1},{x:to.x-from.x,y:to.y-from.y,scale:q.w/p.w}],true)
+        return
+      }
       if (turn(key,l,a,z,t,p,q,ca,cz)) return
       if (stiff(a, z, A.o, Z.o)) return rigid(p, q)
       const solid = painted(ca) || painted(cz)

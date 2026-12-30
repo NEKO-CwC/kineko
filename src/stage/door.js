@@ -316,7 +316,7 @@ export class Doors {
   turn(from, P, by, grows = true) {
     const { s } = this, { calm } = s, seen = X => X.phase === 'leaving' || X.phase === 'shown', hit = grows ? by?.closest?.('[data-k-door]') : null; for (const F of [...this.faces.values()]) if (F.wait && F.P !== P) this.#home(F)
     const mine = [...this.faces.values()].filter(F => F.Q === P), back = !hit || seen(P) ? mine.filter(F => F.flying || seen(F.P)) : []
-    for (const F of back) if (F.P === from) { if (!F.aside) astray(F.door, P.body, true); else if (astray(F.door, P.body)) { back.splice(back.indexOf(F), 1); break } } // 那张卡片滚到外面去了（在里面按过几下“下一首”）：先滚过去再收。本来就不是从它点进去的，回他自己滚到的地方，不收了
+    for (const F of back) if (F.P === from) { if (!F.aside) { if (!F.flying) astray(F.door, P.body, true) } else if (astray(F.door, P.body)) { back.splice(back.indexOf(F), 1); break } } // 那张卡片滚到外面去了（在里面按过几下“下一首”）：等整页盖住了，才可以先滚过去再收。本来就不是从它点进去的，回他自己滚到的地方，不收了
     for (const F of mine) if (back.includes(F)) calm ? this.#home(F) : this.#close(F); else if (F.flying) { this.#home(F); s.gone(F.P) } else if (!seen(F.P)) this.#home(F)
     // 离开的这一页没有记着的卡片（绕了一圈回来的、列表整个重来过的、直接打开的，或者里面没给它留位子），可要去的那一页里眼前正好有一张通往它的：借来收。没留位子的（bare），窗照样从整页收起，脸在卡片里没动过，收的时候淡进来
     if (grows && !hit && !calm && !back.length && !this.faces.get(from)?.flying) { const door = this.#toward(P, from), F = door && this.#open(door, P, from, true); if (F) { this.#wed(F); if (F.wait && from.laid && from.body) { F.wait = false; F.bare = true } if (F.wait) this.#home(F); else { this.#close(F); back.push(F) } } }

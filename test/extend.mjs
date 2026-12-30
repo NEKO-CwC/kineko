@@ -139,17 +139,18 @@ test('从已经安排转向的页面再点卡片，接住接下来几帧的位�
     s.act.to(c,180,{delay:120})
     await new Promise(requestAnimationFrame)
     await new Promise(requestAnimationFrame)
-    const before=c.base
-    await new Promise(r=>setTimeout(r,Math.max(0,before.t0-s.E.now()-24)))
-    const t=s.E.now(),owed=s.R.owes(c)
-    page.body.querySelector('.a > a').click()
-    const f=s.doors.faces.get(s.at)
-    if(!f?.face) return ['未出发']
-    const fcell=f.face.cell('y'),q=s.E.now()
-    const dy=(l,dt)=>l.at(q+dt)-l.at(q)
-    const lift=fcell.base
-    return [q-t,dy(before,48),dy(lift,48),lift.prev?.rest??0,before.t0-t,owed,!!before.make,lift.t0-q,!!f.face.flat]
+    // 同步点击和量排版也会花时间。把两条轨迹放在转向前 24 毫秒的同一时刻比较。
+    const before=c.base, previous=s.E.at, start=before.t0-24
+    if(!before.make||s.R.owes(c))return ['转向没有交给浏览器']
+    s.E.at=start
+    try{
+      page.body.querySelector('.a > a').click()
+      const f=s.doors.faces.get(s.at)
+      if(!f?.face) return ['未出发']
+      const dy=l=>l.at(start+48)-l.at(start)
+      return [dy(before),dy(f.face.cell('y').base)]
+    }finally{s.E.at=previous}
   })
-  ok(delta[1]>4&&Math.abs(delta[1]-delta[2])<1.6,'接下一段时丢了已安排的转向',delta)
+  ok(delta[0]>4&&Math.abs(delta[0]-delta[1])<1.6,'接下一段时丢了已安排的转向',delta)
   await v.rest()
 })

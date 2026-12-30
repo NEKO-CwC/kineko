@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { Back, Door, grow, pages, rise, Spot, Stage, useStage } from 'kineko'
 const key = location.search.slice(1) || 'thumb'
@@ -5,7 +6,12 @@ const lab = window.lab = {}
 function Read() { lab.stage = useStage(); return null }
 const M = '#f0f'
 const Art = () => <svg viewBox="0 0 100 100" preserveAspectRatio="none"><rect width="100" height="100" fill={M} /><circle cx="50" cy="50" r="12" fill="#ff0" /></svg>
+function Price() {
+  const [price, set] = useState('I')
+  return <span className="price" ref={n => { if (n) n.update = set }}>{price}</span>
+}
 const IN = {
+  price: <Price />,
   thumb: <img src="/img/magenta-600x400.svg" alt="" />,
   big: <img className="big" src="/img/magenta-600x400.svg" alt="" />,
   art: <div className="pic"><Art /></div>,

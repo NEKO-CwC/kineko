@@ -283,7 +283,7 @@ function pane(host, img, w, h, rims, big) {
   }).node.append(n)
   return { bits, q, w, src: img.currentSrc, round }
 }
-// 作者写了裁切的框也这样裁，不用 clip-path：主线程一交帧，clip-path 就比里面的画晚一格。room 里的坐标和 host 一样
+// 内框用 overflow: clip 和平移裁切。clip-path 有时比内容的位移晚一帧。room 与 host 共用原点。
 function frame(host, rims) {
   const { bits, last, q, round } = cutter(host, rims)
   return { bits, q, round, room: bit(bits, last, [0, 0], () => [0, 0], { width: '0', height: '0' }).node }
@@ -365,7 +365,7 @@ const frees = (n, css) =>
       [n.firstElementChild, 'margin-top'],
       [n.lastElementChild, 'margin-bottom']
     ].every(([c, k]) => !c || !num(getComputedStyle(c), k)))
-// 作者写了裁切的框，在这一头裁到哪、四个角多圆。这一头不裁的，放到容得下里面全部的东西。spill：里面有东西伸到框外
+// 内框在起点或终点的边界和圆角。该端不裁切时取包住所有内容的矩形。spill 表示内容伸出内框。
 function rim(node, css, r, origin, clipped) {
   const all = [r]
   for (const child of node.querySelectorAll('*')) {
@@ -750,12 +750,13 @@ export function shell(place, w, h, vars) {
 }
 
 export class Doors {
+  // 页 → 卡片。flying 表示窗还在，画面停稳后仍要等拆窗。拆窗后卡片留在落点。
   faces = new Map()
   voices = new WeakMap()
   presses = new Map()
   shies = new Map()
   n = 0
-  runs = 0 // 页 → 去那一页的那张脸：正飞着的（flying），和停稳了坐在位子里的
+  runs = 0
   constructor(stage) {
     Object.assign(this, { s: stage, E: stage.E, act: stage.act })
   }
@@ -1287,6 +1288,13 @@ export class Doors {
   // 点开以后才长出来的（里面有人用 useOpen）：只在整页里才要，在卡片那一头不占地方，卡片还是点开以前那么大。替身里藏着；活的那份待在卡片那头的样子里时，也压着
   // 顶替了原来东西的不算，绝对定位的本来就不占地方，也不算
   #grow(F, l) {
+    // 固定宽度的文字换了，几何尺寸仍可能完全相同。让裁切框里的两份拷贝也收到新内容。
+    if (F.flying && l.some(r => r.type === 'characterData' || r.type === 'childList'))
+      for (const b of F.blocks.values()) {
+        if (!b.pane?.room) continue
+        F.sig = ''
+        break
+      }
     if (!this.voices.get(F.door)?.heard?.size) return
     const lost = new Map(),
       each = (r, k) => [...r[k]].filter(n => n.nodeType === 1)
@@ -1348,8 +1356,7 @@ export class Doors {
     for (const n of ghost.querySelectorAll('img')) n.decoding = 'sync'
     tune(F.box, ghost)
   }
-  // Door 自己身上的底、边、阴影不跟着飞，平常被窗盖着看不见。窗盖不住它的时候先藏起来，不在底下露一个空壳：卡片有一截在屏幕外，返回时又滚了；路上卡片换了地方。盖住了当场还
-  // 两边都照窗挂着的那一层算，滚了也不变
+  // 滚动或重新排版会让原处露出空壳。比较原位和窗的边界时，去掉两者共有的滚动位移。
   #husk(F) {
     if (!F.own) return
     const { S, door } = F,
@@ -1361,7 +1368,7 @@ export class Doors {
     door.toggleAttribute('data-k-bare', off)
     settled(door)
   }
-  // 路上要读卡片的底本来什么样：藏着的先还出来，读完再藏。使用者写的过渡当场走完，不读走到一半的颜色
+  // 途中换主题时，恢复背景并结束样式过渡，避免读到过渡色。读完再隐藏。
   #paper(F, read) {
     const off = F.door.hasAttribute('data-k-bare')
     if (F.own) this.#shed(F.door, false)
@@ -2263,7 +2270,7 @@ export class Doors {
     // pose：不挪的时候，缩到几成，它的锚点画在哪
     let layer = F.tray
     // 裁着的框里，路上画的是拷贝：活的节点 → 拷贝里的那一个
-    let swap = new Map()
+    let swap = new Map(), windowEdges = null
     // 活的节点待在自己也在挪的父级里，终点要减去父级挪的这一截。图、底、裁切框单独画在托盘里，不跟父级走，不减
     let pull = lead
     const add = (key, node, inner, at, own, pose) => {
@@ -2628,22 +2635,30 @@ export class Doors {
         }
         if (!even && l.tagName === 'VIDEO' && image(key, l, a, z, p, q)) return
         if (!even) return morph(key, l, a, z, t, p, q, false)
+        // 缩放和平移各自取整，会在重合的边缘露出一条底色。两端都填满内框的纯色块多铺一个像素，由内框裁出四条边。
+        const fill = windowEdges && p.w > 0 && p.h > 0 && !l.childNodes.length && !ATOM.has(l.tagName) &&
+          [ca, cz].every(c => plain(c) && c.backgroundImage === 'none' && c.boxShadow === 'none' &&
+            c.outlineStyle === 'none' && c.backgroundClip === 'border-box' && /^rgb\(/.test(c.backgroundColor) &&
+            !SIDES.some(m => num(c, 'border-' + m + '-width'))) &&
+          ![...ra, ...rz].some(Boolean) &&
+          [p, q].every((r, j) => Object.entries(edges(r)).every(([e, v]) => close(v, windowEdges[j][e], 0.05)))
+        const extra = fill ? 2 / Math.min(p.w, p.h) : 0
         const c = [p.x + p.w / 2, p.y + p.h / 2]
         add(
           key + ' a',
           l,
           null,
           [
-            { x: 0, y: 0, scale: 1 },
-            { ...pin(ca, p, k, c, [q.x + q.w / 2, q.y + q.h / 2]), scale: k }
+            { x: 0, y: 0, scale: 1 + extra },
+            { ...pin(ca, p, k, c, [q.x + q.w / 2, q.y + q.h / 2]), scale: k + extra }
           ],
           true,
           posed(ca, p, c)
         )
       }
     }
-    // 作者写了裁切的框。里面的东西两头都没伸到外面、又只有图的，图自己会裁会圆角，放开就行
-    // 别的，外面套几层只平移的盒子。活的节点挪不进盒子（那是 React 的），所以盒子里两头各放一份拷贝来画，活的那份藏着，和图片一个办法
+    // 两端都不溢出时，图片能自行裁圆角，直角框也不必额外裁切。
+    // 其余内框用平移的盒子裁切。保留 React 管理的原节点，临时隐藏，在盒子里分别画起点和终点的拷贝。
     const home = [A.o, Z.o],
       nodes = r => [...r.querySelectorAll('*')]
     const framed = (key, l, a, z, t, p, q, ca, cz, left, right, turned) => {
@@ -2727,15 +2742,16 @@ export class Doors {
         ]).pane = w
       })
       w.round((w.side = +(now > 0.5)))
-      const outer = [layer, swap, shown],
+      const outer = [layer, swap, shown, windowEdges],
         into = nodes(pair[0])
       layer = w.room
+      windowEdges = [ea, ez]
       swap = new Map(swap)
       inside.forEach((c, j) => swap.set(c, into[j]))
       each(l, a, z, pair[1])
       if (shown === outer[2]) w.z.style.setProperty('display', 'none', 'important')
       else w.z.style.removeProperty('display')
-      ;[layer, swap, shown] = outer
+      ;[layer, swap, shown, windowEdges] = outer
     }
     const each = (l, a, z, t) => {
       ;[...l.children].forEach((c, i) => visit(c, a.children[i], z.children[i], t.children[i]))

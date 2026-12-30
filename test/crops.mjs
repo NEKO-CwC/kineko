@@ -49,11 +49,17 @@ for (const key of ['thumb', 'big', 'art', 'border', 'words', 'cap', 'tilt']) T.s
   }
   const click = () => v.p.mouse.click(200, 520)
   const go = await film('open', click), back = await film('back', () => v.back()), half = await film('turn', async () => { await click(); await sleep(130); await v.back() })
-  const [a, z] = [go[0], go.at(-1)], where = B => (B.l - a[1].l) / (z[1].l - a[1].l)
+  // 蓝点的左边缘只量到整像素。用蓝点中心在起终点连线上的投影估计进度，紫块四条边仍独立核对。
+  const [a, z] = [go[0], go.at(-1)]
+  const cx = B => (B.l + B.r) / 2, cy = B => (B.t + B.b) / 2
+  const x = cx(a[1]), y = cy(a[1]), dx = cx(z[1]) - x, dy = cy(z[1]) - y
+  const distance2 = dx * dx + dy * dy
+  ok(distance2 > 0, '蓝点起终点重合')
+  const where = B => ((cx(B) - x) * dx + (cy(B) - y) * dy) / distance2
   for (const [name, rows] of [['点开', go], ['返回', back], ['半路', half]]) {
     let n = 0, bad = 0, most = 0, moving = 0
     for (const [M, B] of rows) {
-      if (B.n < 60) continue
+      ok(B.n >= 60 && M.n > 0, `${name}时看不清蓝点或紫块`, { frame: n, B, M })
       const q = where(B), w = Math.max(...['l', 't', 'r', 'b'].map(k => Math.abs(M[k] - (a[0][k] + (z[0][k] - a[0][k]) * q))))
       if (q > 0.03 && q < 0.97) moving++
       n++; most = Math.max(most, w); if (w > 4) bad++
@@ -68,3 +74,29 @@ for (const key of ['thumb', 'big', 'art', 'border', 'words', 'cap', 'tilt']) T.s
   }
   eq((await v.left()).copies, 0, '留有替身')
 }, 40000])
+
+T.set('固定宽度的文字在转场中换掉，落地还是原节点', [async open => {
+  const v = await open('/?price', { size: [1100, 750] })
+  await v.rest()
+  await v.p.waitForFunction(() => [...lab.stage.pages.values()].some(P => P.laid && P.url.pathname === '/view'))
+  await v.run(() => { lab.price = lab.stage.at.body.querySelector('.price'); lab.stage.slow(8) })
+  const ink = async () => {
+    const [[m]] = await read(v, [await v.p.screenshot({ encoding: 'base64' })])
+    return m
+  }
+  const first = await ink()
+  await v.p.mouse.click(200, 520)
+  await v.p.waitForFunction(() => document.querySelector('[data-k-win] [data-k-twin] .price'))
+  await v.run(() => lab.price.update('WWW'))
+  await v.p.waitForFunction(() => lab.price.textContent === 'WWW')
+  await sleep(180)
+  const mid = await ink()
+  ok(await v.run(() => lab.stage.doors.busy), '已经落地，没测到途中')
+  ok(first.n && first.r - first.l < 24 && mid.l > first.l && mid.r - mid.l > 100, '路上还显示旧字', { first, mid })
+  await v.run(() => lab.stage.slow(1))
+  await v.rest()
+  ok(await v.run(() => lab.stage.at.body.querySelector('[data-k-spot] [data-k-box] .price') === lab.price), '换了节点')
+  await v.back()
+  await v.rest()
+  eq((await v.left()).copies, 0, '返回以后还留有拷贝')
+}, 20000])

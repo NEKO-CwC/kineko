@@ -85,6 +85,18 @@ for(const key of ['clip','reveal']) test('内框的裁切一路跟着画 '+key,a
   check(await colors(v))
   await finish(v)
 })
+test('内框边缘的纯色块在两倍像素密度下不露底',async open=>{
+  const v=await start(open,'clip')
+  await v.p.setViewport({width:1100,height:750,deviceScaleFactor:2})
+  await v.rest()
+  await play(v,8); await hit(v); await sleep(190)
+  const samples=[]
+  for(let i=0;i<10;i++) samples.push(await colors(v))
+  const sides=samples.map(o=>Math.sqrt(o.pink)/2)
+  ok(Math.max(...sides)-Math.min(...sides)>25,'没测到方块长大',sides)
+  ok(samples.every(o=>o.pink>2300 && o.green<80),'露出底色',samples)
+  await finish(v)
+})
 test('和裸文字同一层的图独立变大，悬停后没有两张尺寸不同的图',async open=>{
   const v=await start(open,'caption')
   await play(v,4); await hit(v); await sleep(160)

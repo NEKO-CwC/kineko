@@ -26,3 +26,4 @@ main { min-height:100%; background:white }
 [data-spot] .cap { height:360px; padding-left:20px }
 [data-spot] .ico { left:200px; top:60px; width:260px; height:260px }
 .k-tilt .crop { transform:rotate(-8deg) }
+.price { position:absolute; left:12px; top:20px; width:150px; font:900 44px/1.2 Arial; color:#f0f; white-space:nowrap }

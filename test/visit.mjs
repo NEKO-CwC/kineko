@@ -248,3 +248,18 @@ test('拖动排序按松手位置接着走，别的行仍然滑过去',async ope
   const after=await top(), other=await v.run(()=>lab.list.children[1].getAnimations().length)
   ok(Math.abs(after-at)<3 && other>0,'松手弹回或相邻行没有动',[at,after,other])
 })
+test('滚动跟随延后启用前，落点已经从页面移走',async open=>{
+  const v=await start(open)
+  const result=await v.run(async()=>{
+    const s=lab.stage, end=document.createElement('div'), spot=document.createElement('div'), rail=document.createElement('div')
+    end.setAttribute('data-k-off','')
+    s.root.append(end,rail); end.append(spot)
+    const pending=s.ride(rail,spot,end)
+    spot.remove()
+    await new Promise(r=>setTimeout(r,180))
+    const result=rail.getAnimations().length
+    pending.cut(); rail.remove(); end.remove()
+    return result
+  })
+  eq(result,0,'挂到了已离开的页面')
+})

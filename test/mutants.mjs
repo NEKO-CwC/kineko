@@ -6,6 +6,8 @@ const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..'), [, ,
 
 // 名字：[哪个文件, 原来的, 改成的, 哪一份检查, 检查名字里的几个字]。要改几处的，原来的、改成的都写成一列
 const BAD = {
+  '落点移走后仍挂上滚动': ['stage/dom.js', 'if (!this.end.contains(this.place)) return\n', '', 'visit', '滚动跟随延后'],
+
   '松手以后按旧排版重放一次': ['stage/flow.js', 'const held = this.drop?.get(n)', 'const held = null', 'visit', '拖动排序按'],
   '同宽文字也重新测量整页': ['stage/flow.js', 'if (this.#local(l)) return', '', 'visit', '改一处数字'],
   '内部平移也重新测量': ['stage/flow.js', "if (r.attributeName === 'style' && paintOnly", "if (false && paintOnly", 'visit', '逐帧平移'],

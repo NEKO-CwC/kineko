@@ -108,6 +108,7 @@ export class Stage {
   // 一个网址照来去表是哪一页，表里没有的，是“网址不对”那一页；归不归我们管；算哪一种页
   whose(url) { const { site } = this; return site.match(url) ?? (site.lost ? { row: site.lost, params: {} } : null) }
   owns(url) { return !!this.site.match(url) }
+  kind(url) { return this.whose(url)?.row.name ?? this.site.route(url) }
   // 同名的页可以留着几份。锚点只管滚动，参数顺序不影响认页。
   address(url) {
     const u = url instanceof URL ? url : new URL(url, location.href)

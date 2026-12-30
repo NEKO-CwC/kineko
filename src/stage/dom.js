@@ -14,6 +14,8 @@ export class Ride {
   tie() { if (!this.gone) { this.live = true; this.#tie() } return this } // 挂上以前滚的，也由 sync 补
   #note() { this.roll = rolled(this.place, this.end); this.off = offset(this.place, this.end) }
   #tie() {
+    // 等页面露出来的两帧里，落点可能已经被移走。
+    if (!this.end.contains(this.place)) return
     for (let n = this.place; n && n !== this.end && !/fixed|sticky/.test(getComputedStyle(n).position);) { n = n.parentElement; const css = getComputedStyle(n); for (const k in SIDE) { const [at, all, room, how] = SIDE[k], { on } = this; if (on.length > 1 || n[all] <= n[room] + 1 || /visible|clip/.test(css[how]) || on.some(r => r.n === n && r.k === k)) continue; const r = { n, k, at: n[at], last: n[at], back: n[at] < 0 || (k === 'x' && css.direction === 'rtl') ? -1 : 1, prop: on.some(r => r.prop === 'translate') ? 'transform' : 'translate' }; on.push(r); this.#play(r) } }
   }
   #play(r) { // back：从右往左写的，滚动是负数，时间轴数的是它的大小

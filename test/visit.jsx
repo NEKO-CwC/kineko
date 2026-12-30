@@ -3,6 +3,8 @@ import { useLayoutEffect, useState } from 'react'
 import { Back, Door, grow, pages, rise, Spot, Stage, useStage, useUrl } from 'kineko'
 
 const lab = window.lab = {}
+if (location.hash === '#extra') history.pushState(null,'',location.href)
+const keep = location.hash === '#discard' ? 0 : 5
 function Observe() {
   const stage = useStage()
   useLayoutEffect(() => { lab.stage = stage }, [stage])
@@ -35,4 +37,4 @@ const site = lab.site = pages({
   fallback: row('/item', Entry, '浏览商品'),
   ...(!location.search.includes('implicit') && { item: row('/item?id=:id', Entry, '看某件商品') })
 })
-createRoot(document.getElementById('root')).render(<Stage pages={site}><Observe /></Stage>)
+createRoot(document.getElementById('root')).render(<Stage pages={site} keep={keep}><Observe /></Stage>)

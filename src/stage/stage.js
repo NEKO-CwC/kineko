@@ -346,16 +346,22 @@ export class Stage {
       if (!same) this.#paint()
       P.top = 0
       if (travel && P.body) {
+        // 站点自己用 pushState 垫的同网址记录可能没有存位置。没有记录和记下了零不同。
+        if (same && top == null) return P
         P.mark = ''
         // 平滑滚动还在合成线程上。先让它停下，等浏览器交完最后一帧再按历史位置定位。
         const restore = () => {
           if (P !== this.at || !P.body || navigation.currentEntry !== entry) return
-          P.top = top
+          P.top = top ?? 0
           this.#sink(P)
         }
         if (way && new URL(way.url).hash && !this.calm) {
           P.body.scrollTo({ top: P.body.scrollTop, behavior: 'instant' })
           requestAnimationFrame(restore)
+        } else if (this.doors.busy) {
+          // 窗还在收回。先交出这一帧，再让滚动和挂在它上面的窗一起换位置。
+          const y = P.body.scrollTop
+          requestAnimationFrame(() => { if (P.body?.scrollTop === y) restore() })
         } else restore()
       } else if (!switched && by?.closest?.('a[href]')) this.#here(P, u, old)
       if (switched) {
@@ -397,8 +403,8 @@ export class Stage {
   leave() { const to = this.returns(); if (!to) return; const r = to.key ? navigation.traverseTo(to.key) : navigation.navigate(to.href, { history: 'replace', info: { kineko: 'back' } }); for (const p of [r.committed, r.finished]) p.catch(() => {}) }
 
   // 每一步滚到了哪，记在标签页自己的存储里：刷新以后、退回一张已经拆掉的页，还从那里接着看。内容晚到的，够得着了再滚；使用者自己先滚了就算了
-  #top(key) { try { return +sessionStorage.getItem('kineko ' + key) || 0 } catch { return 0 } }
-  #tell(key, P) { try { const y = P.body?.scrollTop; if (y) sessionStorage.setItem('kineko ' + key, y); else sessionStorage.removeItem('kineko ' + key) } catch {} }
+  #top(key) { try { const y = sessionStorage.getItem('kineko ' + key); return y === null ? null : +y || 0 } catch { return null } }
+  #tell(key, P) { try { const y = P.body?.scrollTop; if (y != null) sessionStorage.setItem('kineko ' + key, y) } catch {} }
   #sink(P) { const { body: b } = P; b.scrollTo({ top: P.top, behavior: 'instant' }); P.sunk = b.scrollTop; if (P.sunk >= P.top - 1) P.top = 0 }
   // 眼前这一页渲染时出错了：按来路退回去，卡片收回，网址也退回，不留一张空页。没有来路的（直接打开的、退回去又出错的）留在原地
   broke(P) { const { way } = P; if (P !== this.at || !way) return; P.way = null; setTimeout(() => { if (P !== this.at) return; this.fled = true; const r = way.swap ? navigation.navigate(way.url, { history: 'replace' }) : navigation.traverseTo(way.key); for (const p of [r.committed, r.finished]) p.catch(() => {}) }) } // 半路又被别的跳转顶掉，是平常事，不报错

@@ -56,7 +56,7 @@ const BAD = {
   '窗里的内容还在滑，圆盘就坐进去': ['stage/stage.js', '&& !this.doors.sways(this.at) &&', '&&', 'door', '圆盘在两页'],
   '点开才有的，在卡片那头照样占地方': ['stage/door.js', "if (name === 'S') this.#tuck(F, L.ghost); ", '', 'door', '停稳了才到'],
   '落回去的时候，没压着点开才有的': ['stage/door.js', 'this.#settle(F.door, this.#away(this.#extra(F), new Map())); ', '', 'door', '停稳了才到'],
-  '真的多出来的，一直藏着': ['stage/door.js', 'for (const k of shy.values()) k.off() }, 50)', '}, 50)', 'door', '点开以后多出来'],
+  '真的多出来的，一直藏着': ['stage/door.js', 'for (const k of shy.values()) k.off()', '', 'door', '点开以后多出来'],
   '图到了，不重新分块': ['stage/door.js', "n.complete && n.naturalWidth ? n.naturalWidth + n.currentSrc.slice(-60) : ''", "''", 'door', '晚到的大图'],
   '摆好的那条没当场放完': ['stage/dom.js', 'a.finish(); ', '', 'door', 'goods：路上动的'],
   '摆好的那条没当场放完，推开的也中': ['stage/dom.js', 'a.finish(); ', '', 'flow', '每一样都交给了'],

@@ -339,13 +339,18 @@ export class Stage {
     }
     if (P === from) {
       if (way) this.#tell(way.key, P)
+      const switched = on !== P && this.doors.redirect(on, P, by)
       if (!same) this.#paint()
       P.top = 0
       if (travel && P.body) {
         P.mark = ''
         P.top = top
         this.#sink(P)
-      } else if (by?.closest?.('a[href]')) this.#here(P, u, old)
+      } else if (!switched && by?.closest?.('a[href]')) this.#here(P, u, old)
+      if (switched) {
+        this.aim()
+        this.#after(() => { if (this.doors.raw) this.aim() })
+      }
       return P
     }
     const late = travel && !(P.body && P.since); this.moved = true; P.top = late ? top : 0; P.mark = travel && (!late || top) ? '' : u.hash; if (P.top && P.body) this.#sink(P) // 前进、后退回来的，还在他自己滚到的地方。页是拆过又搭的、刷新以后才备好的，照记下的数先滚过去，再找卡片

@@ -6,6 +6,12 @@ const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..'), [, ,
 
 // 名字：[哪个文件, 原来的, 改成的, 哪一份检查, 检查名字里的几个字]。要改几处的，原来的、改成的都写成一列
 const BAD = {
+  '两个入口指向同一页，忽略第二个': ['stage/stage.js', 'on !== P && this.doors.redirect(on, P, by)', 'false', 'visit', '两个入口指向'],
+  '过滤条件不同的列表共用一份输入': ['stage/stage.js', "target: route + '?' + params", 'target: route', 'visit', '筛选改变网址'],
+  '页内后退不恢复滚动': ['stage/stage.js', 'if (travel && P.body) {', 'if (false) {', 'visit', '页内锚点'],
+  '打印只出一屏': ['stage/stage.js', '@media print {', '@media not all {', 'visit', '打印长页'],
+  '下一件复用了前一件商品': ['pages.js', "return query?.length ? path + suffix", "return false ? path + suffix", 'visit', '表里声明了参数，详情页'],
+
   '推开的不滑，当场换位置': ['stage/flow.js', 'this.#go(still || s.calm ? [] : went,', 'this.#go([],', 'flow', '上面来了一条：'],
   '滑的起点偏 6 像素': ['stage/flow.js', 'from = b - clip(d);', 'from = b - clip(d) + 6;', 'flow', '上面来了一条：'],
   '一块里面插了一段，里外都滑，滑了两遍': ['stage/flow.js', 'comp.set(n, d); went.push([n, x, y])', 'comp.set(n, up); went.push([n, x, y])', 'flow', '上面来了一条：'],
@@ -68,7 +74,7 @@ const BAD = {
   '晚来的东西，没人重新瞄': ['stage/stage.js', 'this.jolt = T; this.look(); this.jolt = null', 'if (!born) { this.jolt = T; this.look(); this.jolt = null }', 'site', '晚些才挂上'],
   '这一页没有它的位子，还留着': ['stage/stage.js', ": whole || past === null ? { kind: 'gone' }", ": whole || past === null ? { kind: 'none' }", 'ways', '一直在的东西跟着拍子'],
   '卡片还没坐进来，位子不先占着': ['stage/door.js', "if (name === 'B') L.place.setAttribute('data-k-full', '');", "if (name === 'B') { L.place.setAttribute('data-k-full', ''); L.ghost.style.display = 'none' }", 'site', '不折返'],
-  '一换页，拍子就停': ['stage/stage.js', "this.doors.turn(from, P, by, this.step.way.kind === 'grow'); this.at = P;", "this.E.batch(() => { for (const T of this.things.values()) for (const r of [...T.el.cell('scale').rules]) r.drop() }); this.doors.turn(from, P, by, this.step.way.kind === 'grow'); this.at = P;", 'site', '跟着拍子'],
+  '一换页，拍子就停': ['stage/stage.js', "this.doors.turn(from, P, by, this.step.way.kind === 'grow');", "this.E.batch(() => { for (const T of this.things.values()) for (const r of [...T.el.cell('scale').rules]) r.drop() }); this.doors.turn(from, P, by, this.step.way.kind === 'grow');", 'site', '跟着拍子'],
   '提前搭的页，当真去过一样跑': ['react.js', "h(Activity, { mode: live ? 'visible' : 'hidden' }, h('div', { 'data-k-body'", "h(Activity, { mode: 'visible' }, h('div', { 'data-k-body'", 'site', '不跑 effect'],
   '每渲染一次，链接换一个节点': ['react.js', "h('a', { 'data-k-link': '', href,", "h('a', { key: Math.random(), 'data-k-link': '', href,", 'site', '按着的时候'],
   '手指被收去滚页，没人松开': ['stage/stage.js', "for (const k of ['pointerup', 'pointercancel']) on(window, k, () => { down = null;", "for (const k of ['pointerup']) on(window, k, () => { down = null;", 'site', '手指按在'],
@@ -203,7 +209,7 @@ const BAD = {
   '后来才多还的样子，不动': ['stage/stage.js', 'if (!has.has(k)) { has.add(k); queueMicrotask', 'if (false) { has.add(k); queueMicrotask', 'ways', '跟着每帧'],
   '浏览器认不全，照样接管': ['stage/stage.js', 'this.plain = !(', 'this.plain = false && !(', 'ways', '认不全的浏览器'],
   '刷新以后返回，滚到的地方丢了': ['stage/stage.js', 'const late = travel && !(P.body && P.since)', 'const late = travel && !P.body', 'ways', '滚下去点开一张'],
-  '点的链接就是眼前这一页，没反应': ['stage/stage.js', "if (!travel && by?.closest?.('a[href]')) this.#here(P, u, old); ", '', 'ways', '就是眼前这一页'],
+  '点的链接就是眼前这一页，没反应': ['stage/stage.js', "else if (!switched && by?.closest?.('a[href]')) this.#here(P, u, old)", '', 'ways', '就是眼前这一页'],
   'html 上写的平滑滚动，不照着': ['stage/stage.js', "getComputedStyle(document.documentElement).scrollBehavior === 'smooth'", 'false', 'ways', '就是眼前这一页'],
   '网页一打开，焦点就进了页里': ['stage/stage.js', 'if (!this.moved) return', '', 'ways', '网页刚打开'],
   '翻页的键，要先点一下才管用': ['stage/stage.js', 'PAGING.has(e.key)', 'false', 'ways', '网页刚打开'],

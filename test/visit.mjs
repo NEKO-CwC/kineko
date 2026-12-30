@@ -93,6 +93,18 @@ for (const implicit of [true,false]) {
     await back(v); eq(await note(v),'记在这里','没有保留上一件')
   })
 }
+test('两个入口指向完全相同的网址，改点第二个时第一张从途中退回去',async open => {
+  const v=await start(open)
+  await remember(v)
+  await v.tap(card(0)); await sleep(145)
+  const track = () => v.run(() => lab.original.map(n=>n.closest('[data-k-door]')?.className??'途中'))
+  await v.tap(card(2)); await sleep(35)
+  eq((await track()).filter(t=>t==='途中').length,2,'第一张瞬移或第二张没起步')
+  await v.rest()
+  eq(await origin(v),2,'没有坐进后点的入口')
+  await back(v); ok(await home(v),'没有退回各自的入口')
+  eq((await v.left()).wins,0,'窗口没有清理')
+})
 test('筛选改变网址后，从别页按参数找回原份，历史记录仍指向原来的输入',async open => {
   const v=await start(open)
   await step(v,'/search?tag=a'); await write(v); await scroll(v,750)
@@ -114,3 +126,14 @@ test('参数顺序、直接打开、生成网址和来去表优先级',async ope
   await step(v,'/'); await step(v,'/search?b=2&a=1')
   eq(await note(v),'记在这里','参数顺序分了页')
 },30000)
+test('相同网址两次改点，最后又选第一张，保留原来的节点和输入',async open => {
+  const v=await start(open)
+  await remember(v)
+  await v.tap(card(0)); await sleep(135); await write(v)
+  await v.tap(card(2)); await sleep(85)
+  await v.run(()=>lab.stage.pages.get('/').body.querySelector('.e0 a').click())
+  await v.rest()
+  eq([await origin(v),await note(v)],[0,'记在这里'],'重新点击没有接上')
+  await back(v); ok(await home(v),'连续改点后没回到原处')
+  eq(await v.run(()=>document.querySelectorAll('[data-k-return],[data-k-ghost],[data-k-win]').length),0,'没有收干净')
+})

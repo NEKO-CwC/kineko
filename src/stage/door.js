@@ -249,6 +249,61 @@ export class Doors {
   #fetch(P) {
     const { s } = this; for (const Q of [...s.pages.values()].filter(Q => Q !== P && Q.since && Q.body).sort((a, b) => b.used - a.used)) for (const a of Q.body.querySelectorAll('[data-k-door]>[data-k-link]')) if (this.s.accepts(a, P)) { const F = this.#open(a.parentNode, Q, P, true); if (F) { F.aside = Q === s.at; s.awake(Q); return F } } return null
   }
+  // 两个入口通往同一份页面。把还在飞的第一张移到独立的空窗中收回，页面和状态留给第二张。
+  redirect(Q, P, by) {
+    const door = by?.closest?.('[data-k-door]'), first = this.faces.get(P)
+    if (!door || !first || first.door === door || first.Q !== Q) return false
+    if (!first.flying || this.s.calm) this.#home(first)
+    else {
+      const box = div('data-k-return'), panes = []
+      put(box, { position: 'absolute', inset: 0, 'z-index': P.z, 'pointer-events': 'none' })
+      P.box.before(box)
+      let host = box
+      for (const n of P.panes) {
+        const outer = n.cloneNode(false), inner = n.firstElementChild.cloneNode(false)
+        host.append(outer); outer.append(inner); panes.push(outer); host = inner
+      }
+      const back = P.back.cloneNode(false), loft = P.loft.cloneNode(false)
+      host.append(back, loft)
+      const slide = div('data-k-slide')
+      slide.append(div('data-k-nest'))
+      this.#transfer(first, { box, panes, back, loft, slide, returning: true, el: P.el, z: P.z, kind: P.kind })
+      this.#close(first)
+    }
+    const prior = [...this.faces.values()].find(F => F.P.returning && F.door === door)
+    if (prior) {
+      this.#transfer(prior, P)
+      prior.goal = 'B'
+      prior.sig = null
+    } else this.#open(door, Q, P, this.s.calm)
+    return true
+  }
+  #transfer(F, next) {
+    const old = F.P
+    this.#unhitch(F)
+    this.#unbase(F)
+    F.B?.ghost?.remove()
+    F.B?.place.removeAttribute('data-k-full')
+    F.B = F.based = null
+    this.faces.delete(old)
+    F.P = next
+    this.faces.set(next, F)
+    next.box.setAttribute('data-k-win', next.returning ? 'out' : '')
+    for (const n of [...old.back.children]) shift(next.back, n)
+    for (const n of [...old.loft.children]) shift(next.loft, n)
+    for (const [i, pane] of next.panes.entries()) {
+      const b = F.frame[i]
+      pane.firstElementChild.style.cssText = old.panes[i].firstElementChild.style.cssText
+      b.el.attach(b.o = pane, b.i = pane.firstElementChild)
+    }
+    F.slide.attach(next.slide, next.slide.firstElementChild)
+    F.slid = false
+    for (const n of [...old.panes, old.slide]) {
+      n.removeAttribute('style')
+      n.firstElementChild.removeAttribute('style')
+    }
+    if (old.returning) old.box.remove()
+  }
   #open(door, Q, P, calm) {
     const old = this.faces.get(P); if (old?.door === door) { old.goal = 'B'; return old } if (old) this.#home(old)
     const box = door.querySelector(':scope>[data-k-box]'); if (!box) return null; const F = { n: ++this.n, id: door.dataset.kDoor, door, box, Q, P, live: 'S', goal: 'B', flying: false, wait: calm, S: { place: door }, B: null, news: new Set(this.shies.get(door)?.keys()) }, { s } = this; for (const k of this.shies.get(door)?.values() ?? []) k.off(); this.shies.delete(door)
@@ -292,7 +347,7 @@ export class Doors {
   // 藏起来的底、边、裁切都还给使用者的节点
   #bare(F) { for (const [n, k] of F.skins) { k.off(); if (k.firm.size) { for (const how of k.firm) n.removeAttribute('data-k-' + how); settled(n) } } F.skins.clear() }
   // 拆掉窗，动画、底板都不留
-  #strip(F) { F.ride?.cut(); F.ride = null; this.#unbase(F); for (const el of F.els.values()) el.release(); for (const b of F.blocks.values()) b.skin?.off(); for (const k of F.tucked.values()) k.off(); this.#bare(F); const { P } = F; for (const n of [...P.panes, P.slide]) { n.removeAttribute('style'); n.firstElementChild.removeAttribute('style') } P.back.replaceChildren(); P.loft.replaceChildren(); if (P.box.getAttribute('data-k-win')) P.stale = true; P.box.removeAttribute('data-k-win'); P.box.style.removeProperty('opacity'); P.sheet.style.removeProperty('background-color'); F.flying = false; this.E.values.delete(F.clock); F.els = F.blocks = F.skins = F.tucked = F.frame = F.plate = F.look = F.based = F.host = F.twin = F.lit = F.u = F.veil = F.aimed = null }
+  #strip(F) { F.ride?.cut(); F.ride = null; this.#unbase(F); for (const el of F.els.values()) el.release(); for (const b of F.blocks.values()) b.skin?.off(); for (const k of F.tucked.values()) k.off(); this.#bare(F); const { P } = F; for (const n of [...P.panes, P.slide]) { n.removeAttribute('style'); n.firstElementChild.removeAttribute('style') } P.back.replaceChildren(); P.loft.replaceChildren(); if (P.box.getAttribute('data-k-win')) P.stale = true; P.box.removeAttribute('data-k-win'); P.box.style.removeProperty('opacity'); if (P.returning) { P.box.remove(); P.box = null } F.flying = false; this.E.values.delete(F.clock); F.els = F.blocks = F.skins = F.tucked = F.frame = F.plate = F.look = F.based = F.host = F.twin = F.lit = F.u = F.veil = F.aimed = null }
   // 路上换了深浅色：抄来的颜色重抄一遍
   dye() {
     for (const F of this.faces.values()) {
@@ -438,7 +493,7 @@ export class Doors {
     F.sig = fresh && !cut ? null : sig
     const L = F.goal === 'S' ? S : B, end = F.goal === 'S' ? { x: S.x, y: S.y } : B ? { x: B.x, y: B.y } : guess ? { x: guess.x, y: guess.y } : { x: 0, y: 0 }, none = F.goal === 'B' && !B && P.laid && !s.waits(P) && (!guess || E.now() - Math.max(F.since, P.came ?? 0) > PATIENCE * E.rate)
     if (F.goal === 'gone') F.veil ??= this.#el(F, 'veil', P.box, null); if (F.veil) to(F.veil, { opacity: F.goal === 'gone' ? 0 : 1 })
-    if (F.goal !== 'gone') { if (!hold || F.goal === 'B') for (const b of F.frame) to(b.el, b.at(F.goal === 'S' ? edges(S) : full)); if (!hold) { to(F.face, { ...end, opacity: none ? 0 : 1, ...(F.face.cells.has('scale') ? { scale: 1 } : {}) }); if (F.slid) to(F.slide, F.goal === 'S' && B ? { x: S.x - B.x, y: S.y - B.y } : { x: 0, y: 0 }) } if (B && (!fresh || cut)) { for (const b of F.blocks.values()) to(b.el, b.at[u]); go.push([F.u, u]) } }
+    if (F.goal !== 'gone') { if (!hold || F.goal === 'B') for (const b of F.frame) to(b.el, b.at(F.goal === 'S' ? edges(S) : full)); if (!hold) { to(F.face, { ...end, opacity: none ? 0 : 1, ...(F.face.cells.has('scale') ? { scale: 1 } : {}) }); if (F.slid) to(F.slide, F.goal === 'S' && B ? { x: S.x - B.x, y: S.y - B.y } : { x: 0, y: 0 }) } if (P.returning || (B && (!fresh || cut))) { for (const b of F.blocks.values()) to(b.el, b.at[u]); go.push([F.u, u]) } }
     if (!hold) F.end = end; F.none = none; F.aimed = { B: !!B, ...(L ?? end) }; this.#hollow(F)
     this.#feed(set); this.pending = [...this.pending ?? [], ...go]
   }

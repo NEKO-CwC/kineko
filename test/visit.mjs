@@ -225,3 +225,26 @@ test('data-still 里面逐帧平移不量外面，长高后外面仍跟着滑',a
   })
   ok(read<8 && move[0]<32 && move[1]>0,'平移反复测量或外面跳了',[read,move])
 })
+test('拖动排序按松手位置接着走，别的行仍然滑过去',async open=>{
+  const v=await rows(open)
+  const [x,y]=await v.run(()=>{
+    const root=lab.list, row=lab.drag=root.children[1]
+    row.style.transform='rotate(2deg) scale(.97)'
+    row.onpointerdown=e=>{
+      row.setPointerCapture(e.pointerId)
+      row.onpointermove=m=>{row.style.transform='translateY('+(m.clientY-e.clientY)+'px) rotate(2deg) scale(.97)'}
+      row.onpointerup=()=>{
+        row.style.transform='rotate(2deg) scale(.97)'
+        root.insertBefore(row,root.children[4])
+      }
+    }
+    const r=row.getBoundingClientRect()
+    return [r.x+45,r.y+20]
+  })
+  await v.p.mouse.move(x,y);await v.p.mouse.down();await v.p.mouse.move(x,y+96,{steps:6})
+  const top=()=>v.run(()=>lab.drag.getBoundingClientRect().y)
+  const at=await top()
+  await v.p.mouse.up();await sleep(45)
+  const after=await top(), other=await v.run(()=>lab.list.children[1].getAnimations().length)
+  ok(Math.abs(after-at)<3 && other>0,'松手弹回或相邻行没有动',[at,after,other])
+})

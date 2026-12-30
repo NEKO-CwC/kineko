@@ -97,6 +97,15 @@ export class Flow {
     const n = find(this.P.body); if (!n || Math.abs(now.get(n).y - was.get(n).y - S + last) > 1.5) return 0; this.own = S; return S - last
   }
 
+  // 松手时列表常在同一帧撤掉手势位移并重排。记实际画面，旋转和缩放也已算在内。
+  release(node) {
+    const drop = this.drop = new Map()
+    for (let n = node; n && n !== this.P?.body; n = n.parentElement) {
+      if (this.map?.has(n)) drop.set(n,n.getBoundingClientRect())
+    }
+    requestAnimationFrame(() => { if (this.drop === drop) this.drop = null })
+  }
+
   // ---- 比 ----
   // 画出来以前看一眼。有东西挪了就还 true
   check() {
@@ -107,6 +116,13 @@ export class Flow {
       if (n === P.body) { comp.set(n, [0, 0]); continue } const up = comp.get(b.up), a = was.get(n); comp.set(n, up); if (!a || a.up !== b.up) continue; const d = [b.x - a.x, b.y - a.y - dS], x = d[0] - up[0], y = d[1] - up[1]; if (Math.hypot(x, y) < NEAR) continue
       const css = getComputedStyle(n); if (b.stuck || /fixed|sticky/.test(css.position) || !(seen(a, S - dS) || seen(b, S))) { comp.set(n, d); continue }
       if (css.display === 'inline' || (css.translate !== 'none' && !this.moving.has(n)) || this.#pins(n)) continue // 自己滑不了的：里面的各滑各的
+      const held = this.drop?.get(n)
+      if (held) {
+        const r = n.getBoundingClientRect(), dx = r.x - held.x - up[0], dy = r.y - held.y - up[1]
+        comp.set(n,d)
+        if (Math.hypot(dx,dy) >= NEAR) went.push([n,dx,dy])
+        continue
+      }
       comp.set(n, d); went.push([n, x, y])
     }
     const news = this.#fresh(now, S, H); this.news.clear(); this.lost.clear(); if (!went.length && !news.length) return !!dS

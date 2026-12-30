@@ -6,6 +6,10 @@ const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..'), [, ,
 
 // 名字：[哪个文件, 原来的, 改成的, 哪一份检查, 检查名字里的几个字]。要改几处的，原来的、改成的都写成一列
 const BAD = {
+  '松手以后按旧排版重放一次': ['stage/flow.js', 'const held = this.drop?.get(n)', 'const held = null', 'visit', '拖动排序按'],
+  '同宽文字也重新测量整页': ['stage/flow.js', 'if (this.#local(l)) return', '', 'visit', '改一处数字'],
+  '内部平移也重新测量': ['stage/flow.js', "if (r.attributeName === 'style' && paintOnly", "if (false && paintOnly", 'visit', '逐帧平移'],
+
   '同组动画采样的起止时间相同': ['kernel/run.js', 'last > t ? last : t + SPAN', 'last', 'visit', '阻塞一秒'],
   '沿用外层定位坐标': ['stage/door.js', 'const fixed = anchors(L.place, F.box)', 'const fixed = []', 'paint', '收回时画的参照'],
   '跳过 SVG 内部画笔': ['stage/door.js', "if (a.localName !== 'svg') return true", 'return true', 'paint', '图里线条'],
@@ -46,7 +50,7 @@ const BAD = {
   '同时关一块开一块，没有先记下位置': ['stage/stage.js', 'all = this.stood ??= (', 'all = (', 'rest', '先开的那块'],
   '重活排在动起来以前': ['stage/stage.js', 'after(f) { this.#after(() => {', 'after(f) { queueMicrotask(() => {', 'rest', '点击里的重活'],
   '侧栏里的网址不跟着换': ['react.js', "nav?.addEventListener('currententrychange', later)", '0', 'rest', 'useUrl'],
-  '属性只听 class 和 style': ['stage/flow.js', 'characterData: true, attributes: true })', "characterData: true, attributes: true, attributeFilter: ['class', 'style'] })", 'flow', '小部件只用 CSS'],
+  '属性只听 class 和 style': ['stage/flow.js', 'characterData: true, attributes: true, attributeOldValue: true })', "characterData: true, attributes: true, attributeOldValue: true, attributeFilter: ['class', 'style'] })", 'flow', '小部件只用 CSS'],
   '挨着字的图标也自己滑': ['stage/flow.js', 'if (b.stuck || ', 'if (', 'flow', '小部件只用 CSS'],
   '量圆盘的位子时，窗里正滑着的不减': ['stage/stage.js', 'o = origin(P.nest), z = this.zoom(P), add', 'o = origin(P.sheet), z = this.zoom(P), add', 'door', '圆盘在两页'],
   '窗里的内容还在滑，圆盘就坐进去': ['stage/stage.js', '&& !this.doors.sways(this.at) &&', '&&', 'door', '圆盘在两页'],
@@ -84,7 +88,7 @@ const BAD = {
   '一换页，拍子就停': ['stage/stage.js', "this.doors.turn(from, P, by, this.step.way.kind === 'grow');", "this.E.batch(() => { for (const T of this.things.values()) for (const r of [...T.el.cell('scale').rules]) r.drop() }); this.doors.turn(from, P, by, this.step.way.kind === 'grow');", 'site', '跟着拍子'],
   '提前搭的页，当真去过一样跑': ['react.js', "h(Activity, { mode: live ? 'visible' : 'hidden' }, h('div', { 'data-k-body'", "h(Activity, { mode: 'visible' }, h('div', { 'data-k-body'", 'site', '不跑 effect'],
   '每渲染一次，链接换一个节点': ['react.js', "h('a', { 'data-k-link': '', href,", "h('a', { key: Math.random(), 'data-k-link': '', href,", 'site', '按着的时候'],
-  '手指被收去滚页，没人松开': ['stage/stage.js', "for (const k of ['pointerup', 'pointercancel']) on(window, k, () => { down = null;", "for (const k of ['pointerup']) on(window, k, () => { down = null;", 'site', '手指按在'],
+  '手指被收去滚页，没人松开': ['stage/stage.js', "for (const k of ['pointerup', 'pointercancel']) on(window, k, () => {", "for (const k of ['pointerup']) on(window, k, () => {", 'site', '手指按在'],
   '从侧栏点进来的，焦点不跟过来': ['stage/stage.js', '  #attend() {\n', '  #attend() { return\n', 'site', '从侧栏点进来'],
   '返回以后，焦点还留在上一页': ['stage/stage.js', '  #attend() {\n', '  #attend() { return\n', 'site', '返回以后翻的'],
   '弹窗开着，卡片还接点击': ['stage/stage.js', "this.root?.toggleAttribute('data-k-mute', getComputedStyle(this.root).pointerEvents === 'none');", '', 'site', 'Radix'],

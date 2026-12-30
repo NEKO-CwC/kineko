@@ -232,7 +232,7 @@ export class Doors {
   // 这一页的内容掀开了，先铺上的底色拿掉。它自己有窗开着的不动，那是窗的底色
   lifted(P) { if (!this.faces.get(P)?.flying) P.sheet.style.removeProperty('background-color') }
   // 眼前有没有一扇通往 P 的门：按“前进”、代码里跳转的，也从那张卡片开
-  #toward(from, P) { return from.laid ? this.#sight(from).find(a => this.s.site.route(a.href) === P.route)?.parentNode ?? null : null }
+  #toward(from, P) { return from.laid ? this.#sight(from).find(a => this.s.accepts(a, P))?.parentNode ?? null : null }
   #sight(from) { const v = this.s.root.getBoundingClientRect(); return [...from.body?.querySelectorAll('[data-k-door]>[data-k-link]') ?? []].filter(a => { const r = a.getBoundingClientRect(); return r.width && r.bottom > v.top && r.top < v.bottom && r.right > v.left && r.left < v.right }) }
   // 排练：停着没事的时候，自己搭两页小布景，把点开、收回各走一遍，同一个任务里拆掉，画面上什么也看不见，也不碰使用者的东西。头一次跑的代码慢一倍多，留给真点的那一下，图和字就要晚一两帧才分得开
   // 走三遍，每遍一个任务，中间有人点了就让开：前两遍热代码，最后一遍量出分块要花多久（#quick）。做了就还 true
@@ -247,7 +247,7 @@ export class Doors {
   }
   // 眼前没有，去过的页里有：不飞，等位子来了直接坐进去，还是原来那一个
   #fetch(P) {
-    const { s } = this; for (const Q of [...s.pages.values()].filter(Q => Q !== P && Q.since && Q.body).sort((a, b) => b.used - a.used)) for (const a of Q.body.querySelectorAll('[data-k-door]>[data-k-link]')) if (this.s.site.route(a.href) === P.route) { const F = this.#open(a.parentNode, Q, P, true); if (F) { F.aside = Q === s.at; s.awake(Q); return F } } return null
+    const { s } = this; for (const Q of [...s.pages.values()].filter(Q => Q !== P && Q.since && Q.body).sort((a, b) => b.used - a.used)) for (const a of Q.body.querySelectorAll('[data-k-door]>[data-k-link]')) if (this.s.accepts(a, P)) { const F = this.#open(a.parentNode, Q, P, true); if (F) { F.aside = Q === s.at; s.awake(Q); return F } } return null
   }
   #open(door, Q, P, calm) {
     const old = this.faces.get(P); if (old?.door === door) { old.goal = 'B'; return old } if (old) this.#home(old)
@@ -323,7 +323,7 @@ export class Doors {
   // 列表整个重来过一遍的，同一个去处换了一张新的卡片：新的顶上，接着走
   drop(door) { queueMicrotask(() => { if (door.isConnected) return; for (const F of [...this.faces.values()]) if (F.door === door && !this.#heir(F)) F.flying ? this.s.later() : this.#home(F) }) }
   #heir(F) {
-    const door = [...F.Q.body?.querySelectorAll(`[data-k-door="${CSS.escape(F.id)}"]`) ?? []].find(n => this.s.site.route(n.querySelector(':scope>[data-k-link]')?.href) === F.P.route), box = door?.querySelector(':scope>[data-k-box]'); if (!box || box === F.box) return false
+    const door = [...F.Q.body?.querySelectorAll(`[data-k-door="${CSS.escape(F.id)}"]`) ?? []].find(n => this.s.accepts(n.querySelector(':scope>[data-k-link]'), F.P)), box = door?.querySelector(':scope>[data-k-box]'); if (!box || box === F.box) return false
     this.#deaf(F); const old = F.box, at = old.parentNode; F.box = box; F.door = door; F.S.ghost?.remove(); F.S = { place: door }; F.news = new Set(); for (const k of F.tucked?.values() ?? []) k.off(); F.tucked?.clear(); if (F.skins) this.#bare(F); this.#hark(F)
     if (F.wait) { old.remove(); return true } this.#stand(F, 'S'); move(at, box); old.remove(); if (F.B?.ghost) this.#stand(F, 'B'); F.sig = ''; this.#say(F); this.s.later(); return true
   }

@@ -54,7 +54,7 @@ const BAD = {
   '位子上写的点击不转过去': ['react.js', "ref: shell, ...relays(s) }, box('box', h(Hold", "ref: shell }, box('box', h(Hold", 'site', '只用键盘'],
   '旧页藏起来的时候，硬把焦点拿到页上': ['stage/stage.js', 'if (P.box.contains(on)) { P.focus = on;', '{ P.focus = on;', 'site', '一进页'],
   '没有位子接的，不淡掉': ['stage/door.js', 'opacity: none ? 0 : 1, ...(F.face', 'opacity: 1, ...(F.face', 'site', '位子旁边'],
-  '查询参数变了，算另一页': ['stage/stage.js', 'key = tidy(u.pathname); let P', 'key = tidy(u.pathname) + u.search; let P', 'site', '改查询参数'],
+  '查询参数变了，算另一页': ['stage/stage.js', 'on?.route === route && !entry', 'false', 'site', '改查询参数'],
   '每次都晚一帧才分块': ['stage/door.js', '(!fresh || this.#quick(F))', '!fresh', 'door', '点下去就分块'],
   '换了字号的，新的那份偏 5 像素': ['stage/door.js', 'pin(cz, q, 1 / k, qa, pa)', 'pin(cz, q, 1 / k, qa, [pa[0] + 5, pa[1]])', 'site', '后三种'],
   '点下去的头一格，小了百分之一点五': ['stage/door.js', 'F.squeeze = this.#unpress(F.door);', 'this.#unpress(F.door); F.squeeze = .985;', 'site', '点开的头一格'],

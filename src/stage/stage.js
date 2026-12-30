@@ -92,7 +92,7 @@ export class Stage {
   constructor({ url = location.href, ...o } = {}) {
     this.plain = !('moveBefore' in Element.prototype && window.navigation && window.ScrollTimeline && 'sourceElement' in (window.NavigateEvent?.prototype ?? {})); this.tune(o); Object.assign(this, { titles: new WeakMap([...document.head.querySelectorAll('title')].map(n => [n, null])) }); this.E = new Engine(); this.R = new Runner(this.E); this.still = matchMedia('(prefers-reduced-motion: reduce)'); this.E.quiet(this.calm); this.act = this.E.begin({ name: '舞台' }); for (const k of ['after', 'prepare', 'cell']) this[k] = this[k].bind(this); // 使用者会单独拿出来用：const { after } = useStage()
     this.doors = new Doors(this); this.flow = new Flow(this); this.trail = new Set() // flow：看着眼前这一页的；trail：看着刚离开、还露着的那几页的
-    this.at = this.page(url); this.at.live = true; this.at.since = this.now(); this.at.mark = this.at.url.hash
+    this.at = this.page(url); if (!this.plain) this.#remember(navigation.currentEntry, this.at); this.at.live = true; this.at.since = this.now(); this.at.mark = this.at.url.hash
     this.lost = new MutationObserver(() => { for (const T of this.things.values()) if (T.page && !T.shell.isConnected && T.goal.kind !== 'gone') return this.#later() }) // 借出来的，原来那页把它删了
     this.ro = new ResizeObserver(l => { let all = false; for (const { target } of l) { const T = this.boxes.get(target); if (T) this.#size(T); else all = true } if (all) { for (const f of this.flows) f.dirty = true; this.look() } })
   }
@@ -108,7 +108,34 @@ export class Stage {
   // 一个网址照来去表是哪一页，表里没有的，是“网址不对”那一页；归不归我们管；算哪一种页
   whose(url) { const { site } = this; return site.match(url) ?? (site.lost ? { row: site.lost, params: {} } : null) }
   owns(url) { return !!this.site.match(url) }
-  kind(key) { return this.whose(key)?.row.name ?? key }
+  // 同名的页可以留着几份。锚点只管滚动，参数顺序不影响认页。
+  address(url) {
+    const u = url instanceof URL ? url : new URL(url, location.href)
+    const route = this.site.route(u)
+    if (route.includes('?') || !u.search) return { u, route, target: route }
+    const params = new URLSearchParams(u.search)
+    params.sort()
+    return { u, route, target: route + '?' + params }
+  }
+  accepts(a, P) { return a && this.address(a.href).target === P.target }
+  #saved(target) {
+    let best
+    for (const page of this.pages.values()) {
+      if (page.target === target && (!best || page.used > best.used)) best = page
+    }
+    return best
+  }
+  // 只存编号。页面拆了以后，历史记录不应再引用它的节点。
+  steps = new Map()
+  #remember(entry, P) {
+    if (!entry) return
+    if (!this.steps.has(entry.key)) entry.addEventListener('dispose', () => this.steps.delete(entry.key), { once: true })
+    this.steps.set(entry.key, P.n)
+  }
+  #belongs(entry, P) {
+    const n = this.steps.get(entry?.key)
+    return n === undefined ? !!entry?.url && this.address(entry.url).target === P.target : P.n === n
+  }
   // 放慢几倍，看得清楚一点。走法、先后、打断都照样。零、负数、不是数的，当平常
   slow(n) { n = n > 0 && n < Infinity ? +n : 1; if (n * this.E.rate !== 1) { this.E.slow(n); for (const a of document.getAnimations()) this.#pace(a) } return this }
   // 使用者自己写的 CSS 过渡、动画也跟着慢。新起的，听到了再调
@@ -162,10 +189,16 @@ export class Stage {
 
   // ---- 页 ----
   // phase：new 还没搭；ready 搭好了藏着；shown；leaving；asleep 藏着
-  page(url) {
-    const u = new URL(url, location.href), key = this.site.route(u); let P = this.pages.get(key)
+  page(url, on = null, entry = null) {
+    const { u, route, target } = this.address(url)
+    const n = this.steps.get(entry?.key)
+    // 页内筛选、分页沿用发起跳转的那一份。半路改点时，点击来自下面的列表。
+    let P = n !== undefined ? [...this.pages.values()].find(p => p.n === n)
+      : on?.route === route && !entry ? on : this.#saved(target)
     if (!P) {
-      P = { key, route: key, url: u, hit: this.whose(u), kind: this.kind(key), n: ++this.ids, phase: 'new', live: false, laid: false, sought: new Set(), box: null, sheet: null, nest: null, body: null, used: 0, el: this.E.element('page ' + this.ids) }
+      const key = this.pages.has(route) ? route + '#' + (this.ids + 1) : route
+      const hit = this.whose(u)
+      P = { key, route, target, url: u, hit, kind: hit?.row.name ?? route, n: ++this.ids, phase: 'new', live: false, laid: false, sought: new Set(), box: null, sheet: null, nest: null, body: null, used: 0, el: this.E.element('page ' + this.ids) }
       const seen = new MutationObserver(() => this.#came(P))
       P.hold = box => { if (box) { box.toggleAttribute('data-k-current', P === this.at); const q = k => box.querySelector(`[data-k-${k}]`); Object.assign(P, { box, sheet: q('sheet'), slide: q('slide'), nest: q('slide').firstElementChild, back: q('back'), base: q('base'), loft: q('loft'), panes: ['tl', 'br', 'all'].map(k => q(`pane=${k}`)) }); this.homes.set(box, P); P.el.attach(q('float'), P.sheet); seen.observe(P.nest, { childList: true }); this.#came(P) } else { seen.disconnect(); P.el.detach(); P.box = P.sheet = P.nest = P.body = null; P.laid = false } }
       P.watch = seen; this.pages.set(key, P)
@@ -201,7 +234,7 @@ export class Stage {
   // 提前备好：交给 React 在空闲时搭（藏着的那种），搭完我们再逼一次排版
   prepare(url) { const P = this.#ready(url); P.called = true; return P } // called：使用者点名要备的，不和我们自己猜的抢名额
   #ready(url) { const P = this.page(url); if (P !== this.at && P.url.href !== new URL(url, location.href).href) { P.url = new URL(url, location.href); P.stale = true; this.#paint() } P.used = this.now(); if (P.phase === 'new' && !P.asked) { P.asked = true; this.#paint() } return P }
-  #inside(a) { const u = URL.parse(a.href, location.href); return u?.origin === location.origin && !a.target && !a.hasAttribute('download') && this.site.route(u) !== this.at.key && this.owns(u) ? u : null }
+  #inside(a) { const u = URL.parse(a.href, location.href); return u?.origin === location.origin && !a.target && !a.hasAttribute('download') && this.site.route(u) !== this.at.route && this.owns(u) ? u : null }
   // 停下来以后的闲活，一次一件：排藏着的页；拆多余的页；备眼前看得见的链接
   #soon(ms = REST) {
     if (this.plain) return; clearTimeout(this.rest); this.rest = setTimeout(async () => {
@@ -210,10 +243,10 @@ export class Stage {
       for (const P of this.pages.values()) if (P.stale && P !== this.at && P.body && P.phase !== 'new') { P.stale = false; void P.body.scrollHeight; this.#places(P); P.laid = true; return this.#soon(0) } // 读里面一样东西的高，藏着的也会排好
       if (this.doors.warm(this.at)) return this.#soon(0)
       // 去过的留 keep 页；备好还没去过的另算，不和它们抢。眼前指得到的算刚用过，不会拆了又备
-      const want = this.#sight(), t = this.now(); for (const key of want.keys()) { const P = this.pages.get(key); if (P) P.used = t }
+      const want = this.#sight(), t = this.now(); for (const key of want.keys()) { const P = this.#saved(key); if (P) P.used = t }
       const [busy, idle] = [true, false].map(on => [...this.pages.values()].filter(P => P !== this.at && !!(P.dim || this.#lent(P, this.at)) === on).sort((a, b) => b.used - a.used)), room = Math.max(0, this.keep - busy.length), fresh = idle.filter(P => !P.since), spare = [...idle.filter(P => P.since && !P.typed).slice(room), ...fresh.filter(P => P.called).slice(FEW), ...fresh.filter(P => !P.called).slice(FEW)]; // busy：眼前这一页正借着它的东西，拆不得，但也占一个名额
       if (spare.length) { for (const P of spare) { this.pages.delete(P.key); P.el.release() } this.#paint(); return this.#soon(0) }
-      for (const [key, u] of want) if (!this.pages.has(key)) { this.#ready(u); return } // 搭好了会再来，那时备下一个
+      for (const [key, u] of want) if (!this.#saved(key)) { this.#ready(u); return } // 搭好了会再来，那时备下一个
       if (wait > 1) this.#soon(wait)
     }, ms)
   }
@@ -221,7 +254,7 @@ export class Stage {
   #sight() {
     const links = new Map(), r = this.root.getBoundingClientRect(), { x, y } = this.hand ?? { x: r.x + r.width / 2, y: r.y + r.height / 2 }, l = []; this.crowd = false; if (!this.ahead) return links
     for (const a of this.root.querySelectorAll('a[href]')) { const b = a.getBoundingClientRect(); if (b.width && b.bottom > r.top && b.top < r.bottom && b.right > r.left && b.left < r.right) l.push([Math.hypot(Math.max(b.left - x, 0, x - b.right), Math.max(b.top - y, 0, y - b.bottom)), a]) }
-    for (const [, a] of l.sort((a, b) => a[0] - b[0])) { const u = this.#inside(a), key = u && this.site.route(u); if (!u || links.has(key) || !a.checkVisibility({ contentVisibilityAuto: true, visibilityProperty: true })) continue; if (links.size === FEW) { this.crowd = true; break } links.set(key, u) } return links
+    for (const [, a] of l.sort((a, b) => a[0] - b[0])) { const u = this.#inside(a), key = u && this.address(u).target; if (!u || links.has(key) || !a.checkVisibility({ contentVisibilityAuto: true, visibilityProperty: true })) continue; if (links.size === FEW) { this.crowd = true; break } links.set(key, u) } return links
   }
   after(f) { this.#after(() => { try { f() } catch (e) { this.E.fail(e, 'after') } }) }
   get engine() { return this.E }
@@ -243,6 +276,7 @@ export class Stage {
     const travel = e.navigationType === 'traverse'
     if (!e.canIntercept || e.defaultPrevented || e.downloadRequest != null || e.formData || e.navigationType === 'reload' || !this.owns(new URL(e.destination.url))) return
     // 页内锚点仍交给浏览器定位。返回和前进得恢复那一步的实际位置，访客可能已经滚离锚点。
+    this.#remember(navigation.currentEntry, this.at)
     if (e.hashChange && !travel) {
       this.#tell(navigation.currentEntry.key, this.at)
       const b = this.at.body
@@ -255,9 +289,9 @@ export class Stage {
     const src = e.sourceElement, hit = this.pressed && e.timeStamp - this.pressed.t < 50 ? this.pressed.node : null, by = src && !src.contains(hit) ? src : hit, back = e.info?.kineko === 'back' || (e.navigationType === 'traverse' && e.destination.index < navigation.currentEntry.index)
     if (process.env.NODE_ENV !== 'production' && this.pressed?.now && !e.userInitiated && e.timeStamp - this.pressed.t > 50) tell('先走', `点击以后过了 ${Math.round(e.timeStamp - this.pressed.t)} 毫秒才跳转，这段时间画面不动。先调用 navigate()，要算的、要存的交给 useStage() 的 after。`, this.pressed.node)
     const url = e.destination.url, was = navigation.currentEntry, Q = by?.closest && this.owner(by)
-    if (process.env.NODE_ENV !== 'production' && e.navigationType !== 'traverse' && e.cancelable && this.site.route(url) !== this.at.key) { const a = (Q ?? this.at).hit, b = this.site.match(url); if (a && !this.site.step(a, b, { back }).known) { e.preventDefault(); lacks(a.row, b.row, by); return } } // 表里没写这条路：开发时不走，说缺哪一行。正式构建里照样走
+    if (process.env.NODE_ENV !== 'production' && e.navigationType !== 'traverse' && e.cancelable && this.site.route(url) !== (Q ?? this.at).route) { const a = (Q ?? this.at).hit, b = this.site.match(url); if (a && !this.site.step(a, b, { back }).known) { e.preventDefault(); lacks(a.row, b.row, by); return } } // 表里没写这条路：开发时不走，说缺哪一行。正式构建里照样走
     // 头一张刚点开，又点了底下那一页里的另一张：新的一步接在那一页后面，误点的不留在返回记录里。不拦下来另跳一次：使用者写的 navigation.navigate() 会当成失败，报一条没人接的错
-    const slip = Q && Q !== this.at && e.navigationType === 'push' && e.cancelable && this.site.route(navigation.entries()[was.index - 1]?.url ?? 'about:blank') === Q.key
+    const slip = Q && Q !== this.at && e.navigationType === 'push' && e.cancelable && this.#belongs(navigation.entries()[was.index - 1], Q)
     const way = this.fled ? null : { key: was.key, url: was.url, swap: slip || e.navigationType === 'replace' }; this.fled = false
     const top = this.#top(e.destination.key); e.intercept({ focusReset: 'manual', scroll: 'manual', ...(slip && { precommitHandler: c => { c.redirect(url, { history: 'replace' }) } }), handler: async () => { try { this.go(url, { by, back, way, travel: e.navigationType === 'traverse', top, flat: e.hasUAVisualTransition }) } catch (x) { this.E.fail(x, '换页') } } }) // 等别的监听都说完再走：有人把这次离开拦下来（表单没保存），这里就不会被叫到
   }
@@ -293,7 +327,17 @@ export class Stage {
   }
   // 去一页。这一刻只做三件：换掉“眼前是哪页”，被点的借出来，瞄一次。搭页、收拾都在后面。东西包在链接里的（<a><Thing/></a>），点链接里别处、按回车，也算点它
   go(url, { by = null, back = false, way = null, travel = false, top = 0, flat = false } = {}) {
-    const P = this.page(url), from = this.at, u = new URL(url, location.href), old = P.url, same = old.href === u.href; if (!same) P.url = u; if (P === from) {
+    const from = this.at, on = (by?.closest && this.owner(by)) || from
+    const entry = window.navigation?.currentEntry
+    const u = new URL(url, location.href), P = this.page(u, on, travel ? entry : null)
+    const old = P.url, same = old.href === u.href
+    this.#remember(entry, P)
+    if (!same) {
+      P.url = u
+      P.target = this.address(u).target
+      P.hit = this.whose(u)
+    }
+    if (P === from) {
       if (way) this.#tell(way.key, P)
       if (!same) this.#paint()
       P.top = 0
@@ -305,7 +349,7 @@ export class Stage {
       return P
     }
     const late = travel && !(P.body && P.since); this.moved = true; P.top = late ? top : 0; P.mark = travel && (!late || top) ? '' : u.hash; if (P.top && P.body) this.#sink(P) // 前进、后退回来的，还在他自己滚到的地方。页是拆过又搭的、刷新以后才备好的，照记下的数先滚过去，再找卡片
-    const t = this.now(), t0 = performance.now(), box = by?.closest?.('[data-k-box]') ?? by?.closest?.('a')?.querySelector('[data-k-shell]>[data-k-box]'); clearTimeout(this.rest); this.flat = !!flat; const on = (by?.closest && this.owner(by)) || from; this.#step(on, P, by, back, way); this.trigger = box ? this.boxes.get(box) ?? this.#borrow(box, this.owner(box) ?? from) : [...this.things.values()].findLast(T => T.page === P) ?? null // 回到它自己那一页：这次说的就是它，不排在别人后面。on：这一下点在哪一页上，不一定是眼前那页（点错了，改点还没盖住的旁边那样）
+    const t = this.now(), t0 = performance.now(), box = by?.closest?.('[data-k-box]') ?? by?.closest?.('a')?.querySelector('[data-k-shell]>[data-k-box]'); clearTimeout(this.rest); this.flat = !!flat; this.#step(on, P, by, back, way); this.trigger = box ? this.boxes.get(box) ?? this.#borrow(box, this.owner(box) ?? from) : [...this.things.values()].findLast(T => T.page === P) ?? null // 回到它自己那一页：这次说的就是它，不排在别人后面。on：这一下点在哪一页上，不一定是眼前那页（点错了，改点还没盖住的旁边那样）
     if (!box && this.trigger && P.body && this.trigger.shell.isConnected && !this.trigger.aside) astray(this.trigger.shell, P.body, true) // 要回的地方滚到外面去了：先滚过去
     for (const T of this.things.values()) T.undo = !!T.page && T.page === on && on !== from && T !== this.trigger // 从同一页里先点的那样：撤掉，退回原处
     if (!from.title) this.#title(); this.doors.turn(from, P, by, this.step.way.kind === 'grow'); from.box?.removeAttribute('data-k-current'); P.box?.setAttribute('data-k-current', ''); this.at = P; P.since = P.used = t; from.used = t; P.live = true; from.settled = false; from.phase = 'leaving'; P.scrolled = false; P.sought.clear(); P.way = way; this.went = by && this.pressed && (this.pressed.now || t0 - this.pressed.t < 200) ? { ...this.pressed, from: on, repeat: this.recur } : null
@@ -329,7 +373,7 @@ export class Stage {
   // 眼前这一页照返回记录往前找，最近的、表上写着能从它来的，就是从那里来的。背后备着的，当作从眼前这一页点开。离开了的留着原来的答案，不然一边淡掉一边改字
   returns(P = this.at) {
     const { site, at } = this, { row, params } = P.hit ?? {}; if (!row) return null; if (P !== at && P.met) return P.out; const nav = window.navigation, l = nav?.entries() ?? [], was = []
-    if (P !== at) was.push([at.hit, { url: at.url.href, key: nav?.currentEntry.key }]); else if (!nav) { const hit = document.referrer && site.match(document.referrer); if (hit && site.route(document.referrer) !== P.key) was.push([hit, { url: document.referrer }]) } else for (let i = (nav.currentEntry.index ?? 0) - 1; i >= 0; i--) { const hit = site.match(l[i].url); if (hit && site.route(l[i].url) !== P.key) was.push([hit, l[i]]) }
+    if (P !== at) was.push([at.hit, { url: at.url.href, key: nav?.currentEntry.key }]); else if (!nav) { const hit = document.referrer && site.match(document.referrer); if (hit && site.route(document.referrer) !== P.route) was.push([hit, { url: document.referrer }]) } else for (let i = (nav.currentEntry.index ?? 0) - 1; i >= 0; i--) { const hit = site.match(l[i].url); if (hit && !this.#belongs(l[i], P)) was.push([hit, l[i]]) }
     const way = n => row.ways.get(n) ?? row.ways.get('*'), from = was.find(([h]) => h && way(h.row.name)), back = from ? way(from[0].row.name).back : row.direct.back, to = from && !back ? from : was.find(([h]) => h?.row.name === back), name = to?.[0].row.name ?? back
     const out = name ? { name, why: (site.rows.get(name) ?? site.lost).why, href: to?.[1].url ?? new URL(site.href(name, params), location.href).href, params: to ? to[0].params : params, key: to?.[1].key } : null; if (P === at) P.met = true; return P.out = out && P.out && ['name', 'href', 'key'].every(k => P.out[k] === out[k]) ? P.out : out // 没变就还同一个，React 靠这个知道不用重新渲染
   }
@@ -411,7 +455,7 @@ export class Stage {
     if (P.mark) this.#jump(P); if (P.top) this.#sink(P); const spots = P.body.querySelectorAll('[data-k-spot]'); if (P === this.at) this.#seek(P, spots); for (const n of spots) { const T = this.things.get(n.dataset.kSpot), w = T?.W + 'px'; if (T?.W && (n.style.getPropertyValue('--k-w') !== w || n.style.getPropertyValue('--k-h') !== T.H + 'px')) put(n, { '--k-w': w, '--k-h': T.H + 'px' }) } // 位子没写大小的，照东西本来的大小
     const out = new Map(), o = origin(P.nest), z = this.zoom(P), add = (id, node) => { const r = node.getBoundingClientRect(); if (!r.width || !r.height) return; const f = this.flow.shift(node); out.set(id, { node, x: (r.x - o.x) / z - f.x, y: (r.y - o.y) / z - f.y, w: r.width / z, h: r.height / z }) }
     for (const n of spots) if (!n.closest('[inert]')) add(n.dataset.kSpot, n); for (const T of this.things.values()) if (T.page === P && T.shell.isConnected) add(T.id, T.shell)
-    const top = P.body.scrollTop, left = P.body.scrollLeft, old = this.memory.get(P.key), past = new Map(exact ? [] : old); past.full = exact || old?.full; for (const [id, r] of out) past.set(id, { ...r, node: null, x: r.x + left, y: r.y + top }); const main = past.get(this.doors.faces.get(P)?.id) ?? old?.main; if (main) past.main = main; this.memory.set(P.key, past); this.memory.set(P.kind, past); return out // 记下来：下次页还没搭好，先朝这里走。这一刻没见着的先不忘（可能还在“加载中”），全停稳了再照实记（full：里面没有的，就是没有位子）
+    const top = P.body.scrollTop, left = P.body.scrollLeft, old = this.memory.get(P.target), past = new Map(exact ? [] : old); past.full = exact || old?.full; for (const [id, r] of out) past.set(id, { ...r, node: null, x: r.x + left, y: r.y + top }); const main = past.get(this.doors.faces.get(P)?.id) ?? old?.main; if (main) past.main = main; this.memory.set(P.target, past); this.memory.set(P.kind, past); return out // 记下来：下次页还没搭好，先朝这里走。这一刻没见着的先不忘（可能还在“加载中”），全停稳了再照实记（full：里面没有的，就是没有位子）
   }
   // 页自己正缩着的（带路的、自己写的来去），眼下缩到几成：量出来的都要除掉它
   zoom({ el, nest: n }) { return el.cells.has('scale') && n.offsetWidth ? n.getBoundingClientRect().width / n.offsetWidth || 1 : 1 }
@@ -430,9 +474,9 @@ export class Stage {
       this.#set(T.el, { opacity: Q.phase === 'leaving' ? this.E.state(Q.el.cell('opacity')).y : 0 }); this.trigger ??= T; T.aside = Q.phase === 'leaving' && astray(T.shell, Q.body); this.awake(Q); break
     }
   }
-  #recall(P, T) { const t = this.site.things.get(T.id); if (t && P.hit && !t.on.has(P.hit.row.name)) return null; const m = this.memory.get(P.key) ?? this.memory.get(P.kind); if (!m) return undefined; const r = m.get(T.id), none = m.full ? null : undefined; if (r || T !== this.trigger) return r ?? none; const k = alike(T.id); for (const [id, r] of m) if (alike(id) === k) return r; return none } // 使用者写的 kind 只管网址
+  #recall(P, T) { const t = this.site.things.get(T.id); if (t && P.hit && !t.on.has(P.hit.row.name)) return null; const m = this.memory.get(P.target) ?? this.memory.get(P.kind); if (!m) return undefined; const r = m.get(T.id), none = m.full ? null : undefined; if (r || T !== this.trigger) return r ?? none; const k = alike(T.id); for (const [id, r] of m) if (alike(id) === k) return r; return none } // 使用者写的 kind 只管网址
   // 一张卡片去的那一页，它的位子大概在哪：来过的照上次；没来过、同一种页来过的，照那一页里卡片坐的地方
-  recall(P, id) { const m = this.memory.get(P.key) ?? this.memory.get(P.kind); return m?.get(id) ?? (m?.has(id) ? null : m?.main) ?? null }
+  recall(P, id) { const m = this.memory.get(P.target) ?? this.memory.get(P.kind); return m?.get(id) ?? (m?.has(id) ? null : m?.main) ?? null }
   // 位子上写的点击之类。东西是引擎搬过去的，React 不知道它坐在这里，替它转一下；正朝这里飞的也算
   relay(node, type, e) { const T = this.things.get(node.dataset.kShell); this.hands.get(node.hasAttribute('data-k-shell') ? T?.shell === node && T.goal.node : this.doors.seat(node))?.[type]?.(e) }
   #aimAt(T, node) { const was = T.goal.node; if (was && was !== node && was !== T.shell) was.removeAttribute('data-k-held'); if (node && node !== T.shell) node.setAttribute('data-k-held', '') }

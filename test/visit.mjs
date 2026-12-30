@@ -56,3 +56,61 @@ test('打印长页与换页途中打印都只排当前页，结束后还能返�
   }
   await back(v); eq(await v.run(()=>location.pathname),'/','打印后无法返回')
 })
+for (const implicit of [true,false]) {
+  const path = implicit ? '/?implicit' : '/'
+  const how = implicit ? '未声明参数' : '表里声明了参数'
+  test(how + '，两件商品各自保留输入和计数，回来第一帧就是后点的商品', async open => {
+    const v = await start(open,path)
+    await v.p.waitForFunction(() => [...lab.stage.pages.values()].filter(p => p.url.pathname === '/item' && p.laid).length >= 2, {timeout:4000})
+    await remember(v); await v.tap(card(0)); await v.rest(); await write(v)
+    await v.tap('button'); await sleep(80); await back(v)
+    await v.run(() => {
+      lab.titles = []
+      const check = () => {
+        const p=lab.stage.at, h=p.body?.querySelector('h1')
+        if (p.url.pathname==='/item' && h && h.checkVisibility()) lab.titles.push(h.textContent)
+        if (lab.titles.length<20) requestAnimationFrame(check)
+      }; requestAnimationFrame(check)
+    })
+    await v.tap(card(1)); await v.rest()
+    eq(await v.run(()=>[...new Set(lab.titles)]),['2'],'开头看到了另一件')
+    eq([await note(v),await origin(v)],['',1],'串了状态')
+    await back(v); await v.tap(card(0)); await v.rest()
+    eq([await note(v),await v.run(()=>lab.stage.at.body.querySelector('button').textContent)],['记在这里','1'],'丢了原来那份')
+  })
+  test(how+'，改点另一件，后点的坐进去，返回一次就到列表',async open => {
+    const v = await start(open,path)
+    await remember(v)
+    await v.tap(card(0)); await sleep(90); await v.tap(card(1)); await v.rest()
+    eq([await origin(v),await v.run(()=>location.search)],[1,'?id=2'],'坐错卡片')
+    await back(v); ok(await home(v),'卡片没有各归原处')
+  })
+  test(how+'，详情页里点下一件',async open => {
+    const v = await start(open,path)
+    await v.tap(card(0)); await v.rest(); await write(v)
+    await v.tap('#next'); await v.rest()
+    eq(await note(v),implicit?'记在这里':'','没有按表认页')
+    await back(v); eq(await note(v),'记在这里','没有保留上一件')
+  })
+}
+test('筛选改变网址后，从别页按参数找回原份，历史记录仍指向原来的输入',async open => {
+  const v=await start(open)
+  await step(v,'/search?tag=a'); await write(v); await scroll(v,750)
+  await step(v,'/search?tag=b'); eq([await note(v),await y(v)],['记在这里',750],'页内筛选重搭了')
+  await step(v,'/'); await step(v,'/search')
+  eq(await note(v),'','不带参数串了状态')
+  await back(v); await back(v); eq([await note(v),await y(v)],['记在这里',750],'后退找错页')
+  await step(v,'/'); await step(v,'/search?tag=b')
+  eq(await note(v),'记在这里','按新参数找不到')
+  await step(v,'/'); await step(v,'/search?tag=a')
+  eq(await note(v),'','旧参数不该再指向这一份')
+},30000)
+test('参数顺序、直接打开、生成网址和来去表优先级',async open => {
+  const v=await start(open,'/item?ref=x&id=2')
+  eq(await v.run(()=>[lab.stage.at.hit.row.name,lab.stage.at.hit.params.id,lab.site.match('/item').row.name,lab.site.href('item',{id:'a&b'})]),['item','2','fallback','/item?id=a%26b'],'没对上表')
+  await write(v); await step(v,'/'); await step(v,'/item?id=2&ref=y')
+  eq(await note(v),'记在这里','额外参数分了页')
+  await step(v,'/'); await step(v,'/search?a=1&b=2'); await write(v)
+  await step(v,'/'); await step(v,'/search?b=2&a=1')
+  eq(await note(v),'记在这里','参数顺序分了页')
+},30000)

@@ -38,3 +38,6 @@ main { min-height:100%; background:white }
 .playing > div { position:relative; animation:revolve 3s linear infinite }
 .playing b { position:absolute; left:45%; top:10%; width:10%; height:20%; background:white }
 @keyframes revolve { to { transform:rotate(360deg) } }
+
+.sleeve { display:block; width:120px; border:0; margin:0; padding:0; transform:rotate(-8deg) }
+[data-spot] .sleeve { width:220px; height:220px }

@@ -111,25 +111,28 @@ for(const kind of ['tilt','spin']) test('旋转途中同心圆和斜线保持形
       const pixels=ctx.getImageData(0,0,w,h).data
       const box=()=>({l:w,t:h,r:0,b:0})
       const wheel=box(),hub=box(),rows=[]
+      let labelPixels=0
       for(let y=0;y<h;y++){
         let n=0,total=0
         for(let x=0;x<w;x++){
           const i=4*(y*w+x),r=pixels[i],g=pixels[i+1],b=pixels[i+2]
           if(y>100 && r<110 && g<115 && b>r+30 && b<160){n++;total+=x}
           const o=r<80 && g>150 && b<140 ? wheel : r>200 && g<75 && b>140 ? hub : null
+          if(o===hub) labelPixels++
           if(o){o.l=Math.min(x,o.l);o.r=Math.max(x,o.r);o.t=Math.min(y,o.t);o.b=Math.max(y,o.b)}
         }
         if(n) rows.push([y,total/n,n])
       }
       const x=o=>(o.r+o.l+1)/2,y=o=>(o.b+o.t+1)/2
       const a=rows[2],b=rows.at(-3)
-      return {center:x(wheel),gap:Math.hypot(x(wheel)-x(hub),y(wheel)-y(hub)),
+      return {center:x(wheel),labelPixels,gap:Math.hypot(x(wheel)-x(hub),y(wheel)-y(hub)),
         diameter:wheel.r-wheel.l+1,round:Math.abs(wheel.r-wheel.l-wheel.b+wheel.t),
         width:Math.max(...rows.map(row=>row[2])),length:rows.length,
         angle:a&&b?Math.atan2(b[1]-a[1],b[0]-a[0])*180/Math.PI:0}
     },await v.p.screenshot({encoding:'base64'}))
     const {center,gap,diameter,round,width,length,angle}=sample
     ok(!moving || center>215 && center<305,'没有量到中途',sample)
+    ok(sample.labelPixels > .10*diameter*diameter,'中心的圆形标签被盖住',sample)
     ok(gap<=2 && round<=2 && diameter>=92 && diameter<=222,'圆心或轮廓偏移',sample)
     ok(length>=53 && width<=3 && Math.abs(angle-8)<1.6,'线宽或倾角不对',sample)
   }
@@ -150,5 +153,17 @@ for(const kind of ['tilt','spin']) test('旋转途中同心圆和斜线保持形
   eq(await v.run(()=>lab.target===lab.stage.at.body.querySelector('.wheel')),true,'掉头换了节点')
   await hit(v); await v.rest(); await shot(false); await checkSpin()
   eq(await v.run(()=>[location.pathname,lab.target===lab.stage.at.body.querySelector('[data-spot] > [data-k-box] .wheel'),lab.target.isConnected,lab.target.closest('[data-k-spot]')!=null]),['/view',true,true,true],'落地换了节点')
+  await finish(v)
+})
+
+test('旋转封面里的 SVG 文字只画一份',async open=>{
+  const v=await start(open,'cover')
+  const center=await v.box('.tile')
+  await play(v,4); await v.p.mouse.click(center.x+165,center.y+46)
+  await sleep(350)
+  const pictures=await v.run(()=>[...document.querySelectorAll('[data-k-loft] .poster')]
+    .filter(n=>n.checkVisibility({visibilityProperty:true,opacityProperty:true}))
+    .map(n=>[n.getBoundingClientRect().width,+getComputedStyle(n).opacity]))
+  ok(pictures.length===1 && pictures[0][0]>138 && pictures[0][0]<248 && pictures[0][1]===1,'字样有重影或没有量到途中',pictures)
   await finish(v)
 })

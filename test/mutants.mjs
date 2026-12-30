@@ -6,6 +6,8 @@ const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..'), [, ,
 
 // 名字：[哪个文件, 原来的, 改成的, 哪一份检查, 检查名字里的几个字]。要改几处的，原来的、改成的都写成一列
 const BAD = {
+  'SVG 文字按普通文字交替画': ['stage/door.js', 'even = scalableText(a,z)', 'even = !a.textContent.trim()', 'paint', '旋转封面'],
+  '自转的标签仍把背景拆到相邻图案下面': ['stage/door.js', 'const anim = F.animated.get(l)', 'const anim = undefined', 'paint', '节点 spin'],
   '把持续自转当作悬停样式': ['stage/door.js', '!animated.get(node)?.has(k) && ', '', 'paint', '节点 spin'],
   '空白历史一律回顶部': ['stage/stage.js', 'if (same && top == null) return P', '', 'visit', '同网址的额外'],
   '倾斜图形拿外接框当本身': ['stage/door.js', 'if (turn(key,l,a,z,t,p,q,ca,cz)) return', '', 'paint', '旋转途中'],

@@ -179,6 +179,8 @@ function sameInk(a, z) {
   for (let i = 0; i < left.length; i++) {
     const x = getComputedStyle(left[i]), y = getComputedStyle(right[i])
     if (!INK.every(k => x[k] === y[k])) return false
+    if (left[i] instanceof SVGTextContentElement &&
+        !['fontSize','fontWeight','fontFamily','fontStyle','letterSpacing','textAnchor'].every(k => x[k] === y[k])) return false
   }
   return true
 }
@@ -198,6 +200,13 @@ function unturn(node) {
   const style = node.getAttribute('style')
   for (const k of ['transform','rotate']) node.style.setProperty(k,k === 'rotate' ? 'none' : 'rotate(0deg)','important')
   return () => style === null ? node.removeAttribute('style') : node.setAttribute('style',style)
+}
+
+// 有固定 viewBox 的等比图，文字和图案一起缩放。普通文字仍按两端的排版处理。
+function scalableText(a, z) {
+  if (!a.textContent.trim()) return true
+  if (a.localName !== 'svg' || !a.viewBox.baseVal.width || !a.viewBox.baseVal.height) return false
+  return !a.querySelector('foreignObject') && a.getAttribute('viewBox') === z.getAttribute('viewBox')
 }
 
 // 两头一模一样，只是换了地方
@@ -858,7 +867,7 @@ export class Doors {
         return
       }
       {
-        const k = q.w / p.w, ra = radii(ca, p.w, p.h), rz = radii(cz, q.w, q.h), even = !a.textContent.trim() && !('value' in l) && close(q.h / p.h / k, 1, .01) && ra.every((r, i) => close(r * k, rz[i], .75)) && SIDES.every(m => close(num(ca, `border-${m}-width`) * k, num(cz, `border-${m}-width`), .75)) && ['color', 'backgroundColor', 'backgroundImage', 'fill', 'stroke', 'strokeWidth', 'opacity'].every(m => ca[m] === cz[m]) && sameInk(a,z)
+        const k = q.w / p.w, ra = radii(ca, p.w, p.h), rz = radii(cz, q.w, q.h), even = scalableText(a,z) && !('value' in l) && close(q.h / p.h / k, 1, .01) && ra.every((r, i) => close(r * k, rz[i], .75)) && SIDES.every(m => close(num(ca, `border-${m}-width`) * k, num(cz, `border-${m}-width`), .75)) && ['color', 'backgroundColor', 'backgroundImage', 'fill', 'stroke', 'strokeWidth', 'opacity'].every(m => ca[m] === cz[m]) && sameInk(a,z)
         // 有底色、换了长宽比的（纯色的封面、拉满宽的按钮）：底另画一层，跟着变宽变高，字单独走。整块拿去叠着换，路上是两块形状不一样的
         if (!even && solid && box && ![ca, cz].some(c => c.backgroundImage.includes('url('))) { under(key, l, a, z, ca, cz, p, q); if (!words(l)) return; for (const [k, v] of [['background', 'none'], ['border-color', 'transparent'], ['box-shadow', 'none']]) t.style.setProperty(k, v, 'important'); return morph(key, l, a, z, t, p, q, true) }
         if (!even && l.tagName === 'VIDEO' && image(key, l, a, z, p, q)) return; if (!even) return morph(key, l, a, z, t, p, q, false); const c = [p.x + p.w / 2, p.y + p.h / 2]; add(key + ' a', l, null, [{ x: 0, y: 0, scale: 1 }, { ...pin(ca, p, k, c, [q.x + q.w / 2, q.y + q.h / 2]), scale: k }], true, posed(ca, p, c))

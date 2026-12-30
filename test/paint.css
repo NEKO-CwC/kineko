@@ -26,3 +26,10 @@ main { min-height:100%; background:white }
 .caption .frame { display:block; opacity:0; transition:opacity .1s,transform .4s; bottom:100%; left:0; top:auto }
 .tile:hover .caption .frame { opacity:1 }
 [data-spot] .caption .frame { position:static; opacity:1 }
+
+.wheel, .needle { position:absolute; transform:rotate(-8deg) }
+.wheel { left:10px; top:10px; width:100px; height:100px; display:grid; place-items:center; background:#00cf45; border-radius:50% }
+.wheel > div { width:40%; height:40%; border-radius:50%; background:#f0d }
+.needle { left:155px; top:30px; width:2px; height:60px; background:#15234b }
+[data-spot] .wheel { left:110px; top:160px; width:220px; height:220px }
+[data-spot] .needle { left:390px; top:180px; height:110px }

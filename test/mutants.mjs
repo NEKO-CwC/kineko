@@ -6,6 +6,7 @@ const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..'), [, ,
 
 // 名字：[哪个文件, 原来的, 改成的, 哪一份检查, 检查名字里的几个字]。要改几处的，原来的、改成的都写成一列
 const BAD = {
+  '倾斜图形拿外接框当本身': ['stage/door.js', 'if (turn(key,l,a,z,t,p,q,ca,cz)) return', '', 'paint', '旋转途中'],
   '插图跟着裸文字切换': ['stage/door.js', 'if (left && right && close(left.w, right.w)', 'if (false && close(left.w, right.w)', 'paint', '和裸文字'],
 
   '落点移走后仍挂上滚动': ['stage/dom.js', 'if (!this.end.contains(this.place)) return\n', '', 'visit', '滚动跟随延后'],

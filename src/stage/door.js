@@ -168,7 +168,7 @@ function ink(n, o) {
   return l
 }
 const hull = l => { const x = Math.min(...l.map(r => r.x)), y = Math.min(...l.map(r => r.y)); return { x, y, w: Math.max(...l.map(r => r.x + r.w)) - x, h: Math.max(...l.map(r => r.y + r.h)) - y } }
-const styled = (a, z) => { const p = getComputedStyle(a), q = getComputedStyle(z); return LOOK.every(k => p[k] === q[k]) }, deep = (a, z) => styled(a, z) && [...a.children].every((c, i) => deep(c, z.children[i]))
+const styled = (a, z) => { const p = getComputedStyle(a), q = getComputedStyle(z); return p.transform === q.transform && p.rotate === q.rotate && LOOK.every(k => p[k] === q[k]) }, deep = (a, z) => styled(a, z) && [...a.children].every((c, i) => deep(c, z.children[i]))
 const inked = (a, z, A, Z) => { const p = ink(a, A), q = ink(z, Z); return p.length === q.length && p.every((l, i) => close(l.w, q[i].w) && close(l.h, q[i].h) && close(l.x - p[0].x, q[i].x - q[0].x) && close(l.y - p[0].y, q[i].y - q[0].y)) }
 // SVG 的画笔常写在里面的 path 或分组上。整张图共用一条动画，第一处差异就够决定是否交替显示。
 const INK = ['strokeWidth', 'stroke', 'fill', 'opacity', 'fillOpacity', 'strokeOpacity', 'strokeDasharray', 'visibility']
@@ -182,6 +182,24 @@ function sameInk(a, z) {
   }
   return true
 }
+// 只分解平面的平移和旋转。含透视、剪切或非等比缩放的矩阵不能只拿一个角度代替。
+function angle(css) {
+  if (css.translate !== 'none' || css.scale !== 'none') return null
+  const turn = css.rotate
+  if (turn !== 'none' && !/^-?[\d.]+deg$/.test(turn)) return null
+  const base = parseFloat(turn) || 0
+  if (css.transform === 'none') return base
+  const m = new DOMMatrixReadOnly(css.transform)
+  if (!m.is2D || !close(m.a,m.d,.0001) || !close(m.b,-m.c,.0001) || !close(Math.hypot(m.a,m.b),1,.0001)) return null
+  return base + Math.atan2(m.b,m.a) * 180 / Math.PI
+}
+const midPoint = r => ({ x:r.x+r.w/2, y:r.y+r.h/2 })
+function unturn(node) {
+  const style = node.getAttribute('style')
+  for (const k of ['transform','rotate']) node.style.setProperty(k,k === 'rotate' ? 'none' : 'rotate(0deg)','important')
+  return () => style === null ? node.removeAttribute('style') : node.setAttribute('style',style)
+}
+
 // 两头一模一样，只是换了地方
 function stiff(a, z, A, Z) {
   const p = rect(a, A), q = rect(z, Z); if (!p || !q) return !p && !q; if (!close(p.w, q.w) || !close(p.h, q.h) || !styled(a, z) || (words(a) && !inked(a, z, A, Z))) return false; if (a.tagName === 'svg') return sameInk(a,z)
@@ -665,10 +683,11 @@ export class Doors {
     if (!F.twin || !mirror(F.box, F.twin.firstElementChild)) { F.twin?.remove(); F.twin = shell(Z.place, Z.w, Z.h, (one ? F.P : F.Q).vars ??= s.vars(one ? F.P : F.Q)); loose(F.twin); F.twin.append(copy(F.box, 'data-k-twin')); if (!one) this.#tuck(F, F.twin.firstElementChild) } else size(F.twin, Z); size(F.host, A)
     const twin = F.twin.firstElementChild, lit = t => { shown++; F.lit.add(t); t.style.setProperty('visibility', 'visible') }; for (const t of F.lit ?? []) t.style.removeProperty('visibility'); F.lit = new Set()
     // pose：不挪的时候，缩到几成，它的锚点画在哪
+    let layer = F.tray
     const add = (key, node, inner, at, own, pose) => {
       const was = old.get(key), same = was && (was.adapter ?? was.node) === node; old.delete(key); let b = same ? was : null; if (b?.pose && pose) { const k = b.el.cells.has('scale') ? E.state(b.el.cell('scale')).b : 1, p = b.pose(k), q = pose(k), [x, y] = [p[0] - q[0], p[1] - q[1]]; if (Math.hypot(x, y) > .3) shifts.push([b.el, x, y]) }
       if (!b) { if (was) { was.el.release(); was.skin?.off() } const k = own ? skin(node) : null; b = { node, skin: k, el: this.#el(F, key, k ?? node, inner, { flat: true, group }) } }
-      if (lead && own && F.box.contains(node) && 'x' in at[1]) at = [at[0], { ...at[1], x: at[1].x - lead.x, y: at[1].y - lead.y }]; for (const k in at[0]) if (!b.el.cells.has(k)) { const l = k === 'opacity' ? fade : step, a = at[0][k], d = at[1][k] - a; set.push([b.el.cell(k), d && l.rest > t ? ride(l, a, d) : a + d * l.at(t)]) }
+      if (layer === F.tray && lead && own && F.box.contains(node) && 'x' in at[1]) at = [at[0], { ...at[1], x: at[1].x - lead.x, y: at[1].y - lead.y }]; for (const k in at[0]) if (!b.el.cells.has(k)) { const l = k === 'opacity' ? fade : step, a = at[0][k], d = at[1][k] - a; set.push([b.el.cell(k), d && l.rest > t ? ride(l, a, d) : a + d * l.at(t)]) }
       b.at = at; b.pose = pose; if (b.skin && pose?.spin && b.spin !== pose.spin) b.skin.style.transformOrigin = b.spin = pose.spin; next.set(key, b); return b
     }
     // 缩放绕着锚点本身：路上换了排版、盒子变宽了，锚点没挪，它就不动。使用者自己在节点上写了变形的，不改它的原点，照它的算
@@ -680,7 +699,7 @@ export class Doors {
       const ra = tight ? hull(ink(a, A.o)) : p, rz = tight ? hull(ink(z, Z.o)) : q, mid = tight ? 0 : .5, pa = [ra.x + ra.w * side, ra.y + ra.h * mid], qa = [rz.x + rz.w * side, rz.y + rz.h * mid], oa = +ca.opacity, oz = +cz.opacity; lit(t)
       add(key + ' a', l, null, [{ x: 0, y: 0, scale: 1, opacity: oa }, { ...pin(ca, p, k, pa, qa), scale: k, opacity: 0 }], true, posed(ca, p, pa)); add(key + ' z', t, null, [{ ...pin(cz, q, 1 / k, qa, pa), scale: 1 / k, opacity: 0 }, { x: 0, y: 0, scale: 1, opacity: oz }], true, posed(cz, q, qa))
     }
-    const masks = []
+    let masks = []
     const clip = (key,node,box,a,z) => {
       const signature = [box.x,box.y,box.w,box.h,...a,...z].join()
       const prev = old.get(key)
@@ -696,7 +715,7 @@ export class Doors {
         const host = old.get(name)?.node ?? div('data-k-peg')
         if (!host.isConnected) {
           put(host,{left:'0', top:'0',width:A.w+'px',height:A.h+'px'})
-          F.tray.append(host)
+          layer.append(host)
         }
         shift(host,child)
         clip(name,host,{x:0,y:0,w:A.w,h:A.h},...masks[j])
@@ -709,22 +728,88 @@ export class Doors {
       const ca = getComputedStyle(a), cz = getComputedStyle(z), video = l.tagName === 'VIDEO', w = video ? l.readyState > 1 && l.videoWidth : l.naturalWidth, h = video ? l.videoHeight : l.naturalHeight; if (!video && !l.complete) { add(key + ' live', l, null, [{ opacity: 0 }, { opacity: 0 }], true); return true } // 还没下载完的先藏着，到了再分一次块，不然露出来的是没裁过的
       if (!w || !h || [ca, cz].some(c => SIDES.some(k => num(c, `border-${k}-width`) || num(c, `padding-${k}`)))) return false
       const ia = drawn(p, ca, w, h), iz = drawn(q, cz, w, h); if (!ia || !iz) return false; const va = meet(p, ia), vz = meet(q, iz), ra = rims(a, va, A.place, A.o), rz = rims(z, vz, Z.place, Z.o), own = radii(ca, p.w, p.h); if (stiff(a, z, A.o, Z.o) && ra.every((r, i) => close(r, rz[i]) && close(r, own[i]))) return false
-      const was = old.get(key + ' 0')?.pane ?? null, shape = [...ra, ...rz].map(Math.round).join(), pic = was?.src === l.currentSrc && was.shape === shape ? was : pane(F.tray, l, iz.w, iz.h, [ra, rz], Math.max(ia.w, iz.w)); pic.shape = shape; if (was && was !== pic) was.bits[0].o.remove(); F.tray.prepend(cropped(key + ' pic',pic.bits[0].o)); pic.round(pic.side = +(now > .5))
+      const was = old.get(key + ' 0')?.pane ?? null, shape = [...ra, ...rz].map(Math.round).join(), pic = was?.src === l.currentSrc && was.shape === shape ? was : pane(layer, l, iz.w, iz.h, [ra, rz], Math.max(ia.w, iz.w)); pic.shape = shape; if (was && was !== pic) was.bits[0].o.remove(); layer.prepend(cropped(key + ' pic',pic.bits[0].o)); pic.round(pic.side = +(now > .5))
       const ea = { ...edges(va), x: ia.x, y: ia.y, q: pic.q[0] }, ez = { ...edges(vz), x: iz.x, y: iz.y, q: pic.q[1] }; pic.bits.forEach((b, i) => { const zoom = i === pic.bits.length - 1 ? [{ scale: ia.w / pic.w }, { scale: iz.w / pic.w }] : [{}, {}]; add(`${key} ${i}`, b.o, b.i, [{ ...b.at(ea), ...zoom[0] }, { ...b.at(ez), ...zoom[1] }]).pane = pic }); add(key + ' live', l, null, [{ opacity: 0 }, { opacity: 0 }], true); return true
     }
     const hush = (l, how) => { let k = F.skins.get(l); if (!k) F.skins.set(l, k = { ...skin(l), how: new Set, firm: new Set }); if (!k.how.has(how)) { k.how.add(how); Object.assign(k.style, HUSH[how]) } }
     // 有底色、边框，里面还有东西的：底另画一层，跟着变大变小，里面的各走各的。卡片自己的那张底已经画在窗上了
     const under = (key, l, a, z, ca, cz, p, q) => {
       hush(l, 'bare'); const on = [painted(ca) && a !== card, painted(cz) && z !== card]
-      const sheet = (name, css, r, to, fade) => { const was = old.get(key + name), o = was?.node ?? div('data-k-peg'), i = was?.inner ?? div('data-k-bit'); put(i, { left: '0', top: '0', width: r.w + 'px', height: r.h + 'px', 'transform-origin': '0 0', ...take(css, PAINT) }); if (!was) { o.append(i); F.tray.append(o) } cropped(key+name,o).style.zIndex = n - 9999; const ends = [r, to].map(t => ({ x: t.x, y: t.y, scaleX: t.w / r.w, scaleY: t.h / r.h })); add(key + name, o, i, (r === p ? ends : ends.reverse()).map((e, k) => ({ ...e, opacity: fade[k] }))).inner = i }
+      const sheet = (name, css, r, to, fade) => { const was = old.get(key + name), o = was?.node ?? div('data-k-peg'), i = was?.inner ?? div('data-k-bit'); put(i, { left: '0', top: '0', width: r.w + 'px', height: r.h + 'px', 'transform-origin': '0 0', ...take(css, PAINT) }); if (!was) { o.append(i); layer.append(o) } cropped(key+name,o).style.zIndex = n - 9999; const ends = [r, to].map(t => ({ x: t.x, y: t.y, scaleX: t.w / r.w, scaleY: t.h / r.h })); add(key + name, o, i, (r === p ? ends : ends.reverse()).map((e, k) => ({ ...e, opacity: fade[k] }))).inner = i }
       if (on[0]) sheet(' under a', ca, p, q, [1, on[1] ? 1 : 0]); if (on[1]) sheet(' under z', cz, q, p, [0, 1]) // 两头都有底的，旧的一直垫着，新的盖上来：中间不透
+    }
+    // 旋转只做一次。原节点、另一头的文字和单独画的底在同一中心转，子节点在各自的局部坐标内移动。
+    const turn = (key,l,a,z,t,p,q,ca,cz) => {
+      if (!(a instanceof HTMLElement) || (l.tagName !== 'BUTTON' && ATOM.has(l.tagName)) || words(l)) return false
+      if (ca.transform === 'none' && cz.transform === 'none' && ca.rotate === 'none' && cz.rotate === 'none') return false
+      const start = angle(ca), end = angle(cz)
+      if (start === null || end === null || (!start && !end)) return false
+      const centers = [midPoint(p),midPoint(q)]
+      const angles = [start, start + ((end-start)%360+540)%360 - 180]
+      // 只在两份量尺寸的替身上去掉旋转，取真正的宽高。外接矩形比一条倾斜的细线宽得多。
+      const restoreA = unturn(a), restoreZ = unturn(z)
+      const outside = layer, before = A.o, after = Z.o, outerMasks = masks
+      try {
+        const size = [rect(a,before),rect(z,after)]
+        if (!size.every(r=>r?.w && r.h)) return false
+        const local = size.map(midPoint)
+        const motion = anchor => centers.map(({x,y},i) => ({x:x-anchor.x,y:y-anchor.y,rotate:angles[i]}))
+        const spin = (name,node,index) => {
+          const b = add(key+name,node,null,motion(local[index]),true)
+          if (!b.turned) {
+            b.skin.style.transform = 'none'
+            b.skin.style.transformOrigin = '50% 50%'
+            b.turned = true
+          }
+        }
+        spin(' turn',l,0)
+        const oldShown = shown
+        const backing = old.get(key+' axis')
+        const o = backing?.node ?? div('data-k-peg'), i = backing?.inner ?? div('data-k-bit')
+        if (!backing) {
+          put(i,{left:'0',top:'0',width:'0',height:'0'})
+          o.append(i)
+          outside.append(o)
+        }
+        cropped(key+' axis',o).style.zIndex = n - 9999
+        const b = add(key+' axis',o,i,motion({x:0,y:0}))
+        b.inner = i
+        layer = i
+        masks = []
+        A.o = {x:before.x+local[0].x,y:before.y+local[0].y}
+        Z.o = {x:after.x+local[1].x,y:after.y+local[1].y}
+        const [r,u] = size.map(({w,h}) => ({x:-w/2,y:-h/2,w,h}))
+        if (painted(ca) || painted(cz)) under(key,l,a,z,ca,cz,r,u)
+        const left = frees(l,ca), right = frees(t,cz)
+        if (l.children.length && (left || right) && a !== card) {
+          if (left) hush(l,'free')
+          if (right) t.style.setProperty('overflow','visible','important')
+          const bounds = [crop(a,ca,r,A.o,left),crop(z,cz,u,Z.o,right)]
+          clip(key+' left',l,r,...bounds)
+          clip(key+' right',t,u,...bounds)
+          masks.push(bounds)
+        }
+        each(l,a,z,t)
+        if (shown !== oldShown) spin(' twin turn',t,1)
+        return true
+      } finally {
+        layer = outside
+        masks = outerMasks
+        A.o = before
+        Z.o = after
+        restoreA()
+        restoreZ()
+      }
     }
     const visit = (l, a, z, t) => {
       const p = rect(a, A.o), q = rect(z, Z.o), key = 'b' + n++; if (!p && !q) return
       if (!q) { const o = +getComputedStyle(a).opacity; add(key + ' a', l, null, [{ opacity: o }, { opacity: 0 }], true); return } if (!p) { const o = +getComputedStyle(z).opacity; lit(t); add(key + ' z', t, null, [{ opacity: 0 }, { opacity: o }], true); return } // 只在一头有的：跟着脸走，淡掉、淡进来
       if (l.tagName === 'IMG' && image(key, l, a, z, p, q)) return
       const rigid = (from, to) => { const d = { x: to.x - from.x, y: to.y - from.y }; if (lead || old.has(key + ' a') || Math.hypot(d.x, d.y) > .05) add(key + ' a', l, null, [{ x: 0, y: 0 }, d], true, () => [from.x, from.y]) }
-      if (stiff(a, z, A.o, Z.o)) return rigid(p, q); const ca = getComputedStyle(a), cz = getComputedStyle(z), solid = painted(ca) || painted(cz)
+      const ca = getComputedStyle(a), cz = getComputedStyle(z)
+      if (turn(key,l,a,z,t,p,q,ca,cz)) return
+      if (stiff(a, z, A.o, Z.o)) return rigid(p, q)
+      const solid = painted(ca) || painted(cz)
       // 一段裸文字旁边的插图能独立移动。只拿文字定父级的位置，子级的终点减去这段位移。
       if (words(l) && !solid && l.children.length && ca.fontSize === cz.fontSize && ca.color === cz.color
         && [...l.children].some(c => c.matches('svg,img') || c.querySelector('svg,img'))) {

@@ -6,6 +6,7 @@ const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..'), [, ,
 
 // 名字：[哪个文件, 原来的, 改成的, 哪一份检查, 检查名字里的几个字]。要改几处的，原来的、改成的都写成一列
 const BAD = {
+  '悬停的绝对定位还在变化时只让底色出发': ['stage/door.js', "css.transitionDuration !== '0s'", "false", 'paint', '旋转外框里'],
   '接走卡片时丢掉原页已交给浏览器的转向': ['stage/door.js', 'if (o.turns) {', 'if (false) {', 'extend', '从已经安排'],
   '占位内容抹掉飞行中的落点': ['stage/door.js', 'F.hint = guess || null', 'F.hint = null', 'keep', '记得落点的卡片'],
   '滚动动画尚未就绪时让画面落后一帧': ['stage/dom.js', 'if (v !== r.last) this.#first(r,v); ', '', 'visit', '刚挂上滚动'],
@@ -24,7 +25,7 @@ const BAD = {
 
   'SVG 文字按普通文字交替画': ['stage/door.js', "            scalableText(a, z) &&", "            !a.textContent.trim() &&", 'paint', "旋转封面"],
   '自转的标签仍把背景拆到相邻图案下面': ['stage/door.js', 'const anim = F.animated.get(l)', 'const anim = undefined', 'paint', '节点 spin'],
-  '把持续自转当作悬停样式': ['stage/door.js', '!animated.get(node)?.has(k) && ', '', 'paint', '节点 spin'],
+  '把持续自转当作悬停样式': ['stage/door.js', '!animated.get(node)?.has(k) &&', '', 'paint', '节点 spin'],
   '空白历史一律回顶部': ['stage/stage.js', 'if (same && top == null) return P', '', 'visit', '同网址的额外'],
   '倾斜图形拿外接框当本身': ['stage/door.js', "      if (turn(key, l, a, z, t, p, q, ca, cz)) return", "", 'paint', "旋转途中"],
   '插图跟着裸文字切换': ['stage/door.js', 'if (left && right && close(left.w, right.w)', 'if (false && close(left.w, right.w)', 'paint', '和裸文字'],

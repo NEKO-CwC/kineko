@@ -1218,8 +1218,20 @@ export class Doors {
       held &&
       [...F.box.querySelectorAll('*')].map(node => {
         if (node.ownerSVGElement) return null
-        const { opacity, transform, visibility } = getComputedStyle(node)
-        return { node, opacity, transform, visibility }
+        const css = getComputedStyle(node)
+        const { opacity, transform, visibility } = css
+        const state = { node, opacity, transform, visibility }
+        // 悬停会改变绝对定位的边距。底色离开原节点后，不能让节点内的图案还自己滑一段。
+        if (css.position === 'absolute' && css.transitionDuration !== '0s') {
+          const sides = css.transitionProperty.split(', ')
+          for (const k of ['left', 'top', 'right', 'bottom'])
+            if (
+              (sides.includes(k) || sides.includes('all')) &&
+              node.computedStyleMap().get(k)?.toString() !== 'auto'
+            )
+              state[k] = css[k]
+        }
+        return state
       })
     F.host = shell(L.place, r.width, r.height, vars)
     F.tray.append(F.host)
@@ -1238,7 +1250,9 @@ export class Doors {
           now = getComputedStyle(node)
         const start = getComputedStyle(copy[i])
         const diff = Object.entries(style).filter(
-          ([k, v]) => !animated.get(node)?.has(k) && (v !== now[k] || (k !== 'visibility' && v !== start[k]))
+          ([k, v]) =>
+            !animated.get(node)?.has(k) &&
+            (v !== now[k] || (k !== 'visibility' && v !== start[k]) || /^(left|top|right|bottom)$/.test(k))
         )
         if (diff.length) changed.push([node, copy[i], Object.fromEntries(diff)])
       })

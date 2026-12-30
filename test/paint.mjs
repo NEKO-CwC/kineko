@@ -167,3 +167,32 @@ test('旋转封面里的 SVG 文字只画一份',async open=>{
   ok(pictures.length===1 && pictures[0][0]>138 && pictures[0][0]<248 && pictures[0][1]===1,'字样有重影或没有量到途中',pictures)
   await finish(v)
 })
+test('旋转外框里的圆盘悬停时挪动，底色与自转标签共用圆心',async open=>{
+  const v=await start(open,'spin')
+  await v.p.addStyleTag({content:`
+    .tilt { transform:rotate(-8deg) }
+    .wheel { left:auto; right:6%; transform:none; transition:right .6s }
+    .tile:hover .wheel,[data-spot] .wheel { left:auto;right:-5% }
+    .playing>i {background:#253048}
+  `})
+  await sleep(720)
+  const gaps=await v.run(async()=>{
+    const card=lab.stage.at.body.querySelector('.wheel'), label=card.querySelector(':scope>div')
+    const center=n=>{const r=n.getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2]}
+    const begin=performance.now(), errors=[]
+    card.closest('[data-k-door]').querySelector('a').click()
+    let back=false
+    while(performance.now()-begin<1650){
+      await new Promise(requestAnimationFrame)
+      for(const bit of document.querySelectorAll('[data-k-bit]')){
+        if(getComputedStyle(bit).backgroundColor!=='rgb(0, 207, 69)'||+getComputedStyle(bit).opacity<.05)continue
+        const [x,y]=center(label),[a,b]=center(bit)
+        errors.push(Math.hypot(x-a,y-b))
+      }
+      if(!back&&performance.now()-begin>165){history.back();back=true}
+    }
+    return [errors.length,Math.max(...errors)]
+  })
+  ok(gaps[0]>10&&gaps[1]<2,'底和标签分开了',gaps)
+  await finish(v)
+})

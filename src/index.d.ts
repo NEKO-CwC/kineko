@@ -166,7 +166,7 @@ export function Stage(props: StageProps): JSX.Element;
 export interface DoorProps extends Omit<ComponentPropsWithRef<'div'>, 'id'> {
   /** The page it opens. */
   href: string;
-  /** Matches `of` of the `Spot` on the page it opens. Defaults to the path of `href`. */
+  /** Matches `of` of the `Spot` on the page it opens. Defaults to the path of `href` and the query parameters declared in the page table. */
   id?: string;
   /** Name of the link. Defaults to the first heading inside, then to the text, then to the `alt` of an image. */
   'aria-label'?: string;

@@ -1,6 +1,6 @@
 # 最小内核：定义和用法
 
-单元测试和[舞台](../stage/README.md)都照这一页，眼下是[第 9 版](版本.md)。实验 30 的数据来自第 8 版，27、28 的来自第 4 版。论文第 4 到 6 节和实验 20 到 25 照的是第 2 版，原样在 [kernel-v2](../kernel-v2/README.md)。代码和这一页不一样，就是有一边错了，先报出来，不要各写各的。
+单元测试和[舞台](../stage/README.md)都照这一页，眼下是[第 10 版](版本.md)。实验 30 的数据来自第 8 版，27、28 的来自第 4 版。论文第 4 到 6 节和实验 20 到 25 照的是第 2 版，原样在 [kernel-v2](../kernel-v2/README.md)。代码和这一页不一样，就是有一边错了，先报出来，不要各写各的。
 
 不认识 React，不认识“页”。文件：
 
@@ -92,7 +92,7 @@ E.prop('hue', { eps: .1, write: (node, x) => node.style.setProperty('--hue', x) 
 
 const host = E.begin({ name: '全局' })                // 一直活着的动作
 const beat = E.value('beat'); host.feed(beat, cycle(500, p => Math.cos(2 * Math.PI * p)))   // 提前算得出来的来源
-const vol = E.value('volume'); host.feed(vol, { read: () => analyser.level })              // 现场的来源；加 wake: cb => 取消函数，不变时循环就能睡
+const vol = E.value('volume'); host.feed(vol, { read: () => analyser.level })              // 现场的来源；加 wake: cb => 取消函数，值不变时停止读它，变化时调用 cb
 const open = E.value('open')                          // 普通的值：用动作给终点
 
 const disc = E.element('disc', { role: 'anchor' }).attach(outer, inner)                    // 两层都是引擎自己的盒子，里面放使用者的内容。只给一层也行，半路改终点可能跳

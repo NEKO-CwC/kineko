@@ -120,3 +120,14 @@ test('弧线落地后只弹一次，减弱动态时不跳',async open=>{
   const calm=await travel()
   ok(calm.every(y=>Math.abs(y)<2),'减弱动态时还在跳',calm)
 })
+
+test('另一项一直在动，静止的值仍能独立休息和唤醒',async open=>{
+  const v=await start(open,'/?wake&busy')
+  await sleep(900)
+  const [reads,frames]=await v.run(()=>[lab.calls,lab.ticks])
+  await sleep(500)
+  ok(await v.run(frames=>lab.ticks>frames+5,frames),'另一项没有动')
+  eq(await v.run(()=>[lab.calls,lab.events]),[reads,1],'静止后仍在读')
+  await v.run(()=>{lab.value=2;lab.fire()});await sleep(400)
+  ok(Math.abs((await v.box('#probe')).w-160)<1,'没有再次唤醒')
+})

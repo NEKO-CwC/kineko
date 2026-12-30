@@ -56,3 +56,30 @@ test('6 钟还在追的时候随便改：改的那一刻画面不跳，之后一
     for (let k = 0; k < 6; k++) { P.run(r.in(20, 300)); if (r.flip(.7)) P.block(r.in(60, 350)); const lagging = list.map(e => e.cell('x').path === 'loop'); const w = seen(); E.batch(() => { for (let j = r.int(1, 4); j--;) r.pick([() => a.to(open, r.in(0, 2)), () => a.to(r.pick(list).cell('x'), r.in(-300, 300), { delay: r.pick([0, 60]) }), () => host.rule({ on: r.pick(list).cell('x'), op: 'add', inputs: [vol], fn: () => 5 })])() }); let was = seen(); was.forEach((q, i) => { if (!lagging[i]) near(q, w[i], .3, '改的那一刻，第 ' + i + ' 样') }); for (let f = 0; f < 8; f++) { P.frame(); const q = seen(); q.forEach((z, i) => assert.ok(Math.abs(z - was[i]) < 170, `第 ${i} 样一帧跳了 ${z - was[i]}`)); was = q } }
   })
 })
+test('睡：音量仍逐帧读取时，滚动值独立休息、唤醒和退订', () => page({}, P => {
+  const { E, R } = P, act = E.begin(), volume = E.value('volume'), scroll = E.value('scroll')
+  const icon = E.element('icon').attach(fakeNode()), bar = E.element('bar').attach(fakeNode())
+  let loud = 0, reads = 0, pos = 20, resume, off = 0
+  act.feed(volume, { read: () => ++loud })
+  act.rule({ on: icon.cell('x'), op: 'add', inputs: [volume], fn: x => x })
+  act.feed(scroll, {
+    read: () => { reads++; return pos },
+    wake: f => { resume = f; return () => { off++ } }
+  })
+  act.rule({ on: bar.cell('x'), op: 'add', inputs: [scroll], fn: x => x })
+  P.run(1500)
+  const count = reads, frames = loud
+  P.run(800)
+  assert.ok(loud > frames && R.raf, '音量应该一直在读')
+  assert.equal(reads, count, '另一项还在动，拖着静止的值一起读')
+  for (pos of [50, 90]) {
+    resume()
+    P.run(600)
+    near(x(bar, P), pos, .02)
+    const quiet = reads
+    P.run(500)
+    assert.equal(reads, quiet)
+  }
+  act.feed(scroll, 0)
+  assert.equal(off, 1)
+}))

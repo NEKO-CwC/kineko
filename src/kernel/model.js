@@ -215,7 +215,10 @@ export class Engine {
   state(c) { this.runner?.hear(new Set([c])); const t = this.time(c, this.now()), b = c.base; return { y: c.y(t), v: c.vel(t, 1), b: b.at(t), w: b.vel(t) } }
   // 现场的值每帧读一次。停过一阵再读，新旧差一截，也按残差退。读的时候抛错：报出来，停在上一次读到的数，别的照走
   sample(t, stalled) {
-    for (const c of this.sources) { const s = c.source, τ = this.time(c, t), was = stalled && { y: c.y(τ), v: c.vel(τ, 1) }, x = this.#read(s, t); s.still = x === s.last ? (s.still ?? 0) + 1 : 0; s.last = x; if (stalled) this.#join(c, τ, was) }
+    for (const c of this.sources) {
+      const s = c.source
+      if (s.wake && this.runner?.asleep(s)) continue
+      const τ = this.time(c, t), was = stalled && { y: c.y(τ), v: c.vel(τ, 1) }, x = this.#read(s, t); s.still = x === s.last ? (s.still ?? 0) + 1 : 0; s.last = x; if (stalled) this.#join(c, τ, was) }
     // 还没出发、又挂着现场规则的：从哪出发按新读到的数重算。还有没有重算过的
     let again = false; for (const c of this.waiting) { const b = c.base; if (!b.make || this.time(c, t) >= b.t0) this.waiting.delete(c); else if (c.live) { this.#again(c, this.time(c, t)); again = true } } return again
   }

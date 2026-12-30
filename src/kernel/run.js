@@ -228,7 +228,16 @@ export class Runner {
     return false
   }
   // 现场的值：说好了会自己来叫的，不动了就不用守着；没说的，一直守着
-  #moving(g) { for (const c of g.roots) { const s = c.source; if (!s) continue; if (!s.wake || (s.still ?? 0) < 10) return true; s.off ??= s.wake(() => { s.still = 0; this.wake() }) } return false }
+  #moving(g) {
+    for (const c of g.roots) if (c.source && !this.asleep(c.source)) return true
+    return false
+  }
+  // 休息的是每个来源。即使别的动画还要下一帧，也不用再读已经订阅的值。
+  asleep(s) {
+    if (!s.wake || (s.still ?? 0) < 10) return false
+    s.off ??= s.wake(() => { s.still = 0; this.wake() })
+    return s.still >= 10
+  }
   // 先要下一帧，再干活：中途哪一样抛错，也只停那一样，不会整页停住
   frame = ts => {
     this.raf = requestAnimationFrame(this.frame); const t = Math.max(this.engine.tell(ts), this.floor); this.frames++; if (!this.tick(t)) { if (this.engine.sample(t, false)) this.#relook(); this.last = t; this.tau = t - this.lag(t) } if (this.lagT && t > this.lagT.rest) this.lagT = null

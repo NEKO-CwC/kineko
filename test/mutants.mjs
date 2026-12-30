@@ -6,6 +6,7 @@ const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..'), [, ,
 
 // 名字：[哪个文件, 原来的, 改成的, 哪一份检查, 检查名字里的几个字]。要改几处的，原来的、改成的都写成一列
 const BAD = {
+  '同页有别的动画就不停地读取所有值': ['kernel/model.js', 'if (s.wake && this.runner?.asleep(s)) continue', '', 'extend', '另一项一直在动'],
   '有落点也等整页来了才抄时间': ['stage/door.js', 'const seat = B || (fresh && guess)', 'const seat = B', 'keep', '记得落点的卡片'],
   '卡片坐进位子也不接数据': ['stage/door.js','this.#bind(F,place);','', 'extend','详情把数据'],
   '数据变化不告诉卡片': ['stage/door.js','if (spot.guest) spot.guest(value)','if (spot.guest) return', 'extend','详情把数据'],

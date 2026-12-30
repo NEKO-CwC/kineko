@@ -3,7 +3,7 @@ import {useState,StrictMode} from 'react'
 import * as K from 'kineko'
 const {Stage,Spot,Door,Back,Follow,grow,rise,pages,useStage}=K
 const q=new URLSearchParams(location.search)
-const lab=window.lab={events:0,calls:0,off:0,renders:0,ready:0,value:1}
+const lab=window.lab={ticks:0,events:0,calls:0,off:0,renders:0,ready:0,value:1}
 const input={
   read(){lab.calls++;return lab.value},
   wake(f){lab.events++;lab.fire=f;return ()=>{lab.off++;lab.fire=null}}
@@ -29,6 +29,7 @@ function List(){
     <Door className="a" href="/view"><Card name="甲"/></Door>
     <Door className="b" href="/view"><Card name="乙"/></Door>
     <a href="/costly" id="cold">慢页</a><a href="/free">普通页</a>
+    {q.has('busy')&&<Follow value={()=>++lab.ticks} as={v=>({rotate:v%360})}><b/></Follow>}
     {(q.has('wake')||q.has('scroll'))&&<Tracker/>}
   </main>
 }

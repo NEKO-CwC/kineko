@@ -131,3 +131,25 @@ test('另一项一直在动，静止的值仍能独立休息和唤醒',async ope
   await v.run(()=>{lab.value=2;lab.fire()});await sleep(400)
   ok(Math.abs((await v.box('#probe')).w-160)<1,'没有再次唤醒')
 })
+test('从已经安排转向的页面再点卡片，接住接下来几帧的位移',async open=>{
+  const v=await start(open)
+  const delta=await v.run(async()=>{
+    const s=lab.stage,page=s.at,c=page.el.cell('y')
+    s.doors.eager=false
+    s.act.to(c,180,{delay:120})
+    await new Promise(requestAnimationFrame)
+    await new Promise(requestAnimationFrame)
+    const before=c.base
+    await new Promise(r=>setTimeout(r,Math.max(0,before.t0-s.E.now()-24)))
+    const t=s.E.now(),owed=s.R.owes(c)
+    page.body.querySelector('.a > a').click()
+    const f=s.doors.faces.get(s.at)
+    if(!f?.face) return ['未出发']
+    const fcell=f.face.cell('y'),q=s.E.now()
+    const dy=(l,dt)=>l.at(q+dt)-l.at(q)
+    const lift=fcell.base
+    return [q-t,dy(before,48),dy(lift,48),lift.prev?.rest??0,before.t0-t,owed,!!before.make,lift.t0-q,!!f.face.flat]
+  })
+  ok(delta[1]>4&&Math.abs(delta[1]-delta[2])<1.6,'接下一段时丢了已安排的转向',delta)
+  await v.rest()
+})

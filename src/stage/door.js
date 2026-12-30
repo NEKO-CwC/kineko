@@ -1924,7 +1924,8 @@ export class Doors {
     // 头一次：摆在点下去那一刻的样子上。那一页自己正在动的，跟着它眼下的位置
     // 整页自己正浮着的那几像素（刚当成普通页走了几步，又改成往回收），并进窗和脸的起点，它自己当场归零，不然里面的内容算了两遍
     // 那一页还在走的，不是只抄眼下的位置：窗和脸先照它那条线接着走，改去处再叠上去，和半路改终点一样。只抄位置，速度就断了，那一下会顿住
-    // 几样加在一起的（页自己浮的，加上窗里的内容滑的），照眼下的位置和快慢合成一条弹簧。约好了、还没转的那次不算：它还没发生，抄进来就不是一条弹簧了，几层会各走各的
+    // 页和窗的位移通常能合成一条弹簧。浏览器已收到一次转向、但还没画到那里时，
+    // 单靠当前速度推不出后几帧的位置。保留这段转向，窗、卡片和内容一起从它接过去。
     // place：它待的那块地方自己也正滑着的，一起算进去
     const drift = (page, place) => {
       const G = this.faces.get(page),
@@ -1946,6 +1947,10 @@ export class Doors {
             { b, w } = E.state(c),
             l = this.#line(c),
             o = (sum[k] ??= { from: 0, v: 0, to: 0, eps: c.eps })
+          if (c.base.make && E.now() < c.base.t0 && !s.R.owes(c)) {
+            o.turns ??= []
+            o.turns.push([l, c.base])
+          }
           o.from += b
           o.v += w
           o.to += last(l)
@@ -1953,7 +1958,19 @@ export class Doors {
         for (const k in sum) {
           const o = sum[k]
           d[k] = o.from
-          if (Math.abs(o.from - o.to) > o.eps || Math.abs(o.v) > o.eps * K)
+          if (o.turns) {
+            const base = spring({ ...o, t0: E.now(), k: K })
+            const shifted = (method, q) =>
+              o.turns.reduce((x, [old, next]) => x + next[method](q) - old[method](q), base[method](q))
+            d.line[k] = {
+              at: q => shifted('at', q),
+              vel: q => shifted('vel', q),
+              rest: Math.max(base.rest, ...o.turns.flatMap(([a, b]) => [a.rest, b.rest])),
+              period: 0
+            }
+            for (const b of F.frame) b.el.flat = true
+            F.face.flat = F.slide.flat = true
+          } else if (Math.abs(o.from - o.to) > o.eps || Math.abs(o.v) > o.eps * K)
             d.line[k] = spring({ ...o, t0: E.now(), k: K })
         }
         return d

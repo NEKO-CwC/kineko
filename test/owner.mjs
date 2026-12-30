@@ -11,7 +11,13 @@ const card = v => v.run(() => { const r = lab.door.getBoundingClientRect(); retu
 // 第八张有一大截在屏幕下面。点开、返回，刚往回收就往下滚：那一截露出来，窗的下边还没到
 const half = async open => {
   const v = await open('/', { size: [900, 620] }); await v.rest(); await v.run(() => { lab.door = document.querySelector('.tile:nth-child(8)') }); const [x, y] = await card(v)
-  await v.p.mouse.click(x + 40, y + 30); await v.rest(); await sleep(300); await v.run(() => { lab.stage.slow(8) }); await v.back(); await sleep(300); await v.p.mouse.move(450, 300); await v.p.mouse.wheel({ deltaY: 130 }); await sleep(120); return v
+  await v.p.mouse.click(x + 40, y + 30); await v.rest(); await sleep(300); await v.run(() => { lab.stage.slow(8) }); await v.back(); await sleep(300); await v.p.mouse.move(450, 300)
+  // 第八张的下边在 740。滚动 160 个 CSS 像素后，在一倍像素密度下也能完整取到它的底边。
+  await v.p.mouse.wheel({ deltaY: 160 })
+  await v.p.waitForFunction(() => lab.door.getBoundingClientRect().bottom < 600, { timeout: 1500 })
+  await sleep(120)
+  ok(await v.run(() => !!document.querySelector('[data-k-win=out]')), '窗已收完，没测到返回途中')
+  return v
 }
 const strip = ([x, y, w, h]) => [x - 8, y + h - 44, w + 16, 52]
 test('返回时滚动，底下不露出卡片的空壳；落地以后底、边、阴影都在', async open => {

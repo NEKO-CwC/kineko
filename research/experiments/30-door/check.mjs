@@ -15,13 +15,24 @@ async function visit(L, url, at = '/') {
     lab.look = id => { const n = lab.of(id); if (!n) return '不见了'; const d = n.querySelector('.disc').getAnimations()[0]; return { text: n.querySelector('input').value, liked: n.querySelector('button').ariaPressed, spin: Math.round(d.startTime), n: +n.querySelector('small').textContent } }
     // 坐在哪：位子（或卡片）里面的那块地方，和活的那份比
     lab.seat = id => { const n = lab.of(id); if (!n) return '不见了'; const p = n.parentNode.parentNode, r = n.getBoundingClientRect(), o = p.getBoundingClientRect(), where = p.matches('[data-k-spot]') ? '位子' : p.matches('[data-k-door]') ? '卡片' : '路上'; return { where, off: [r.x - o.x - p.clientLeft, r.y - o.y - p.clientTop, r.width - p.clientWidth].map(x => +x.toFixed(2)), seen: n.checkVisibility({ contentVisibilityAuto: true, opacityProperty: true, visibilityProperty: true }) } }
-    lab.left = () => ({ win: document.querySelectorAll('[data-k-win]').length, ghost: document.querySelectorAll('[data-k-ghost],[data-k-twin]').length, loft: [...document.querySelectorAll('[data-k-loft],[data-k-back]')].reduce((n, x) => n + x.childNodes.length, 0), anims: document.getAnimations().filter(a => !(a instanceof CSSAnimation)).length, style: document.querySelectorAll('.song[style],.song [style]').length })
+    lab.left = () => ({
+      win: document.querySelectorAll('[data-k-win]').length,
+      ghost: document.querySelectorAll('[data-k-ghost]').length,
+      twin: document.querySelectorAll('[data-k-twin]').length,
+      expected: [...lab.stage.doors.faces.values()].filter(f => !f.wait).length,
+      loft: [...document.querySelectorAll('[data-k-loft],[data-k-back]')].reduce((n, x) => n + x.childNodes.length, 0),
+      anims: document.getAnimations().filter(a => !(a instanceof CSSAnimation)).length,
+      style: document.querySelectorAll('.song[style],.song [style]').length
+    })
   })
   const state = () => run(() => { const s = lab.stage; return { at: s.at.key, faces: [...s.doors.faces.values()].map(F => [F.id, F.Q.key, F.P.key, F.goal, F.flying ? '飞' : '坐', F.live]), pages: [...s.pages.values()].map(P => P.key + ':' + P.phase), left: lab.left(), log: s.E.log.filter(l => l.broken || l.error).slice(-2) } })
   const still = async (ms = 6000) => { const t = Date.now(); await sleep(60); while (Date.now() - t < ms) { if (!(await run(() => lab.stage.beat || lab.stage.R.raf || lab.stage.doors.busy))) return true; await sleep(40) } return false }
   const rest = async ms => ok(await still(ms), '停不下来', await state())
   const seated = async (id, where = '位子', when = '') => { const v = await run(id => lab.seat(id), id); ok(v.where === where && v.seen && v.off.every(x => Math.abs(x) <= 1), `${when}${id} 没坐准`, [v, await state()]) }
-  const tidy = async (when = '') => { const l = await run(() => lab.left()); ok(!l.win && !l.ghost === !l.ghost && !l.loft && !l.style, when + '没收拾干净', await state()) }
+  const tidy = async (when = '') => {
+    const l = await run(() => lab.left())
+    ok(!l.win && !l.twin && l.ghost === l.expected && !l.loft && !l.style, when + '没收拾干净', await state())
+  }
   // 点眼前这一页里的一张卡片
   const tap = async id => {
     const at = await run(id => { const a = lab.stage.at.body?.querySelector(`[data-k-door="${id}"]>[data-k-link]`), r = a?.getBoundingClientRect(); if (!r?.width) return null; const x = r.x + r.width / 2, y = Math.min(r.y + 30, innerHeight - 6), h = document.elementFromPoint(x, y); return { x, y, hit: h === a, on: h?.outerHTML.slice(0, 120) } }, id); ok(at, '找不到 ' + id, await state()); ok(at.hit, '点不到 ' + id, at); await p.mouse.click(at.x, at.y)
@@ -105,7 +116,13 @@ test('刚要离开的整页又往回收：它自己正浮开几像素，脸不�
 test('整页正当成普通页离开，又从首页的卡片点开它：脸和窗不跟着它浮的那几像素偏', async open => {
   const v = await open(); for (const ms of [150, 40]) {
     await v.tap('a'); await v.rest(); await v.run(() => lab.stage.at.body.scrollTo(0, 400)); await sleep(80); await v.tap('c'); await v.rest() // c 是从 a 那一页开出来的。首页里 c 的卡片这一刻看不见，它就当成普通页离开；看得见的话会收进去
-    await v.run(() => { document.head.append(Object.assign(document.createElement('style'), { id: 'away', textContent: '[data-k-door=c]{display:none}' })) }); await v.go('/'); await sleep(ms); await v.run(() => { document.querySelector('#away').remove(); lab.mark('c'); lab.off = []; lab.cut = false; const P = lab.stage.pages.get('/songs/c'), f = () => { if (lab.stage.doors.faces.get(P)?.flying) lab.off.push(Math.abs(P.loft.getBoundingClientRect().y)); if (!lab.cut) requestAnimationFrame(f) }; f() })
+    await v.run(() => {
+      document.head.append(Object.assign(document.createElement('style'), {
+        id: 'away',
+        textContent: '[data-k-door=c]{display:none}.home [data-k-door=d]{grid-column:4}'
+      }))
+    })
+    await v.go('/'); await sleep(ms); await v.run(() => { document.querySelector('#away').remove(); lab.mark('c'); lab.off = []; lab.cut = false; const P = lab.stage.pages.get('/songs/c'), f = () => { if (lab.stage.doors.faces.get(P)?.flying) lab.off.push(Math.abs(P.loft.getBoundingClientRect().y)); if (!lab.cut) requestAnimationFrame(f) }; f() })
     await v.tap('c'); await v.rest(); const [n, most] = await v.run(() => { lab.cut = true; return [lab.off.length, Math.max(...lab.off)] }); ok(n > 20 && most < .5, '偏了', [n, most]); await v.seated('c'); await v.tidy(); await v.go('/'); await v.rest()
   }
 })
@@ -156,7 +173,14 @@ test('没备过的整页，点开只搭一遍', async open => { // 要真鼠标�
   eq(await v.run(() => lab.built), got, '搭了不止一遍')
 })
 test('整页来了，位子还没来：等它；来了接上', async open => {
-  const v = await open('/?hold'), was = await use(v); await v.tap('a'); await sleep(1300); eq((await v.run(() => lab.seat('a'))).where, '路上', '没等'); await v.film('a'); await v.run(() => lab.come()); await v.rest(); const f = await v.cut(); await v.seated('a'); await same(v, was); eq(jumps(f), [], '跳了')
+  const v = await open('/?hold'), was = await use(v)
+  await v.tap('a'); await sleep(1300)
+  eq((await v.run(() => lab.seat('a'))).where, '路上', '没等')
+  await v.film('a')
+  await v.run(() => lab.stage.at.body.querySelector('[data-late]').come())
+  await v.rest()
+  const f = await v.cut()
+  await v.seated('a'); await same(v, was); eq(jumps(f), [], '跳了')
 })
 test('整页还没搭，马上又点了另一张：不报错，头一张掉头，后点的照走', async open => {
   const v = await open('/?lazy'), was = await use(v); await v.run(() => lab.mark('b')); const now = await v.run(async () => { const s = lab.stage, tap = id => document.querySelector(`.home [data-k-door="${id}"]>[data-k-link]`).click(); tap('a'); for (let i = 0; i < 99 && s.at.key !== '/songs/a'; i++) await 0; tap('b'); for (let i = 0; i < 99 && s.at.key !== '/songs/b'; i++) await 0; return [s.at.key, ...[...s.doors.faces.values()].map(F => [F.id, F.goal, F.flying && F.placed])] })

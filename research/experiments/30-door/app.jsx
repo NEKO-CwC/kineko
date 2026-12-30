@@ -25,7 +25,10 @@ function Home() {
 // 晚到的一条通知，把下面的内容往下推 96 像素
 function Notice() { const [on, set] = useState(false); useEffect(() => { const t = setTimeout(() => set(true), 150); return () => { clearTimeout(t); set(false) } }, []); return on && <p className="notice">刚刚有 12 个人也在听</p> }
 // 位子自己也晚到：先画“在读”，叫它来才来
-function Late({ children }) { const [on, set] = useState(!q.has('hold')); lab.come = () => set(true); return on ? children : <p aria-busy="true">在读…</p> }
+function Late({ children }) {
+  const [on, set] = useState(!q.has('hold'))
+  return on ? children : <p aria-busy="true" data-late="" ref={node => { if (node) node.come = () => set(true) }}>在读…</p>
+}
 function SongPage({ song }) {
   count(lab.built, song.id) // 搭到一半被扔掉的也算
   if (q.has('late')) for (const end = performance.now() + 300; performance.now() < end;); // 装成很重的一页，搭一次 300 毫秒

@@ -1,0 +1,42 @@
+import { eq,ok,sleep } from './lab.mjs'
+export const APP='paint', T = new Map()
+const test = (n,f) => T.set(n,[f,24000])
+const start = async (open, key) => {
+  const v = await open('/?'+key,{size:[1100,750]})
+  await v.rest()
+  await v.p.waitForFunction(()=>lab.stage.pages.get('/view')?.laid)
+  await v.p.mouse.move(184,310)
+  await sleep(260)
+  return v
+}
+const play = (v,rate) => v.run(rate=>{lab.stage.slow(rate)},rate)
+const hit = v=>v.p.mouse.click(184,310)
+const finish = async v => {
+  await play(v,.4); await v.rest()
+  if (await v.run(()=>location.pathname!=='/')) { await v.back(); await v.rest() }
+  eq((await v.left()).copies,0,'留有替身')
+}
+// 边界用实际画出来的像素验证，被裁掉的图用包围盒量仍然是全图。
+const colors = async v => v.run(async data=>{
+  const img=await createImageBitmap(await (await fetch('data:image/png;base64,'+data)).blob())
+  const c=new OffscreenCanvas(img.width,img.height).getContext('2d')
+  c.drawImage(img,0,0)
+  const p=c.getImageData(0,0,img.width,img.height).data
+  let green=0,pink=0
+  for(let i=0;i<p.length;i+=4) {
+    if (p[i]<80 && p[i+1]>150 && p[i+2]<140) green++
+    if (p[i]>200 && p[i+1]<75 && p[i+2]>140) pink++
+  }
+  return {green,pink}
+},await v.p.screenshot({encoding:'base64'}))
+for(const key of ['outer','fixed']) test('收回时画的参照在位子外面 '+key, async open=>{
+  const v=await start(open,key)
+  await hit(v); await v.rest()
+  await play(v,5)
+  const pos=()=>v.run(()=>{const r=document.querySelector('[data-k-box] .frame').getBoundingClientRect();return [r.x,r.y]})
+  const a=await pos()
+  await v.back(); await sleep(85)
+  const b=await pos()
+  ok(Math.hypot(a[0]-b[0],a[1]-b[1])<50,'换参照跳了一截',[a,b])
+  await finish(v)
+})

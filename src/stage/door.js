@@ -7,7 +7,7 @@
 //   块：脸里一起动的一份。两头样子一样的，只挪；换了字号、换了行的，旧样子和新样子叠着走同一条路，很快换过去；换了长宽比的图，四条边各裁各的。
 // 规矩和舞台一样：点了就走。整页没搭好，窗照样长；位子晚到、挪了、内容变了，重新瞄一次，从眼下接着走。
 import { K, spring } from '../kernel/motion.js'
-import { ATOM, div, put, take, carry, shift, origin, rested, skin, words, astray } from './dom.js'
+import { ATOM, div, put, take, carry, shift, origin, offset, rested, skin, words, astray } from './dom.js'
 
 // 脸里自己接点击的；点在别处，都算点这张卡片
 const LIVE = 'a,button,input,select,textarea,label,summary,audio[controls],video[controls],iframe,[role=button],[role=switch],[role=slider],[role=checkbox],[role=radio],[role=tab],[role=link],[role=menuitem],[role=option],[role=combobox],[role=textbox],[tabindex],[contenteditable]'
@@ -163,6 +163,26 @@ function rims(n, v, place, o) {
 
 // 脸换了容器，排法跟着换。使用者写了 transition 的，不许趁这时自己慢慢变过去
 function move(to, box) { box.setAttribute('data-k-moving', ''); shift(to, box); box.firstElementChild?.getBoundingClientRect(); box.removeAttribute('data-k-moving') }
+
+// 换到飞行层后，原先在位子外面定位的子元素会改认新父级。把旧参照下的坐标换成相对位子的坐标。
+function anchors(place, box) {
+  const out = []
+  for (const node of box.querySelectorAll('*')) {
+    if (!(node instanceof HTMLElement)) continue
+    const css = getComputedStyle(node)
+    if (!/^(fixed|absolute)$/.test(css.position)) continue
+    const parent = node.offsetParent
+    if (parent && place.contains(parent)) continue
+    const [x,y] = offset(place, parent)
+    out.push([node, {
+      position: 'absolute', right: 'auto', bottom: 'auto',
+      left: node.offsetLeft - x - place.clientLeft - num(css,'margin-left') + 'px',
+      top: node.offsetTop - y - place.clientTop - num(css,'margin-top') + 'px',
+      width: css.width, height: css.height
+    }])
+  }
+  return out
+}
 
 // ---- 拷贝 ----
 // 重名的编号、单选框的组名都去掉：两份同时在页里，会抢走活的那一份的焦点和选中
@@ -326,7 +346,13 @@ export class Doors {
     // 三样各算一组，不并成一组：点开的时候窗先走，块后走，并在一起，块就得等窗，白晚三格
     const [tl, br, all] = P.panes, late = group => ({ group: group + ' ' + F.n }); F.frame = [{ o: tl, i: tl.firstElementChild, at: e => ({ x: e.l, y: e.t }) }, { o: br, i: br.firstElementChild, at: e => ({ x: e.r - e.l, y: e.b - e.t }) }, { o: all, i: all.firstElementChild, at: e => ({ x: -e.r, y: -e.b }) }, ...(F.plate = plate(P.back, F.look))]; F.frame.forEach((b, i) => { b.el = this.#el(F, 'frame ' + i, b.o, b.i, late('win')) })
     F.peg = div('data-k-peg'); F.tray = div('data-k-bit'); F.tray.style.transformOrigin = `${r.width / 2}px ${r.height / 2}px`; F.peg.append(F.tray); P.loft.append(F.peg); F.face = this.#el(F, 'face', F.peg, F.tray, late('peg')); F.slide = this.#el(F, 'slide', P.slide, P.slide.firstElementChild, late('peg'))
+    const fixed = anchors(L.place, F.box)
     F.host = shell(L.place, r.width, r.height, vars); F.tray.append(F.host); this.#stand(F, live); move(F.host, F.box) // 先放替身再搬走，搬完才量：中间空一下，页会变矮，滚到哪就丢了
+    for (const [node, props] of fixed) {
+      const k = skin(node)
+      F.skins.set(node, { ...k, how: new Set(), firm: new Set() })
+      Object.assign(k.style, props)
+    }
     F.placed = false
   }
   #el(F, key, o, i, opts) { const el = this.E.element(`door ${F.n} ${key}`, opts).attach(o, i); F.els.set(key, el); this.s.R.leads.add(el.key); return el } // 刚造出来的就算带头的：摆在起点那一批也要直接交给浏览器，块一多先进了循环，头一次出发就叠不上去
@@ -579,7 +605,14 @@ export class Doors {
     const each = (l, a, z, t) => { [...l.children].forEach((c, i) => visit(c, a.children[i], z.children[i], t.children[i])) }; if (lead) { F.host.style.setProperty('translate', 'none'); add('host', F.host, null, [{ x: 0, y: 0 }, lead]) } each(F.box, A.ghost, Z.ghost, twin) // translate 原来带着 !important（shell），动画压不住，换掉
     for (const [el, x, y] of shifts) s.slide(el, x, y)
     for (const [n, k] of F.skins) for (const how of k.how) if (!k.firm.has(how) && LOUD[how](getComputedStyle(n))) { k.firm.add(how); n.setAttribute('data-k-' + how, ''); settled(n) }
-    for (const [k, b] of old) { b.el.release(); b.skin?.off(); if (b.pane && ![...next.values()].some(x => x.pane === b.pane)) b.pane.bits[0].o.remove(); if (b.inner) b.node.remove(); F.els.delete(k) } if (!shown) { F.twin.remove(); F.twin = null } else if (!F.twin.isConnected) { F.tray.append(F.twin); tune(F.box, twin) }
+    for (const [k, b] of old) { b.el.release(); b.skin?.off(); if (b.pane && ![...next.values()].some(x => x.pane === b.pane)) b.pane.bits[0].o.remove(); if (b.inner) b.node.remove(); F.els.delete(k) } if (!shown) { F.twin.remove(); F.twin = null } else if (!F.twin.isConnected) {
+      const fixed = anchors(Z.place, Z.ghost)
+      if (fixed.length) {
+        const all = [...Z.ghost.querySelectorAll('*')], copies = twin.querySelectorAll('*')
+        for (const [n, props] of fixed) Object.assign(copies[all.indexOf(n)].style, props)
+      }
+      F.tray.append(F.twin); tune(F.box, twin)
+    }
   }
 
   // ---- 隔一会儿看一眼 ----

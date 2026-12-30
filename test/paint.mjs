@@ -40,3 +40,12 @@ for(const key of ['outer','fixed']) test('收回时画的参照在位子外面 '
   ok(Math.hypot(a[0]-b[0],a[1]-b[1])<50,'换参照跳了一截',[a,b])
   await finish(v)
 })
+for(const key of ['ink','line']) test('图里线条粗细和颜色途中接上 '+key,async open=>{
+  const v=await start(open,key)
+  await play(v,3); await hit(v); await sleep(340)
+  const mid=await v.run(()=>[...document.querySelectorAll('[data-k-loft] svg')].filter(n=>n.checkVisibility({visibilityProperty:true})).map(n=>{
+    const p=getComputedStyle(n.querySelector('path'));return [p.stroke,p.strokeWidth,+getComputedStyle(n).opacity]
+  }))
+  ok(mid.some(([,w,a])=>parseFloat(w)>4 && a>.02) && mid.some(([,w,a])=>parseFloat(w)<18 && a>.02),'只有一头的线',mid)
+  await finish(v)
+})

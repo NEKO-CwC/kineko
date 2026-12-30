@@ -140,9 +140,21 @@ function ink(n, o) {
 const hull = l => { const x = Math.min(...l.map(r => r.x)), y = Math.min(...l.map(r => r.y)); return { x, y, w: Math.max(...l.map(r => r.x + r.w)) - x, h: Math.max(...l.map(r => r.y + r.h)) - y } }
 const styled = (a, z) => { const p = getComputedStyle(a), q = getComputedStyle(z); return LOOK.every(k => p[k] === q[k]) }, deep = (a, z) => styled(a, z) && [...a.children].every((c, i) => deep(c, z.children[i]))
 const inked = (a, z, A, Z) => { const p = ink(a, A), q = ink(z, Z); return p.length === q.length && p.every((l, i) => close(l.w, q[i].w) && close(l.h, q[i].h) && close(l.x - p[0].x, q[i].x - q[0].x) && close(l.y - p[0].y, q[i].y - q[0].y)) }
+// SVG 的画笔常写在里面的 path 或分组上。整张图共用一条动画，第一处差异就够决定是否交替显示。
+const INK = ['strokeWidth', 'stroke', 'fill', 'opacity', 'fillOpacity', 'strokeOpacity', 'strokeDasharray', 'visibility']
+function sameInk(a, z) {
+  if (a.localName !== 'svg') return true
+  const left = a.getElementsByTagName('*'), right = z.getElementsByTagName('*')
+  if (left.length !== right.length) return false
+  for (let i = 0; i < left.length; i++) {
+    const x = getComputedStyle(left[i]), y = getComputedStyle(right[i])
+    if (!INK.every(k => x[k] === y[k])) return false
+  }
+  return true
+}
 // 两头一模一样，只是换了地方
 function stiff(a, z, A, Z) {
-  const p = rect(a, A), q = rect(z, Z); if (!p || !q) return !p && !q; if (!close(p.w, q.w) || !close(p.h, q.h) || !styled(a, z) || (words(a) && !inked(a, z, A, Z))) return false; if (a.tagName === 'svg') return true
+  const p = rect(a, A), q = rect(z, Z); if (!p || !q) return !p && !q; if (!close(p.w, q.w) || !close(p.h, q.h) || !styled(a, z) || (words(a) && !inked(a, z, A, Z))) return false; if (a.tagName === 'svg') return sameInk(a,z)
   return [...a.children].every((c, i) => { const d = z.children[i], r = rect(c, A), s = rect(d, Z); return (!r && !s) || (r && s && close(r.x - p.x, s.x - q.x) && close(r.y - p.y, s.y - q.y) && stiff(c, d, A, Z)) })
 }
 // 图在它的框里实际画在哪；拉变形了的不算
@@ -545,7 +557,10 @@ export class Doors {
 
   // ---- 分块 ----
   // 分块、造动画要花多久，照上一次的估：花了几毫秒，除以有几样东西。没分过的当慢的。eager：检查用，写死快还是慢
-  #quick(F) { return this.eager ?? (this.cost ?? Infinity) * F.box.getElementsByTagName('*').length < QUICK }
+  #quick(F) {
+    const count = F.box.getElementsByTagName('*').length
+    return this.eager ?? (count < 128 && (this.cost ?? Infinity) * count < QUICK)
+  }
   // 照两头替身的样子，把脸分成几块，每块写明两头各是什么样。at[0]：活的那份现在的排法；at[1]：另一头的
   // set：先摆好的
   #plan(F, set) {
@@ -596,7 +611,7 @@ export class Doors {
       if (words(l) && !solid) return deep(a, z) && inked(a, z, A.o, Z.o) ? rigid(ink(a, A.o)[0], ink(z, Z.o)[0]) : morph(key, l, a, z, t, p, q, true)
       const box = l.tagName === 'BUTTON' || !ATOM.has(l.tagName), holds = l.children.length && box && !words(l); if (holds) { if (frees(l, ca)) hush(l, 'free'); if (frees(t, cz)) t.style.setProperty('overflow', 'visible', 'important'); if (solid) under(key, l, a, z, ca, cz, p, q); return each(l, a, z, t) }
       {
-        const k = q.w / p.w, ra = radii(ca, p.w, p.h), rz = radii(cz, q.w, q.h), even = !a.textContent.trim() && !('value' in l) && close(q.h / p.h / k, 1, .01) && ra.every((r, i) => close(r * k, rz[i], .75)) && SIDES.every(m => close(num(ca, `border-${m}-width`) * k, num(cz, `border-${m}-width`), .75)) && ['color', 'backgroundColor', 'backgroundImage', 'fill', 'stroke'].every(m => ca[m] === cz[m])
+        const k = q.w / p.w, ra = radii(ca, p.w, p.h), rz = radii(cz, q.w, q.h), even = !a.textContent.trim() && !('value' in l) && close(q.h / p.h / k, 1, .01) && ra.every((r, i) => close(r * k, rz[i], .75)) && SIDES.every(m => close(num(ca, `border-${m}-width`) * k, num(cz, `border-${m}-width`), .75)) && ['color', 'backgroundColor', 'backgroundImage', 'fill', 'stroke', 'strokeWidth', 'opacity'].every(m => ca[m] === cz[m]) && sameInk(a,z)
         // 有底色、换了长宽比的（纯色的封面、拉满宽的按钮）：底另画一层，跟着变宽变高，字单独走。整块拿去叠着换，路上是两块形状不一样的
         if (!even && solid && box && ![ca, cz].some(c => c.backgroundImage.includes('url('))) { under(key, l, a, z, ca, cz, p, q); if (!words(l)) return; for (const [k, v] of [['background', 'none'], ['border-color', 'transparent'], ['box-shadow', 'none']]) t.style.setProperty(k, v, 'important'); return morph(key, l, a, z, t, p, q, true) }
         if (!even && l.tagName === 'VIDEO' && image(key, l, a, z, p, q)) return; if (!even) return morph(key, l, a, z, t, p, q, false); const c = [p.x + p.w / 2, p.y + p.h / 2]; add(key + ' a', l, null, [{ x: 0, y: 0, scale: 1 }, { ...pin(ca, p, k, c, [q.x + q.w / 2, q.y + q.h / 2]), scale: k }], true, posed(ca, p, c))

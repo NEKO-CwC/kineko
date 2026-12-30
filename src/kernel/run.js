@@ -102,7 +102,14 @@ export class Runner {
     if (knows(s.element) && s.was && !s.anim && !s.steps.length && s.cells.every(c => c.base.t0 === t && !c.base.prev && c.parts().length === 1)) for (const c of s.cells) this.engine.hasten(c, t, this.lead * this.engine.rate) // 从静止被甩出去的（带着速度起步），另起不了，同样从走了一格画起
     // 位置整条重编时，还没听到几时开始的那几截不动（欠着的照旧欠着），从账上减掉它们，只编剩下的：不用猜它们走到哪了
     let p = compile(s.cells, t, this.lease); const names = s.cells.map(c => c.name), keep = s.css === 'translate' && twofold(s.element) ? s.steps.filter(p => !p.sure) : []
-    if (keep.length) { const on = p.until || p.iterations === Infinity, end = on ? t + this.lease : Math.max(p.kind === 'still' ? t : p.start + p.duration, ...keep.map(p => p.t0 + SPAN)); p = { ...this.#less(s, t, end, keep), until: on ? end : null } } s.kind = p.kind
+    if (keep.length) {
+      const on = p.until || p.iterations === Infinity
+      // 起点尚未确认的平移可能已经过了预计终点。只在剩余时长为零时补一段完整的平移，避免采样时除以零。
+      const last = Math.max(p.kind === 'still' ? t : p.start + p.duration, ...keep.map(p => p.t0 + SPAN))
+      const end = on ? t + this.lease : last > t ? last : t + SPAN
+      p = { ...this.#less(s, t, end, keep), until: on ? end : null }
+    }
+    s.kind = p.kind
     if (p.kind === 'still') { this.#write(s, t); s.anim?.cancel(); s.anim = s.film = null }
     else { if (s.anim || s.steps.length) for (const c of s.cells) this.engine.note({ group: s.group.key, turn: { [c.name]: (c.base.next ?? c.base).to }, at: c.base.prev ? c.base.t0 : t }); this.#play(s, p, names, this.#past(s, t, keep)) }
     this.#shed(s, s.steps.filter(p => !keep.includes(p))); this.#arm(s)

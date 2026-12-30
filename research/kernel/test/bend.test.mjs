@@ -177,3 +177,21 @@ test('一下子两百样：带头的和刚点的进合成线程，其余在循�
 test('走完循环的那张有两层盒子：下一次单独动，照样另起一条，堵着也不跳', () => page({ instant: 1 }, P => {
   const ws = ['a', 'b', 'c'].map(k => boxes(P, true, k)), a = P.E.begin(); watch(P, ws); P.E.batch(() => { for (const w of ws) a.to(w.e.cell('x'), 0, { from: 5 }) }); P.run(100); P.E.batch(() => { for (const w of ws) a.to(w.e.cell('x'), 200) }); assert.equal(ws[1].e.cell('x').path, 'loop'); P.run(2000); a.to(ws[1].e.cell('x'), 700); assert.equal(P.R.report().filter(g => g.kinds.includes('step')).length, 1); P.block(150); P.run(300); assert.ok(Math.max(...ws[1].gaps.slice(-15).map(g => g.pos)) < .3)
 }))
+test('同组的第二个元素在主线程长时间阻塞后起步，两者都能到达终点', () => {
+  for (const ms of [100, 900, 1000, 1010, 1300, 3000]) page({}, P => {
+    const a = P.E.begin()
+    const pair = ['one', 'two'].map(name => {
+      const outer = fakeNode(), inner = fakeNode()
+      P.nodes.push(outer, inner)
+      return P.E.element(name, { group: 'pair' }).attach(outer, inner)
+    })
+    a.to(pair[0].cell('x'), 300)
+    P.block(ms)
+    a.to(pair[1].cell('x'), 50)
+    assert.ok(![...P.R.groups.values()].some(g => g.broken), '阻塞了 ' + ms + ' 毫秒')
+    P.run(2500)
+    pair.forEach((e, i) => near(sum(e, P.now, 'screen')[0], i ? 50 : 300, .02))
+    assert.equal(P.R.pending.size, 0)
+    assert.ok(P.nodes.every(n => !n.anims.length))
+  })
+})

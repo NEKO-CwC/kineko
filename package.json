@@ -3,7 +3,7 @@
   "version": "0.0.1-alpha",
   "description": "A motion engine for whole web pages in React. Cards grow into pages, shared elements travel between them, late content slides into place, and every motion can be interrupted.",
   "keywords": ["react", "animation", "motion", "engine", "shared-element-transition", "page-transition", "router"],
-  "license": "PolyForm-Noncommercial-1.0.0",
+  "license": "MIT",
   "repository": { "type": "git", "url": "git+https://github.com/NEKO-CwC/kineko.git" },
   "type": "module",
   "exports": {

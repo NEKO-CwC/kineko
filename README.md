@@ -135,8 +135,4 @@ Thanks to [Claude](https://claude.com) by Anthropic for helping with the code, t
 
 ## License
 
-[PolyForm Noncommercial 1.0.0](LICENSE)，源码公开。研究、学习、做自己的非盈利网站，都可以免费用。学校、公益机构和政府机构也可以。
-
-商业使用要另外授权，开一个 [issue](https://github.com/NEKO-CwC/kineko/issues) 说明用途。
-
-转发时带上 `LICENSE` 开头的几行声明。改过的版本请换一个名字，`kineko` 这个名字不在授权之内。实验里打包进来的 React 等第三方代码，仍按它们各自的许可证。
+[MIT](LICENSE)。可以商用，可以修改和再发布，保留 `LICENSE` 里的版权声明和许可全文即可。实验里打包进来的 React 等第三方代码，仍按它们各自的许可证。

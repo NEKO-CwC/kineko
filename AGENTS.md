@@ -111,5 +111,5 @@ HEADED=1 node test/mutants.mjs <node_modules>
 - 数字写明日期、条件和量的是哪一版；没有测量过的写明没有测量。
 - 文档和注释交付前，用 formal-writing 过一遍，再请 agy 的 Neon 审一遍。
 - 移植 osu! 的代码或使用它的素材之前，先看[协议](docs/调研/osu源码.md#协议)。“osu!”和“ppy”是商标，不用在包名、组件名和宣传里。
-- 许可证是 PolyForm Noncommercial 1.0.0，对外说“源码公开”，不说“开源”。提交信息末尾不加 AI 的署名，鸣谢写在 README。
+- 许可证是 MIT（12-31 起，之前是 PolyForm Noncommercial 1.0.0），对外说“开源”。提交信息末尾不加 AI 的署名，鸣谢写在 README。
 - 提交、推送、发布 npm 都等发起人开口。GitHub 上的仓库是公开的，新写的文件里不留内网地址、本机路径和账号，也不逐字引用发起人的话。

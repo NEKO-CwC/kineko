@@ -81,7 +81,8 @@ for (const implicit of [true,false]) {
   test(how+'，改点另一件，后点的坐进去，返回一次就到列表',async open => {
     const v = await start(open,path)
     await remember(v)
-    await v.tap(card(0)); await sleep(90); await v.tap(card(1)); await v.rest()
+    const [a,b] = await v.run((...l) => l.map(q => { const r=lab.box(q); return [r.x+r.w/2,r.y+r.h/2] }),card(0),card(1))
+    await v.twice(a,b,90); await v.rest()
     eq([await origin(v),await v.run(()=>location.search)],[1,'?id=2'],'坐错卡片')
     await back(v); ok(await home(v),'卡片没有各归原处')
   })

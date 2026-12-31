@@ -66,7 +66,8 @@ test('悬停露出的图在点开时不闪',async open=>{
 test('伸出卡片的图在窗外也看得见',async open=>{
   const v=await start(open,'over')
   const before=await colors(v)
-  await play(v,8);await hit(v); await sleep(70)
+  await v.run(()=>{lab.held=false;lab.stage.slow(8);lab.soon(70,()=>{lab.hold();lab.held=true})})
+  await hit(v); await v.p.waitForFunction('lab.held')
   const during=await colors(v)
   ok(before.pink>1000 && during.pink>before.pink*.75,'框外的部分没了',[before,during])
   await finish(v)
@@ -159,8 +160,15 @@ for(const kind of ['tilt','spin']) test('旋转途中同心圆和斜线保持形
     eq(result,[true,true,0],'自转被固定在一帧，或在替身里留下了样式')
   }
   await shot(false)
-  await play(v,4); await hit(v); await sleep(375); await checkSpin(); await shot(true)
-  await v.back(); await sleep(290); await shot(true)
+  const held=()=>v.p.waitForFunction('lab.held')
+  // 圆盘走到半路就停住再拍，不数毫秒：拍得再晚，画面也还是这一格
+  const until=(x,out)=>v.run((x,out)=>{
+    lab.held=false;lab.stage.slow(4)
+    const look=()=>{const r=lab.target.getBoundingClientRect(),c=r.x+r.width/2;if(out?c>x:c<x){lab.hold();lab.held=true}else requestAnimationFrame(look)}
+    requestAnimationFrame(look)
+  },x,out)
+  await until(270,true); await hit(v); await held(); await checkSpin(); await shot(true)
+  await until(245,false); await v.back(); await held(); await shot(true)
   await finish(v); await shot(false)
   eq(await v.run(()=>lab.target===lab.stage.at.body.querySelector('.wheel')),true,'掉头换了节点')
   await hit(v); await v.rest(); await shot(false); await checkSpin()

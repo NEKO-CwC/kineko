@@ -6,6 +6,9 @@ const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..'), [, ,
 
 // 名字：[哪个文件, 原来的, 改成的, 哪一份检查, 检查名字里的几个字]。要改几处的，原来的、改成的都写成一列
 const BAD = {
+  '整页还在眼前也另开一扇窗': ['stage/door.js', '(seen(P) ? null : this.#toward(from, P))', 'this.#toward(from, P)', 'keep', '列表一排好就退回来'],
+  '窗接手时丢掉整页的浓淡': ['stage/door.js', 'paged(F) ? [[veil', 'false ? [[veil', 'keep', '淡进来一成'],
+  '半透明的窗底下一下画实': ['stage/stage.js', 'opacity: this.doors.thick(P)', 'opacity: 1', 'keep', '淡进来一成'],
   '裁切框的拷贝漏算 fixed 定位': ['stage/door.js', 'placeCopy(k ? Z : A, c, copies)', '', 'crops', '走 fixed'],
   '固定宽度换字时不更新裁切框': ['stage/door.js', "if (F.flying && l.some(r => r.type === 'characterData'", "if (false && l.some(r => r.type === 'characterData'", 'crops', '固定宽度'],
   '纯色块与内框相接处露底': ['stage/door.js', 'const extra = fill ? 2 / Math.min(p.w, p.h) : 0', 'const extra = 0', 'paint', '纯色块在两倍'],

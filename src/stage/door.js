@@ -99,6 +99,8 @@ const ride = (l, a = 0, n = 1) => ({
   last = l => l.to ?? l.end ?? l.at(l.rest)
 // 这扇窗眼下在做什么，写在页的 data-k-win 上：开着是空的，往回收是 out，淡掉是 gone
 const mood = F => ({ B: '', S: 'out' })[F.goal] ?? F.goal
+// 整页已经铺在眼前，窗从整页起；不然从卡片起
+const paged = F => F.live === 'B' || F.bare
 // 看上去的底色：自己没写就往外找，找到不透明的为止
 const ground = n => {
   for (; n; n = n.parentElement) {
@@ -773,6 +775,7 @@ export class Doors {
   //   和 P 从同一页里点开的（点错了，改点旁边那张）：撤掉，从眼下退回自己的卡片，新的那扇在它上面开
   //   别的：P 是从它里面那一页点开的，它在下面照旧开完，等着被盖住；P 不是从门里打开的，整扇淡掉
   //   可要回的、垫着它的那一页自己也在收、在淡的（连着退两次）：没有地方可回了，跟着淡掉。不然孤零零停在那，等那一页藏起来才突然没有
+  //   P 还看得见，又不是点了卡片去的：不另找卡片来开。它的脸还坐在里面，从眼下的浓淡接着回来就行
   // grows：这条路是不是“长大”。别的几种，点在卡片上也不开窗
   turn(from, P, by, grows = true) {
     const { s } = this,
@@ -814,7 +817,7 @@ export class Doors {
         }
       }
     }
-    const door = back.length || !grows ? null : (hit ?? this.#toward(from, P)),
+    const door = back.length || !grows ? null : (hit ?? (seen(P) ? null : this.#toward(from, P))),
       Q = door && s.owner(door),
       own =
         Q && Q !== P
@@ -1063,6 +1066,7 @@ export class Doors {
       b.el.attach((b.o = pane), (b.i = pane.firstElementChild))
     }
     F.slide.attach(next.slide, next.slide.firstElementChild)
+    F.veil.attach(next.box, null)
     F.hint = null
     F.slid = false
     for (const n of [...old.panes, old.slide]) {
@@ -1205,6 +1209,11 @@ export class Doors {
     P.loft.append(F.peg)
     F.face = this.#el(F, 'face', F.peg, F.tray, late('peg'))
     F.slide = this.#el(F, 'slide', P.slide, P.slide.firstElementChild, late('peg'))
+    // 幕罩住整扇窗。从整页起的窗，整页的浓淡连着快慢交给它，整页自己归到全浓：底板和脸也在幕下面，不会一下全浓
+    F.veil = this.#el(F, 'veil', P.box, null)
+    const veil = F.veil.cell('opacity'),
+      sheet = P.el.cell('opacity')
+    this.#feed(paged(F) ? [[veil, this.#line(sheet)], [sheet, 1]] : [[veil, 1]])
     // 移到飞行层后，原来的 :hover 和 :focus-within 可能立即消失。先读起点，搬完再比较。
     const fixed = anchors(L.place, F.box)
     // 替身不播 CSS 动画。正在转的图和替身角度不同，不能把这一帧当作悬停样式。
@@ -1739,8 +1748,15 @@ export class Doors {
     return this.over(P) ? 'under' : F?.flying && F.goal === 'B' ? 'in' : null
   }
   over(P) {
-    const l = [...this.faces.values()].filter(F => F.flying && F.goal === 'S' && F.Q === P).map(F => F.P.z)
+    const l = this.#onto(P).map(F => F.P.z)
     return l.length ? Math.min(...l) : 0
+  }
+  #onto(P) {
+    return [...this.faces.values()].filter(F => F.flying && F.goal === 'S' && F.Q === P)
+  }
+  // 正往 P 身上收的窗有多浓。P 在下面照它起步：窗是全浓的，P 就是实的；窗还透着，P 一下画实会从窗里跳出来
+  thick(P) {
+    return Math.max(...this.#onto(P).map(F => this.E.state(F.veil.cell('opacity')).y))
   }
   // 正在走的这一页要不要淡掉。自己的窗还在开的，照旧开；正收着、正淡掉的，只淡里面的内容，不挪。没有窗的，眼前这一页的窗会盖住它，不用淡
   fades(Q) {
@@ -2030,7 +2046,7 @@ export class Doors {
     let from = null
     if (fresh) {
       F.placed = true
-      const small = F.live === 'S' && !F.bare,
+      const small = !paged(F),
         { x, y, w, h } = F[F.live],
         L = F.bare ? { x: 0, y: 0 } : { x, y },
         k = F.squeeze,
@@ -2101,8 +2117,7 @@ export class Doors {
         P.laid &&
         !s.waits(P) &&
         (!guess || E.now() - Math.max(F.since, P.came ?? 0) > PATIENCE * E.rate)
-    if (F.goal === 'gone') F.veil ??= this.#el(F, 'veil', P.box, null)
-    if (F.veil) to(F.veil, { opacity: F.goal === 'gone' ? 0 : 1 })
+    to(F.veil, { opacity: F.goal === 'gone' ? 0 : 1 })
     if (F.goal !== 'gone') {
       if (!hold || F.goal === 'B') for (const b of F.frame) to(b.el, b.at(F.goal === 'S' ? edges(S) : full))
       if (!hold) {

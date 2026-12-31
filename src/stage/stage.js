@@ -1844,7 +1844,7 @@ export class Stage {
     return this.#fit(T, { x: r.x - o.x, y: r.y - o.y, w: r.width, h: r.height })
   }
   // 页进来。正在走的那页又要回来，从眼下的样子接着。备好的页晚一帧再掀开：掀开要画一大片，这一帧先让东西动起来
-  // 装在窗里进来的，只淡进来，不浮；有窗正往它身上收的，它就在下面，一直是实的
+  // 装在窗里进来的，只淡进来，不浮；有窗正往它身上收的，它就在下面，窗有多浓它就从多浓起步
   // first：直接打开网址的头一页，照表上 direct 那一行进场。它是一块地方：里面的内容从那里一圈圈散开（自己那张卡片的位子；没有的，从顶上往下）
   #enter(P, delay, first) {
     const { E, manners: M } = this,
@@ -1896,7 +1896,11 @@ export class Stage {
         P.el,
         this.#lean(
           P,
-          way === 'under' ? home : way ? { ...home, opacity: 0 } : (P.near ?? { ...home, y: M.page, opacity: 0 })
+          way === 'under'
+            ? { ...home, opacity: this.doors.thick(P) }
+            : way
+              ? { ...home, opacity: 0 }
+              : (P.near ?? { ...home, y: M.page, opacity: 0 })
         )
       )
     E.batch(() =>

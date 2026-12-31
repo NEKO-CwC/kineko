@@ -41,6 +41,10 @@ export async function visit(L, url, at = '/', { size, quiet, before } = {}) {
     lab.box = q => { const r = $(q)?.getBoundingClientRect(); return r && { x: r.x, y: r.y, w: r.width, h: r.height } }
     lab.film = (...qs) => { const f = lab.reel = [], n = qs.map($), go = t => { f.push([t, ...n.map((n, i) => { n = n?.isConnected ? n : $(qs[i]); if (!n) return null; const r = n.getBoundingClientRect(); return [r.x, r.y, r.width, r.height, +getComputedStyle(n).opacity] })]); if (lab.reel === f) requestAnimationFrame(go) }; requestAnimationFrame(go) }
     lab.cut = () => { const f = lab.reel; lab.reel = null; return f }
+    // 下一次点击过了 ms 毫秒再做 f，由网页自己计时：浏览器在别的机器上时，外面数的毫秒里混着网络来回
+    lab.soon = (ms, f) => addEventListener('click', e => setTimeout(f, ms - (performance.now() - e.timeStamp)), { once: true, capture: true })
+    // 停在眼下的位置，截图慢一点也还是这一格
+    lab.hold = () => lab.stage.slow(5000)
     // 使用者的节点上不该留下什么：行内样式、我们的动画
     lab.left = () => ({ moving: lab.stage.flow.moving.size, anims: document.getAnimations().filter(a => !a.animationName && !a.transitionProperty).length, wins: document.querySelectorAll('[data-k-win]').length, copies: document.querySelectorAll('[data-k-ghost],[data-k-twin]').length })
   })
@@ -48,7 +52,14 @@ export async function visit(L, url, at = '/', { size, quiet, before } = {}) {
   const still = async (ms = 6000) => { const t = Date.now(); await sleep(60); while (Date.now() - t < ms) { if (!(await run(() => lab.stage.beat || lab.stage.R.raf || lab.stage.doors.busy))) return true; await sleep(40) } return false }
   const rest = async ms => ok(await still(ms), '停不下来', await state())
   const tap = async (q, where = [.5, .5]) => { const at = await run((q, [x, y]) => { const n = lab.stage.at.body?.querySelector(q) ?? document.querySelector(q); if (!n) return null; const r = n.getBoundingClientRect(); return [r.x + r.width * x, r.y + r.height * y] }, q, where); ok(at, '找不到 ' + q, await state()); await p.mouse.click(...at) }
-  return { p, bad, said, run, state, still, rest, tap, film: (...q) => run((...q) => lab.film(...q), ...q), cut: () => run(() => lab.cut()), go: (to, o) => run((to, o) => { navigation.navigate(to, o) }, to, o), back: () => run(() => { history.back() }), forward: () => run(() => { history.forward() }), box: q => run(q => lab.box(q), q), left: () => run(() => lab.left()) }
+  // 在 a 点一下，隔 ms 毫秒在 b 点一下，都是真鼠标：引擎只替真鼠标改认点中的东西。几条命令连着发，不等回话，网络来回才不会加进间隔里
+  // 间隔按网页收到的算。引擎拿换页后 350 毫秒分前后，过了就算点在新页上，所以来晚了要说是白测，不能当成引擎没改过去
+  const twice = async (a, b, ms) => {
+    const c = await p.createCDPSession(), all = [], send = (type, [x, y], o) => all.push(c.send('Input.dispatchMouseEvent', { type, x, y, ...o })), hit = at => { send('mouseMoved', at); for (const type of ['mousePressed', 'mouseReleased']) send(type, at, { button: 'left', clickCount: 1 }) }
+    await run(() => { lab.downs = []; addEventListener('pointerdown', e => { lab.downs.push(e.timeStamp) }, { capture: true }) }); hit(a); await sleep(ms); hit(b); await Promise.all(all); await c.detach()
+    const gap = await run(() => lab.downs[1] - lab.downs[0]); ok(gap < 340, `第二下来晚了，白测：要隔 ${ms} 毫秒，网页收到时隔了`, Math.round(gap)); return gap
+  }
+  return { p, bad, said, run, state, still, rest, tap, twice, film: (...q) => run((...q) => lab.film(...q), ...q), cut: () => run(() => lab.cut()), go: (to, o) => run((to, o) => { navigation.navigate(to, o) }, to, o), back: () => run(() => { history.back() }), forward: () => run(() => { history.forward() }), box: q => run(q => lab.box(q), q), left: () => run(() => lab.left()) }
 }
 // 一段路上每一帧挪了多少（照 16.7 毫秒一帧折算，卡住漏掉的帧不算跳）；k 是片子里第几样
 export const hops = (f, k = 1, axis = 1) => { const l = f.filter(x => x[k]); return l.slice(1).map((x, i) => (x[k][axis] - l[i][k][axis]) / Math.max(16, x[0] - l[i][0]) * 16.7) }

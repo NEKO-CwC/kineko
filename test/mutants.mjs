@@ -6,6 +6,7 @@ const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..'), [, ,
 
 // 名字：[哪个文件, 原来的, 改成的, 哪一份检查, 检查名字里的几个字]。要改几处的，原来的、改成的都写成一列
 const BAD = {
+  '裁切框的拷贝漏算 fixed 定位': ['stage/door.js', 'placeCopy(k ? Z : A, c, copies)', '', 'crops', '走 fixed'],
   '固定宽度换字时不更新裁切框': ['stage/door.js', "if (F.flying && l.some(r => r.type === 'characterData'", "if (false && l.some(r => r.type === 'characterData'", 'crops', '固定宽度'],
   '纯色块与内框相接处露底': ['stage/door.js', 'const extra = fill ? 2 / Math.min(p.w, p.h) : 0', 'const extra = 0', 'paint', '纯色块在两倍'],
   '内框停在起点不跟着画长大': ['stage/door.js', '{ ...b.at({ ...ez, q: w.q[1] }), ...end[1] }', '{ ...b.at({ ...ea, q: w.q[1] }), ...end[1] }', 'crops', '走 big'],

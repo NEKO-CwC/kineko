@@ -10,21 +10,24 @@ const read = (v, shots) => v.run(async l => {
     const b = await createImageBitmap(await (await fetch('data:image/png;base64,' + d)).blob()), W = b.width, H = b.height
     const g = new OffscreenCanvas(W, H).getContext('2d')
     g.drawImage(b, 0, 0)
-    const p = g.getImageData(0, 0, W, H).data, box = () => ({ l: 1e9, t: 1e9, r: -1, b: -1, n: 0 }), M = box(), B = box(), G = box()
+    const p = g.getImageData(0, 0, W, H).data, box = () => ({ l: 1e9, t: 1e9, r: -1, b: -1, n: 0 }), M = box(), B = box(), G = box(), Y = box()
     for (let i = 0; i < p.length; i += 4) {
       const [r, e, u] = [p[i], p[i + 1], p[i + 2]]
       // 紫块上的黄字、黄点也算紫块
       const k = (r > 190 && e < 90 && u > 190) || (r > 190 && e > 190 && u < 90) ? M : r < 70 && e < 70 && u > 200 ? B : r < 60 && e > 130 && u < 60 ? G : null
       if (!k) continue
       const x = (i / 4) % W, y = (i / 4 / W) | 0
+      if (r > 190 && e > 190 && u < 90) {
+        Y.l = Math.min(Y.l, x); Y.r = Math.max(Y.r, x); Y.t = Math.min(Y.t, y); Y.b = Math.max(Y.b, y); Y.n++
+      }
       k.l = Math.min(k.l, x); k.r = Math.max(k.r, x); k.t = Math.min(k.t, y); k.b = Math.max(k.b, y); k.n++
     }
-    out.push([M, B, G])
+    out.push([M, B, G, Y])
   }
   return out
 }, shots)
 
-for (const key of ['thumb', 'big', 'art', 'border', 'words', 'cap', 'tilt']) T.set('内框裁切跟着画走 ' + key, [async open => {
+for (const key of ['thumb', 'big', 'art', 'border', 'words', 'cap', 'tilt', 'fixed']) T.set('内框裁切跟着画走 ' + key, [async open => {
   const v = await open('/?' + key, { size: [1100, 750], quiet: true })
   await v.rest()
   await v.p.waitForFunction(() => [...lab.stage.pages.values()].some(P => P.laid && P.url.pathname === '/view'))
@@ -58,9 +61,14 @@ for (const key of ['thumb', 'big', 'art', 'border', 'words', 'cap', 'tilt']) T.s
   const where = B => ((cx(B) - x) * dx + (cy(B) - y) * dy) / distance2
   for (const [name, rows] of [['点开', go], ['返回', back], ['半路', half]]) {
     let n = 0, bad = 0, most = 0, moving = 0
-    for (const [M, B] of rows) {
+    for (const [M, B, , Y] of rows) {
       ok(B.n >= 60 && M.n > 0, `${name}时看不清蓝点或紫块`, { frame: n, B, M })
       const q = where(B), w = Math.max(...['l', 't', 'r', 'b'].map(k => Math.abs(M[k] - (a[0][k] + (z[0][k] - a[0][k]) * q))))
+      if (key === 'fixed') {
+        // 紫块铺满内框时，单看四条边看不出插图在框里移了位。
+        ok(Y.n > 0 && Math.abs(cx(Y) - cx(M)) <= 4 && Math.abs(cy(Y) - cy(M)) <= 4,
+          `${name}时插图偏离内框中心`, { frame: n, M, Y })
+      }
       if (q > 0.03 && q < 0.97) moving++
       n++; most = Math.max(most, w); if (w > 4) bad++
     }

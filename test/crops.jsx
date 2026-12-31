@@ -14,6 +14,7 @@ const IN = {
   price: <Price />,
   thumb: <img src="/img/magenta-600x400.svg" alt="" />,
   big: <img className="big" src="/img/magenta-600x400.svg" alt="" />,
+  fixed: <div className="pic"><Art /></div>,
   art: <div className="pic"><Art /></div>,
   border: <div className="fill" />,
   cap: null, tilt: <div className="pic"><Art /></div>,

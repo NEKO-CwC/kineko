@@ -571,7 +571,7 @@ function anchors(place, box) {
     out.push([
       node,
       {
-        position: 'absolute',
+        position: css.position,
         right: 'auto',
         bottom: 'auto',
         left: node.offsetLeft - x - place.clientLeft - num(css, 'margin-left') + 'px',
@@ -582,6 +582,11 @@ function anchors(place, box) {
     ])
   }
   return out
+}
+
+// fixed 仍以外层盒子为准。改成 absolute 会多算中间定位元素的偏移。
+function containFixed(host, fixed) {
+  if (fixed.some(([, props]) => props.position === 'fixed')) host.style.contain = 'layout'
 }
 
 // 只让原先伸出卡片的内容越过窗口。正文和底色仍留在窗口里。
@@ -1233,6 +1238,7 @@ export class Doors {
         return state
       })
     F.host = shell(L.place, r.width, r.height, vars)
+    containFixed(F.host, fixed)
     F.tray.append(F.host)
     this.#stand(F, live)
     move(F.host, F.box) // 先放替身再搬走，搬完才量：中间空一下，页会变矮，滚到哪就丢了
@@ -2661,6 +2667,17 @@ export class Doors {
     // 其余内框用平移的盒子裁切。保留 React 管理的原节点，临时隐藏，在盒子里分别画起点和终点的拷贝。
     const home = [A.o, Z.o],
       nodes = r => [...r.querySelectorAll('*')]
+    // 裁切层的平移会改变 fixed 的定位参照。每次分块时，两端各量一次，所有拷贝共用。
+    const layouts = new Map()
+    const placeCopy = (X, host, copies) => {
+      if (!layouts.has(X)) {
+        const all = nodes(X.ghost)
+        layouts.set(X, anchors(X.place, X.ghost).map(([node, props]) => [all.indexOf(node), props]))
+      }
+      const fixed = layouts.get(X)
+      containFixed(host, fixed)
+      for (const [i, props] of fixed) Object.assign(copies[i].style, props)
+    }
     const framed = (key, l, a, z, t, p, q, ca, cz, left, right, turned) => {
       const ea = rim(a, ca, p, A.o, left),
         ez = rim(z, cz, q, Z.o, right),
@@ -2714,7 +2731,9 @@ export class Doors {
             ['top', home[k].y - [A, Z][k].o.y]
           ])
             c.style.setProperty(x, d + 'px', 'important')
-          const n = nodes(c.firstElementChild)[i]
+          const copies = nodes(c.firstElementChild)
+          placeCopy(k ? Z : A, c, copies)
+          const n = copies[i]
           for (const [x, v] of [
             ['overflow', 'visible'],
             ['background', 'none'],
@@ -2780,12 +2799,7 @@ export class Doors {
       F.twin.remove()
       F.twin = null
     } else if (!F.twin.isConnected) {
-      const fixed = anchors(Z.place, Z.ghost)
-      if (fixed.length) {
-        const all = [...Z.ghost.querySelectorAll('*')],
-          copies = twin.querySelectorAll('*')
-        for (const [n, props] of fixed) Object.assign(copies[all.indexOf(n)].style, props)
-      }
+      placeCopy(Z, F.twin, nodes(twin))
       F.tray.append(F.twin)
       tune(F.box, twin)
     }

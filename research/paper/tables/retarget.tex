@@ -1,0 +1,18 @@
+\begin{table}[t]
+  \caption{Displacement that is not explained by the spring when a 1{,}000-pixel motion is reversed after 0.15\,s and the main thread is blocked for a given time in the input handler. Median and largest absolute value of five repetitions (four at 150\ms{}), in pixels, measured on the presented frames at 60\,Hz.}
+  \label{tab:retarget}
+  \footnotesize
+  \begin{tabular}{@{}lrrrrr@{}}
+    \toprule
+    Construction & 0\ms{} & 8\ms{} & 20\ms{} & 50\ms{} & 150\ms{} \\
+    \midrule
+    Start when shown & 32.8 {\scriptsize(33)} & 33.0 {\scriptsize(33)} & 33.0 {\scriptsize(82)} & 125.2 {\scriptsize(125)} & -- \\
+    Explicit start time & 0.3 {\scriptsize(0.5)} & 0.4 {\scriptsize(0.5)} & 0.3 {\scriptsize(57)} & 132.3 {\scriptsize(216)} & -- \\
+    Future commit time & 0.3 {\scriptsize(0.4)} & 0.2 {\scriptsize(0.4)} & 0.2 {\scriptsize(0.2)} & 0.2 {\scriptsize(0.3)} & 384.8 {\scriptsize(462)} \\
+    Added motion, nested element & 0.4 {\scriptsize(0.4)} & 0.4 {\scriptsize(0.4)} & 0.4 {\scriptsize(0.4)} & 0.3 {\scriptsize(0.3)} & 0.3 {\scriptsize(0.3)} \\
+    Added motion, \texttt{translate} beside \texttt{transform} & 0.4 {\scriptsize(0.4)} & 0.4 {\scriptsize(0.4)} & 0.3 {\scriptsize(0.4)} & 0.3 {\scriptsize(0.3)} & 0.3 {\scriptsize(0.3)} \\
+    Added motion, \texttt{composite:add} & 0.4 {\scriptsize(0.5)} & 0.5 {\scriptsize(0.5)} & 0.5 {\scriptsize(26)} & 68.8 {\scriptsize(106)} & -- \\
+    \bottomrule
+  \end{tabular}
+  
+\end{table}

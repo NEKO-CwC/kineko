@@ -1,0 +1,62 @@
+\section{A Late Arrival Is a Change of Destination}
+\label{sec:late}
+
+The systems described in \autoref{sec:related} follow a destination once it has been laid out. The engine does not need a layout to begin. It sends an element towards the best estimate at hand and corrects the course whenever a better one arrives.
+
+\subsection{Destinations are estimates}
+\label{sec:estimates}
+
+The place of an element on a page is its \emph{seat}, an empty box in the page that the ordinary layout positions. Its rectangle is the destination of the element. The engine does not need the rectangle to act; it uses the best estimate at hand:
+
+\begin{enumerate}
+\item \emph{Measured.} The page has been laid out, because it is on the screen or was prepared in the background.
+\item \emph{Remembered.} The page, or another one of the same kind (\texttt{/songs/7} for \texttt{/songs/12}), was visited before. The rectangle recorded then, relative to the scrolled content of the page, is used. Resizing the window erases these records.
+\item \emph{Unknown.} The element does not set out. The clicked element, and the one that the author has marked as the main one, shrink by \ConstAnswer\,\% and return, which acknowledges the click. No direction is guessed.
+\end{enumerate}
+
+If a page has been laid out and contains no seat for an element, the element fades out. The outline of a card that grows into a page needs no seat: every page fills the area of the application, so this destination is known before the page exists, and the outline sets out at the click. The content of the card does need a seat. It sets out for a remembered seat at the click, and for a measured one at the click or after the first frame has been handed over, because its parts have to be matched first (\autoref{sec:growth}). If the seat is unknown, the content stays where it is and waits for the page to be laid out, but only until the first check (\autoref{sec:entry}) after \ConstHold\ms{}. It then sets out for the top left corner of the page, and is corrected when the seat becomes known. The check needs the main thread: if mounting the page blocks it, the outline grows, but the content waits until the block ends (\autoref{sec:eval-door}).
+
+\subsection{One entry for everything that is late}
+\label{sec:entry}
+
+One function, \textsc{Aim}, determines the destinations of all elements in this order. It is called at the click, when the new page has been mounted, and whenever a seat is no longer where it was, because content was inserted, an image was loaded or a size changed; during a motion, the seats are checked every \ConstLook\ms{}. If the destination is the same as before, the motion is left alone; if it differs, the motion is corrected as described in \autoref{sec:motion}. The engine does not distinguish between the reasons. A page that is still being mounted, a page suspended until its data arrives, a notice that pushes the seat down, and a memory that was wrong are the same event: the destination used last is no longer the best estimate. If several elements are to move, the one marked as main or clicked leads, and those still at rest follow \ConstHead{} to \ConstCap\ms{} later; this is a design choice, which we do not evaluate.
+
+\autoref{fig:click} shows one click from \autoref{sec:eval-destination}. The disc was seen to move after \FigGoFirst\ms{}. React mounted the page from \FigBuild{} to \FigSeat\ms{}, and only the layout at the end of this task revealed that the seat was at the top and not at the bottom. The turn was visible after \FigTurn\ms{}; until then the disc moved in the wrong direction.
+
+One path does not lead through \textsc{Aim}: an element that has already taken its seat, and is then pushed by late content, slides together with the block around it. Such a slide is not new; Astryx performs it in the areas that authors have marked~\cite{astryxlayout}. Ours uses the same correction as the other paths, but it is triggered by comparing the layout before and after the arrival, and it has not been examined in recordings.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=13.4cm,height=5.4cm,xmin=-8,xmax=640,ymin=-345,ymax=640,axis x line*=bottom,axis y line*=left,xlabel={Time after the click (ms)},ylabel={Vertical offset (px)},ytick={-300,0,300},yticklabels={{guess},0,{seat}},xtick={0,100,200,300,400,500,600},tick label style={font=\footnotesize},label style={font=\footnotesize},clip=false]
+\addplot[densely dotted,gray] coordinates {(0,300) (640,300)};
+\addplot[densely dotted,gray] coordinates {(0,-300) (640,-300)};
+\addplot[only marks,mark=o,mark size=1.3pt,gray] table[x=t,y=up] {figures/late-wait.dat};
+\addplot[only marks,mark=*,mark size=1.3pt,black] table[x=t,y=up] {figures/late-engine.dat};
+\draw[densely dashed,gray] (axis cs:\FigSeat,-345) -- (axis cs:\FigSeat,610);
+\draw[densely dashed,gray] (axis cs:\FigTurn,-345) -- (axis cs:\FigTurn,480);
+\draw[gray] (axis cs:0,-345) -- (axis cs:0,610);
+\filldraw[fill=black!18,draw=black!60] (axis cs:\FigBuild,545) rectangle (axis cs:\FigSeat,610);
+\node[font=\footnotesize,anchor=west] at (axis cs:\FigSeat,577) {main thread: React mounts \LateCards{} cards, the layout reveals the seat};
+\filldraw[fill=black!4,draw=black!60] (axis cs:\FigGoFirst,415) rectangle (axis cs:\FigTurn,480);
+\filldraw[fill=black!4,draw=black!60] (axis cs:\FigTurn,415) rectangle (axis cs:\FigGoSettled,480);
+\node[font=\scriptsize] at (axis cs:62,447) {to the guess};
+\node[font=\scriptsize] at (axis cs:341,447) {screen: the disc turns and goes to the seat};
+\node[font=\footnotesize,anchor=west] at (axis cs:235,-60) {$\bullet$ sets out at the click (engine)};
+\node[font=\footnotesize,anchor=west,gray] at (axis cs:235,-120) {$\circ$ waits for the seat};
+\end{axis}
+\end{tikzpicture}
+\caption{One click. Every mark is the vertical position of the disc in one presented frame; horizontally, guess and seat agree. Black: the disc sets out for a guess that is wrong by \LateError\px{} and is corrected when the layout is known. Gray: the disc waits for the layout. The gap after the first black mark is a frame that stayed on the screen for two refreshes (\autoref{sec:eval-destination}). Of \LateReps{} takes each, the one with the median time to visible movement is shown. \autoref{sec:evaluation} describes the machine (\LateMachine{}), the version of the engine (\LateVersion{}) and the load (ordinary).}
+\Description{A plot of vertical position over time with two bars above it. The upper bar shows that the main thread is occupied from \FigBuild{} to \FigSeat{} milliseconds after the click. The lower bar shows that the disc moves towards the guess from \FigGoFirst{} milliseconds on and towards the seat from \FigTurn{} milliseconds on. The black marks first descend, then turn without a step and rise to the seat. The gray marks stay at zero until about \FigWaitFirst{} milliseconds and then rise to the seat. Both arrive at about the same time.}
+\label{fig:click}
+\end{figure}
+
+\subsection{The same element on both pages}
+\label{sec:identity}
+
+An element that occurs on several pages is rendered once, outside of them. Every element that can move is rendered inside a box that is the only and constant child of its parent, so that React never inserts, removes or reorders the box itself. When the element sets out, the engine moves this box to a layer above the pages, and when it has come to rest, into its seat, with \texttt{moveBefore}, which preserves its state~\cite{whatwgdom,farolino2024intent}. React is not informed of this. Its later updates concern the nodes inside the box and remain valid, and if the component is unmounted while the box is elsewhere, the engine removes the box. Pages that have been left are kept by React's \texttt{Activity}. Moving a node instead of rendering it again has been done before~\cite{reactreverseportal}; it is a precondition here, not a contribution. As there is only one element, nothing has to be matched or exchanged when the destination changes.
+
+\subsection{What authors write}
+\label{sec:authors}
+
+Authors state which element belongs to which seat, optionally mark one element as the main one, and lay out pages in CSS as they would without movement. For a page that is mounted or laid out late, for data that suspends the whole page (\texttt{use}, \texttt{lazy}), and for content that pushes a seat or anything else, they write nothing. For an image they declare its size. One case needs a mark: if a page first shows a loading state without the seat, this state must carry \texttt{aria-busy="true"}; otherwise the engine concludes that the page has no use for the element.

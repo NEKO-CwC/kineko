@@ -1,0 +1,179 @@
+% Order, staging and staggering of animations. Every entry was opened on 2026-12-24.
+%   Papers: title, authors, venue, pages and DOI from the Crossref record; the passages read are listed in
+%           ../literature/2026-12-24-编排.md.
+%   Web sources: the page or source file in `url` was opened; a year is given only if the page states a date.
+% Already in references.bib and not repeated here: motionlayout, atkins2024viewtransitions, hudson1993animation, chang1993animation.
+
+% --- Data graphics: staging, staggering, recommendation ---------------------
+
+@article{heer2007animated,
+  author    = {Heer, Jeffrey and Robertson, George G.},
+  title     = {Animated Transitions in Statistical Data Graphics},
+  journal   = {IEEE Transactions on Visualization and Computer Graphics},
+  volume    = {13},
+  number    = {6},
+  pages     = {1240--1247},
+  year      = {2007},
+  publisher = {IEEE},
+  doi       = {10.1109/TVCG.2007.70539}
+}
+
+@article{chevalier2014staggered,
+  author    = {Chevalier, Fanny and Dragicevic, Pierre and Franconeri, Steven},
+  title     = {The Not-so-Staggering Effect of Staggered Animated Transitions on Visual Tracking},
+  journal   = {IEEE Transactions on Visualization and Computer Graphics},
+  volume    = {20},
+  number    = {12},
+  pages     = {2241--2250},
+  year      = {2014},
+  publisher = {IEEE},
+  doi       = {10.1109/TVCG.2014.2346424}
+}
+
+@inproceedings{dragicevic2011temporal,
+  author    = {Dragicevic, Pierre and Bezerianos, Anastasia and Javed, Waqas and Elmqvist, Niklas and Fekete, Jean-Daniel},
+  title     = {Temporal Distortion for Animated Transitions},
+  booktitle = {Proceedings of the SIGCHI Conference on Human Factors in Computing Systems},
+  year      = {2011},
+  pages     = {2009--2018},
+  publisher = {ACM},
+  doi       = {10.1145/1978942.1979233}
+}
+
+@article{kim2021gemini,
+  author    = {Kim, Younghoon and Heer, Jeffrey},
+  title     = {{Gemini}: A Grammar and Recommender System for Animated Transitions in Statistical Graphics},
+  journal   = {IEEE Transactions on Visualization and Computer Graphics},
+  volume    = {27},
+  number    = {2},
+  pages     = {485--494},
+  year      = {2021},
+  publisher = {IEEE},
+  doi       = {10.1109/TVCG.2020.3030360}
+}
+
+@inproceedings{kim2021gemini2,
+  author    = {Kim, Younghoon and Heer, Jeffrey},
+  title     = {{Gemini\textsuperscript{2}}: Generating Keyframe-Oriented Animated Transitions Between Statistical Graphics},
+  booktitle = {2021 IEEE Visualization Conference (VIS)},
+  year      = {2021},
+  pages     = {201--205},
+  publisher = {IEEE},
+  doi       = {10.1109/VIS49827.2021.9623291}
+}
+
+@article{crnovrsanin2021staged,
+  author    = {Crnovrsanin, Tarik and {Shilpika} and Chandrasegaran, Senthil and Ma, Kwan-Liu},
+  title     = {Staged Animation Strategies for Online Dynamic Networks},
+  journal   = {IEEE Transactions on Visualization and Computer Graphics},
+  volume    = {27},
+  number    = {2},
+  pages     = {539--549},
+  year      = {2021},
+  publisher = {IEEE},
+  doi       = {10.1109/TVCG.2020.3030385}
+}
+
+% --- User interfaces and layouts: order derived by the system ---------------
+
+@inproceedings{dessart2011adaptivity,
+  author    = {Dessart, Charles-Eric and Genaro Motti, Vivian and Vanderdonckt, Jean},
+  title     = {Showing User Interface Adaptivity by Animated Transitions},
+  booktitle = {Proceedings of the 3rd ACM SIGCHI Symposium on Engineering Interactive Computing Systems},
+  year      = {2011},
+  pages     = {95--104},
+  publisher = {ACM},
+  doi       = {10.1145/1996461.1996501}
+}
+
+@inproceedings{liu2025logomotion,
+  author    = {Liu, Vivian and Kazi, Rubaiat Habib and Wei, Li-Yi and Fisher, Matthew and Langlois, Timothy and Walker, Seth and Chilton, Lydia},
+  title     = {{LogoMotion}: Visually-Grounded Code Synthesis for Creating and Editing Animation},
+  booktitle = {Proceedings of the 2025 CHI Conference on Human Factors in Computing Systems},
+  year      = {2025},
+  pages     = {1--16},
+  publisher = {ACM},
+  doi       = {10.1145/3706598.3714155}
+}
+
+@misc{androidpropagation,
+  author = {{Android Open Source Project}},
+  year   = {n.d.},
+  title  = {{CircularPropagation}.java},
+  url    = {https://raw.githubusercontent.com/aosp-mirror/platform_frameworks_base/master/core/java/android/transition/CircularPropagation.java},
+  note   = {Source file, read together with SidePropagation.java, Transition.java and TransitionManager.java in the same directory. Accessed 2026-12-24}
+}
+
+@misc{androidlayouttransition,
+  author = {{Android Open Source Project}},
+  year   = {n.d.},
+  title  = {{LayoutTransition}.java},
+  url    = {https://raw.githubusercontent.com/aosp-mirror/platform_frameworks_base/master/core/java/android/animation/LayoutTransition.java},
+  note   = {Source file and class documentation. Accessed 2026-12-24}
+}
+
+@misc{windowsanimationmetrics,
+  author = {{Microsoft}},
+  year   = {n.d.},
+  title  = {{AnimationEffectTarget} Enum ({Windows.UI.Core.AnimationMetrics})},
+  url    = {https://learn.microsoft.com/en-us/uwp/api/windows.ui.core.animationmetrics.animationeffecttarget},
+  note   = {Windows documentation, read together with the page on AnimationDescription. Accessed 2026-12-24}
+}
+
+@misc{winjsanimations,
+  author = {{Microsoft}},
+  year   = {n.d.},
+  title  = {{WinJS} Animation Library: Animations.js},
+  url    = {https://raw.githubusercontent.com/winjs/winjs/master/src/js/WinJS/Animations.js},
+  note   = {Source file. Accessed 2026-12-24}
+}
+
+% --- Order written by the author --------------------------------------------
+
+@misc{smil3timing,
+  author = {{W3C}},
+  year   = {2008},
+  title  = {Synchronized Multimedia Integration Language ({SMIL} 3.0): Timing and Synchronization},
+  url    = {https://www.w3.org/TR/SMIL3/smil-timing.html},
+  note   = {W3C Recommendation, 1 December 2008. Accessed 2026-12-24}
+}
+
+@misc{motiontransitions,
+  author = {{Motion}},
+  year   = {n.d.},
+  title  = {Transitions: Orchestration},
+  url    = {https://motion.dev/docs/react-transitions},
+  note   = {Motion for React documentation, read together with stagger.ts in the source repository. Accessed 2026-12-24}
+}
+
+@misc{gsapdistribute,
+  author = {{GSAP}},
+  year   = {n.d.},
+  title  = {{GSAP} core: distribute()},
+  url    = {https://raw.githubusercontent.com/greensock/GSAP/master/src/gsap-core.js},
+  note   = {Source file; the function computes the delays of staggered tweens. Accessed 2026-12-24}
+}
+
+@misc{flutterstaggered,
+  author = {{Flutter}},
+  year   = {n.d.},
+  title  = {Staggered animations},
+  url    = {https://docs.flutter.dev/ui/animations/staggered-animations},
+  note   = {Flutter documentation. Accessed 2026-12-24}
+}
+
+@misc{materialchoreography,
+  author = {{Google}},
+  year   = {n.d.},
+  title  = {Material Design: Choreography},
+  url    = {https://m1.material.io/motion/choreography.html},
+  note   = {Material Design 1 guidelines; the page states that they are no longer maintained. Accessed 2026-12-24}
+}
+
+@misc{carbonchoreography,
+  author = {{IBM}},
+  year   = {n.d.},
+  title  = {Carbon Design System: Motion choreography},
+  url    = {https://carbondesignsystem.com/elements/motion/choreography/},
+  note   = {Accessed 2026-12-24}
+}

@@ -1,4 +1,6 @@
 .DS_Store
 node_modules/
 原话.md
-research/paper*/
+research/paper-v*/
+research/paper/论断对照.md
+research/paper/骨架.md

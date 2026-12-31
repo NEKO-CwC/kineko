@@ -1,0 +1,8 @@
+\section{Implementation}
+\label{sec:implementation}
+
+The \emph{kernel} (\KernelLines{} lines, \KernelKB\,kB of source text with comments) computes motion, hands it to the browser and keeps a \emph{record} of the terms of every motion with their start times. The \emph{stage} (\StageLines{} lines, \StageKB\,kB) manages pages, seats and growing cards. A binding of \LayerLines{} lines (\LayerKB\,kB) connects both to React. The engine needs React~19.2 for \texttt{Activity} and Chrome~133 for \texttt{moveBefore}, and it has been tested in Chrome only.
+
+The stage intercepts the \texttt{navigate} event of the browser's Navigation API. In the same task it exchanges the current page, lifts the elements that move, calls \textsc{Aim} and hands the animations to the browser; in \autoref{sec:eval-kinds}, \textsc{Aim} took \KindAim\ms{} for this in the median, depending on the page, and \KindAimSlow\ms{} with a slowed main thread. What the checks every \ConstLook\ms{} cost during a movement has not been measured. Only when this frame has been handed over does the stage ask React to mount the new page, in a transition, which React can divide into slices~\cite{react18}. The last component of the page reports in its layout effect that the page has been mounted; the stage then measures the seats and calls \textsc{Aim} again. \autoref{app:implementation} states which pages are prepared.
+
+The kernel was changed in response to the following measurements, and we give its version with every result. Up to version 5, the replacement for sizes, opacity and elements with one box was written in the event handler; since version 6, immediately before the frame is handed over. This introduced a fault, which version 8 corrects (\autoref{sec:eval-door}).

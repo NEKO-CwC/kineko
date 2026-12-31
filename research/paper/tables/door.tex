@@ -1,0 +1,26 @@
+\begin{table}[t]
+  \caption{A card that becomes a page (engine: kernel version 8; M2, real window), at normal speed (5 takes per cell) and with the engine slowed 5 times (3 takes). \emph{Outline} and \emph{cover}: largest distance in any frame between an edge as displayed and as computed by the engine, in pixels; medians over the takes with the largest take in brackets, values beyond the limit of 2\px{} in bold. \emph{Growth}: milliseconds from the click until a frame shows the outline moved by 2\px{}.}
+  \label{tab:door}
+  \footnotesize
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabular}{@{}lrrrrrr@{}}
+    \toprule
+     & \multicolumn{2}{c}{Outline} & \multicolumn{2}{c}{Cover} & \multicolumn{2}{c}{Growth} \\
+    \cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(l){6-7}
+    Sequence & $1\times$ & $5\times$ & $1\times$ & $5\times$ & $1\times$ & $5\times$ \\
+    \midrule
+    Open; a notice pushes the seat down on the way & 1.5 {\scriptsize(1.5)} & 1.5 {\scriptsize(1.5)} & 0.7 {\scriptsize(0.8)} & 0.7 {\scriptsize(0.8)} & 45.8 {\scriptsize(46.9)} & 56.1 {\scriptsize(58.1)} \\
+    Open, return after 140\ms{} & 0.7 {\scriptsize(0.8)} & 0.7 {\scriptsize(0.8)} & 0.7 {\scriptsize(0.7)} & 0.6 {\scriptsize(0.7)} & 41.7 {\scriptsize(46.6)} & 63.6 {\scriptsize(64.4)} \\
+    Page mounted 300\ms{} late & 1.4 {\scriptsize(1.5)} & 1.5 {\scriptsize(1.5)} & 0.7 {\scriptsize(0.8)} & 0.9 {\scriptsize(0.9)} & 27.0 {\scriptsize(31.6)} & 56.9 {\scriptsize(62.9)} \\
+    Blocked for 110\ms{}, then the seat moves & 1.5 {\scriptsize(1.5)} & 1.5 {\scriptsize(1.5)} & 1.0 {\scriptsize(1.1)} & 1.6 {\scriptsize(1.7)} & 39.1 {\scriptsize(40.3)} & 56.5 {\scriptsize(64.7)} \\
+    Open a second card from within the first, return: first &  &  & 1.5 {\scriptsize(1.7)} & 1.6 {\scriptsize(1.7)} &  &  \\
+    Open a second card from within the first, return: second &  &  & 0.9 {\scriptsize(1.1)} & 1.2 {\scriptsize(1.4)} &  &  \\
+    Return and forward, five changes in 0.7\,s: first &  &  & 1.4 {\scriptsize(1.5)} & 1.3 {\scriptsize(1.7)} &  &  \\
+    Return and forward, five changes in 0.7\,s: second &  &  & 1.4 {\scriptsize(1.5)} & 1.5 {\scriptsize(1.7)} &  &  \\
+    \multicolumn{7}{@{}l}{\emph{Added after the plan}} \\
+    Return after 140\ms{}, blocked for 100\ms{} & 0.7 {\scriptsize(0.7)} & 0.7 {\scriptsize(0.7)} & 0.7 {\scriptsize\textbf{(3.5)}} & 0.7 {\scriptsize(0.7)} & 36.3 {\scriptsize(45.3)} & 56.6 {\scriptsize(64.5)} \\
+    Three changes, blocked for 90\ms{} at the last & -- & -- & 0.7 {\scriptsize(0.7)} & 0.8 {\scriptsize(0.8)} & -- & -- \\
+    \bottomrule
+  \end{tabular}
+  
+\end{table}

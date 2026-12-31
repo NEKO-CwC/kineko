@@ -1,0 +1,21 @@
+\begin{table}[t]
+  \caption{Residual cost at input for each state in which a target page of 2{,}500 elements can wait. Medians in milliseconds, with minimum and maximum. \emph{Memory} is the additional tile memory held at rest, in MB; \emph{preparation} the longest task at rest when the page is prepared without slicing.}
+  \label{tab:ladder}
+  \footnotesize
+  \begin{tabular}{@{}lrrrrrr@{}}
+    \toprule
+    State before input & First frame & Longest task & Layout & Tiles & Memory & Preparation \\
+    \midrule
+    Absent, inserted on input & 92.8 {\scriptsize(76.4--94.3)} & 87.8 & 79.4 & 5 & 0 & 0.4 \\
+    In the document, \texttt{display:none} & 94.3 {\scriptsize(87.3--95.3)} & 88.6 & 80.4 & 5 & 0 & 0.4 \\
+    Laid out, \texttt{content-visibility:hidden} & 24.7 {\scriptsize(23.0--27.2)} & 10.2 & 0.2 & 5 & 0 & 88.0 \\
+    Laid out, \texttt{visibility:hidden} & 25.6 {\scriptsize(10.3--27.9)} & 11.1 & 0.0 & 5 & 0 & 87.9 \\
+    Painted, covered by the current page & 16.1 {\scriptsize(15.1--19.7)} & 5.0 & 0.0 & 9 & 36 & 88.3 \\
+    On top, opacity 0.001 & 8.6 {\scriptsize(8.3--21.7)} & 3.8 & 0.0 & 0 & 20 & 90.3 \\
+    As above, outside the viewport & 19.9 {\scriptsize(17.6--20.9)} & 3.6 & 0.0 & 9 & 17 & 89.1 \\
+    On top, opacity 0.001, animations paused & 14.4 {\scriptsize(10.2--21.9)} & 0.7 & 0.0 & 0 & 20 & 88.6 \\
+    On top, opacity 0 & 18.9 {\scriptsize(17.7--23.5)} & 3.5 & 0.0 & 5 & 0 & 77.9 \\
+    \bottomrule
+  \end{tabular}
+  
+\end{table}

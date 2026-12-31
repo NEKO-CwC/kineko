@@ -1,0 +1,445 @@
+% Every entry was checked on 2026-12-24.
+%   Papers: title, authors, venue, pages and DOI from the Crossref record of the DOI,
+%           or from the page named in `url` when there is no DOI.
+%   Web sources: the page in `url` was opened; a year is given only if the page states a date.
+
+% ---------------------------------------------------------------------------
+% Speculation and work ahead of input
+% ---------------------------------------------------------------------------
+
+@inproceedings{outatime,
+  author    = {Lee, Kyungmin and Chu, David and Cuervo, Eduardo and Kopf, Johannes and Degtyarev, Yury and Grizan, Sergey and Wolman, Alec and Flinn, Jason},
+  title     = {Outatime: Using Speculation to Enable Low-Latency Continuous Interaction for Mobile Cloud Gaming},
+  booktitle = {Proceedings of the 13th Annual International Conference on Mobile Systems, Applications, and Services},
+  year      = {2015},
+  pages     = {151--165},
+  publisher = {ACM},
+  doi       = {10.1145/2742647.2742656}
+}
+
+@inproceedings{mickens2010crom,
+  author    = {Mickens, James and Elson, Jeremy and Howell, Jon and Lorch, Jay},
+  title     = {Crom: Faster Web Browsing Using Speculative Execution},
+  booktitle = {7th USENIX Symposium on Networked Systems Design and Implementation (NSDI 10)},
+  year      = {2010},
+  publisher = {USENIX Association},
+  url       = {https://www.usenix.org/conference/nsdi10-0/crom-faster-web-browsing-using-speculative-execution}
+}
+
+@inproceedings{feng2019pes,
+  author    = {Feng, Yu and Zhu, Yuhao},
+  title     = {{PES}: Proactive Event Scheduling for Responsive and Energy-Efficient Mobile Web Computing},
+  booktitle = {Proceedings of the 46th International Symposium on Computer Architecture},
+  year      = {2019},
+  pages     = {66--78},
+  publisher = {ACM},
+  doi       = {10.1145/3307650.3322248}
+}
+
+@inproceedings{wang2025mapp,
+  author    = {Wang, Run and Herman, Zach and Brocanelli, Marco and Wang, Xiaorui},
+  title     = {{Mapp}: Predictive {UI} View Pre-Caching for Improving the Responsiveness of Mobile Apps},
+  booktitle = {2025 IEEE/ACM 33rd International Symposium on Quality of Service (IWQoS)},
+  year      = {2025},
+  pages     = {1--10},
+  publisher = {IEEE},
+  doi       = {10.1109/IWQoS65803.2025.11265768}
+}
+
+@inproceedings{wu2025dvsync,
+  author    = {Wu, Yuanpei and Du, Dong and Xu, Chao and Xia, Yubin and Fu, Ming and Zang, Binyu and Chen, Haibo},
+  title     = {{D-VSync}: Decoupled Rendering and Displaying for Smartphone Graphics},
+  booktitle = {Proceedings of the 30th ACM International Conference on Architectural Support for Programming Languages and Operating Systems, Volume 1},
+  year      = {2025},
+  pages     = {326--341},
+  publisher = {ACM},
+  doi       = {10.1145/3669940.3707235}
+}
+
+@misc{pollard2022prerender,
+  author = {Pollard, Barry},
+  title  = {Prerender pages in {Chrome} for instant page navigations},
+  year   = {2022},
+  url    = {https://developer.chrome.com/docs/web-platform/prerender-pages},
+  note   = {Chrome for Developers. Last updated 2026-11-13. Accessed 2026-12-24}
+}
+
+@misc{reactactivity,
+  author = {{React}},
+  year   = {n.d.},
+  title  = {{\textless}{Activity}{\textgreater}},
+  url    = {https://react.dev/reference/react/Activity},
+  note   = {React reference documentation. Accessed 2026-12-24}
+}
+
+% ---------------------------------------------------------------------------
+% Frame-time variability, latency perception, metrics
+% ---------------------------------------------------------------------------
+
+@inproceedings{liu2023framerate,
+  author    = {Liu, Shengmei and Kuwahara, Atsuo and Scovell, James J and Claypool, Mark},
+  title     = {The Effects of Frame Rate Variation on Game Player Quality of Experience},
+  booktitle = {Proceedings of the 2023 CHI Conference on Human Factors in Computing Systems},
+  year      = {2023},
+  pages     = {1--10},
+  publisher = {ACM},
+  doi       = {10.1145/3544548.3580665}
+}
+
+@inproceedings{ng2012lowlatency,
+  author    = {Ng, Albert and Lepinski, Julian and Wigdor, Daniel and Sanders, Steven and Dietz, Paul},
+  title     = {Designing for Low-Latency Direct-Touch Input},
+  booktitle = {Proceedings of the 25th Annual ACM Symposium on User Interface Software and Technology},
+  year      = {2012},
+  pages     = {453--464},
+  publisher = {ACM},
+  doi       = {10.1145/2380116.2380174}
+}
+
+@inproceedings{jota2013fast,
+  author    = {Jota, Ricardo and Ng, Albert and Dietz, Paul and Wigdor, Daniel},
+  title     = {How Fast is Fast Enough? A Study of the Effects of Latency in Direct-Touch Pointing Tasks},
+  booktitle = {Proceedings of the SIGCHI Conference on Human Factors in Computing Systems},
+  year      = {2013},
+  pages     = {2291--2300},
+  publisher = {ACM},
+  doi       = {10.1145/2470654.2481317}
+}
+
+@misc{bakhshinategh2021smoothness,
+  author = {Bakhshinategh, Behdad and Ross, Jonathan and Mocny, Michal},
+  title  = {Towards an animation smoothness metric},
+  year   = {2021},
+  url    = {https://web.dev/articles/smoothness},
+  note   = {web.dev. Last updated 2021-11-03. Accessed 2026-12-24}
+}
+
+@misc{rail2020,
+  author = {{web.dev}},
+  title  = {Measure performance with the {RAIL} model},
+  year   = {2020},
+  url    = {https://web.dev/articles/rail},
+  note   = {Last updated 2020-06-10. Accessed 2026-12-24}
+}
+
+% ---------------------------------------------------------------------------
+% Budgeted and cooperative scheduling
+% ---------------------------------------------------------------------------
+
+@misc{w3cidlecallback,
+  author = {{W3C}},
+  title  = {{requestIdleCallback()}: Cooperative Scheduling of Background Tasks},
+  year   = {2026},
+  url    = {https://www.w3.org/TR/requestidlecallback/},
+  note   = {W3C Working Draft, 11 December 2026. Accessed 2026-12-24}
+}
+
+@misc{haseley2025scheduling,
+  author = {Haseley, Scott},
+  title  = {Prioritized Task Scheduling},
+  year   = {2025},
+  url    = {https://wicg.github.io/scheduling-apis/},
+  note   = {WICG Draft Community Group Report, 30 May 2025. Accessed 2026-12-24}
+}
+
+@misc{react18,
+  author = {{The React Team}},
+  title  = {{React} v18.0},
+  year   = {2022},
+  url    = {https://react.dev/blog/2022/03/29/react-v18},
+  note   = {React Blog, 29 March 2022. Accessed 2026-12-24}
+}
+
+@inproceedings{degenbaev2016idle,
+  author    = {Degenbaev, Ulan and Eisinger, Jochen and Ernst, Manfred and McIlroy, Ross and Payer, Hannes},
+  title     = {Idle Time Garbage Collection Scheduling},
+  booktitle = {Proceedings of the 37th ACM SIGPLAN Conference on Programming Language Design and Implementation},
+  year      = {2016},
+  pages     = {570--583},
+  publisher = {ACM},
+  doi       = {10.1145/2908080.2908106}
+}
+
+@misc{sodium,
+  author = {{CaffeineMC}},
+  year   = {n.d.},
+  title  = {Sodium},
+  url    = {https://github.com/CaffeineMC/sodium},
+  note   = {Source repository; see \texttt{RenderSectionManager} and issue 691, ``Chunk building should attempt to maintain a certain frame time target'' (2021). Accessed 2026-12-24}
+}
+
+@misc{osuframework,
+  author = {{ppy}},
+  year   = {n.d.},
+  title  = {osu!framework: A game framework written with osu! in mind},
+  url    = {https://github.com/ppy/osu-framework},
+  note   = {Source repository; see \texttt{Renderer.cs}. Accessed 2026-12-24}
+}
+
+@misc{unrealpso,
+  author = {{Epic Games}},
+  year   = {n.d.},
+  title  = {{PSO} Precaching for {Unreal Engine}},
+  url    = {https://dev.epicgames.com/documentation/en-us/unreal-engine/pso-precaching-for-unreal-engine},
+  note   = {Unreal Engine 5.9 Documentation. Accessed 2026-12-24}
+}
+
+@inproceedings{funkhouser1993adaptive,
+  author    = {Funkhouser, Thomas A. and S{\'e}quin, Carlo H.},
+  title     = {Adaptive Display Algorithm for Interactive Frame Rates During Visualization of Complex Virtual Environments},
+  booktitle = {Proceedings of the 20th Annual Conference on Computer Graphics and Interactive Techniques},
+  year      = {1993},
+  pages     = {247--254},
+  publisher = {ACM},
+  doi       = {10.1145/166117.166149}
+}
+
+@article{liu1991imprecise,
+  author    = {Liu, J. W. S. and Lin, K.-J. and Shih, W.-K. and Yu, A. C.-s. and Chung, J.-Y. and Zhao, W.},
+  title     = {Algorithms for Scheduling Imprecise Computations},
+  journal   = {Computer},
+  volume    = {24},
+  number    = {5},
+  pages     = {58--68},
+  year      = {1991},
+  publisher = {IEEE},
+  doi       = {10.1109/2.76287}
+}
+
+@inproceedings{lehoczky1992slack,
+  author    = {Lehoczky, J. P. and Ramos-Thuel, S.},
+  title     = {An Optimal Algorithm for Scheduling Soft-Aperiodic Tasks in Fixed-Priority Preemptive Systems},
+  booktitle = {Proceedings Real-Time Systems Symposium},
+  year      = {1992},
+  pages     = {110--123},
+  publisher = {IEEE Computer Society Press},
+  doi       = {10.1109/REAL.1992.242671}
+}
+
+@article{buttazzo2002elastic,
+  author    = {Buttazzo, G. C. and Lipari, G. and Caccamo, M. and Abeni, L.},
+  title     = {Elastic Scheduling for Flexible Workload Management},
+  journal   = {IEEE Transactions on Computers},
+  volume    = {51},
+  number    = {3},
+  pages     = {289--302},
+  year      = {2002},
+  publisher = {IEEE},
+  doi       = {10.1109/12.990127}
+}
+
+% ---------------------------------------------------------------------------
+% Web animation systems, layout and rendering pipelines
+% ---------------------------------------------------------------------------
+
+@misc{lewis2015flip,
+  author = {Lewis, Paul},
+  title  = {{FLIP} Your Animations},
+  year   = {2015},
+  url    = {https://aerotwist.com/blog/flip-your-animations/},
+  note   = {Published 11 February 2015. Accessed 2026-12-24}
+}
+
+@misc{lewis2017expand,
+  author = {Lewis, Paul and McGruer, Stephen},
+  title  = {Building performant expand \& collapse animations},
+  year   = {2017},
+  url    = {https://developer.chrome.com/blog/performant-expand-and-collapse},
+  note   = {Chrome for Developers blog. Last updated 2017-03-23. Accessed 2026-12-24}
+}
+
+@misc{birtles2023webanimations,
+  author = {Birtles, Brian and Flack, Robert and McGruer, Stephen and Quint, Antoine},
+  title  = {Web Animations},
+  year   = {2023},
+  url    = {https://www.w3.org/TR/web-animations-1/},
+  note   = {W3C Working Draft, 5 June 2023. Accessed 2026-12-24}
+}
+
+@misc{atkins2024viewtransitions,
+  author = {Atkins-Bittner, Tab and Archibald, Jake and Sagar, Khushal},
+  title  = {{CSS} View Transitions Module Level 1},
+  year   = {2024},
+  url    = {https://www.w3.org/TR/css-view-transitions-1/},
+  note   = {W3C Candidate Recommendation Draft, 28 March 2024. Accessed 2026-12-24}
+}
+
+@misc{motionlayout,
+  author = {{Motion}},
+  year   = {n.d.},
+  title  = {Layout Animation},
+  url    = {https://motion.dev/docs/react-layout-animations},
+  note   = {Motion for React documentation. Accessed 2026-12-24}
+}
+
+@misc{gsapflip,
+  author = {{GSAP}},
+  year   = {n.d.},
+  title  = {Flip},
+  url    = {https://gsap.com/docs/v3/Plugins/Flip/},
+  note   = {GSAP v3 documentation. Accessed 2026-12-24}
+}
+
+@inproceedings{meyerovich2010fast,
+  author    = {Meyerovich, Leo A. and Bodik, Rastislav},
+  title     = {Fast and Parallel Webpage Layout},
+  booktitle = {Proceedings of the 19th International Conference on World Wide Web},
+  year      = {2010},
+  pages     = {711--720},
+  publisher = {ACM},
+  doi       = {10.1145/1772690.1772763}
+}
+
+@inproceedings{anderson2016servo,
+  author    = {Anderson, Brian and Bergstrom, Lars and Goregaokar, Manish and Matthews, Josh and McAllister, Keegan and Moffitt, Jack and Sapin, Simon},
+  title     = {Engineering the {Servo} Web Browser Engine Using {Rust}},
+  booktitle = {Proceedings of the 38th International Conference on Software Engineering Companion},
+  year      = {2016},
+  pages     = {81--89},
+  publisher = {ACM},
+  doi       = {10.1145/2889160.2889229}
+}
+
+@article{kirisame2025spineless,
+  author    = {Kirisame, Marisa and Wang, Tiezhi and Panchekha, Pavel},
+  title     = {Spineless Traversal for Layout Invalidation},
+  journal   = {Proceedings of the ACM on Programming Languages},
+  volume    = {9},
+  number    = {PLDI},
+  pages     = {1791--1813},
+  year      = {2025},
+  publisher = {ACM},
+  doi       = {10.1145/3729322}
+}
+
+@misc{pretext,
+  author = {{chenglou}},
+  year   = {n.d.},
+  title  = {Pretext: Fast, accurate \& comprehensive text measurement \& layout},
+  url    = {https://github.com/chenglou/pretext},
+  note   = {Source repository. Accessed 2026-12-24}
+}
+
+% ---------------------------------------------------------------------------
+% Interruptible and continuous motion
+% ---------------------------------------------------------------------------
+
+@inproceedings{chang1993animation,
+  author    = {Chang, Bay-Wei and Ungar, David},
+  title     = {Animation: From Cartoons to the User Interface},
+  booktitle = {Proceedings of the 6th Annual ACM Symposium on User Interface Software and Technology},
+  year      = {1993},
+  pages     = {45--55},
+  publisher = {ACM},
+  doi       = {10.1145/168642.168647}
+}
+
+@inproceedings{hudson1993animation,
+  author    = {Hudson, Scott E. and Stasko, John T.},
+  title     = {Animation Support in a User Interface Toolkit: Flexible, Robust, and Reusable Abstractions},
+  booktitle = {Proceedings of the 6th Annual ACM Symposium on User Interface Software and Technology},
+  year      = {1993},
+  pages     = {57--67},
+  publisher = {ACM},
+  doi       = {10.1145/168642.168648}
+}
+
+@misc{reach2017signals,
+  author        = {Reach, Andrew McCaleb and North, Chris},
+  title         = {The Signals and Systems Approach to Animation},
+  year          = {2017},
+  eprint        = {1703.00521},
+  archiveprefix = {arXiv},
+  doi           = {10.48550/arXiv.1703.00521},
+  url           = {https://arxiv.org/abs/1703.00521}
+}
+
+@article{reach2019zooming,
+  author    = {Reach, Andrew McCaleb and North, Chris},
+  title     = {Smooth, Efficient, and Interruptible Zooming and Panning},
+  journal   = {IEEE Transactions on Visualization and Computer Graphics},
+  volume    = {25},
+  number    = {2},
+  pages     = {1421--1434},
+  year      = {2019},
+  publisher = {IEEE},
+  doi       = {10.1109/TVCG.2018.2800013}
+}
+
+@misc{apple2018fluid,
+  author = {{Apple}},
+  title  = {Designing Fluid Interfaces},
+  year   = {2018},
+  url    = {https://developer.apple.com/videos/play/wwdc2018/803/},
+  note   = {WWDC 2018, session 803 (video and transcript). Accessed 2026-12-24}
+}
+
+@inproceedings{karaman2011anytime,
+  author    = {Karaman, Sertac and Walter, Matthew R. and Perez, Alejandro and Frazzoli, Emilio and Teller, Seth},
+  title     = {Anytime Motion Planning Using the {RRT*}},
+  booktitle = {2011 IEEE International Conference on Robotics and Automation},
+  year      = {2011},
+  pages     = {1478--1483},
+  publisher = {IEEE},
+  doi       = {10.1109/ICRA.2011.5980479}
+}
+
+@misc{wilson2013clocks,
+  author = {Wilson, Chris},
+  title  = {A tale of two clocks},
+  year   = {2013},
+  url    = {https://web.dev/articles/audio-scheduling},
+  note   = {web.dev. Last updated 2013-01-09. Accessed 2026-12-24}
+}
+
+% ---------------------------------------------------------------------------
+% Measurement tools
+% ---------------------------------------------------------------------------
+
+@misc{puppeteer,
+  author = {{Puppeteer}},
+  year   = {n.d.},
+  title  = {Puppeteer: {JavaScript} {API} for {Chrome} and {Firefox}},
+  url    = {https://pptr.dev/},
+  note   = {Source at \url{https://github.com/puppeteer/puppeteer}. Accessed 2026-12-24}
+}
+
+@misc{macmon,
+  author = {{vladkens}},
+  year   = {n.d.},
+  title  = {macmon: Real-time system monitor for {Apple Silicon} {Macs}},
+  url    = {https://github.com/vladkens/macmon},
+  note   = {Source repository. Accessed 2026-12-24}
+}
+
+@misc{presentmon,
+  author = {{GameTechDev}},
+  year   = {n.d.},
+  title  = {{PresentMon}: Capture and analyze the high-level performance characteristics of graphics applications on {Windows}},
+  url    = {https://github.com/GameTechDev/PresentMon},
+  note   = {Source repository. Accessed 2026-12-24}
+}
+
+@misc{pinpoint,
+  author = {{Catapult Project}},
+  year   = {n.d.},
+  title  = {Pinpoint: Regression Explorer},
+  url    = {https://github.com/catapult-project/catapult/tree/main/dashboard/dashboard/pinpoint},
+  note   = {Source repository. Accessed 2026-12-24}
+}
+
+@misc{tachometer,
+  author = {{Google}},
+  year   = {n.d.},
+  title  = {Tachometer: Statistically rigorous benchmark runner for the web},
+  url    = {https://github.com/google/tachometer},
+  note   = {Source repository. Accessed 2026-12-24}
+}
+
+@misc{osugame,
+  author = {{ppy}},
+  year   = {n.d.},
+  title  = {osu!: Rhythm is just a click away},
+  url    = {https://github.com/ppy/osu/tree/2684b57ed98aa6b1439caf72923d07753188566e},
+  note   = {Source repository, revision 2684b57. Accessed 2026-12-22}
+}

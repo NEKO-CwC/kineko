@@ -1,0 +1,18 @@
+\begin{table}[t]
+  \caption{Undoing a transition: cancelling 40 animations, demoting 40 layers and removing 30 nodes. Medians of four repetitions; the last column is a maximum.}
+  \label{tab:cleanup}
+  \footnotesize
+  \begin{tabular}{@{}lrrrr@{}}
+    \toprule
+    Schedule & Longest frame (ms) & Raster tiles & Finished after (ms) & Click delay (ms) \\
+    \midrule
+    Nothing to undo & 2.5 & 0 & 0 & 0.9 \\
+    All at once & 5.1 & 4 & 0 & 5.8 \\
+    Slices of 1.5\ms{} per frame & 5.4 & 4 & 1 & 5.0 \\
+    Eight operations per frame & 3.2 & 16 & 225 & 21.3 \\
+    Background task & 4.9 & 4 & 2 & 3.0 \\
+    Layers kept, values changed & 3.5 & 0 & 0 & 3.4 \\
+    \bottomrule
+  \end{tabular}
+  
+\end{table}

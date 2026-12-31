@@ -1,0 +1,8 @@
+\section{Background: Between a Click and the First Frame}
+\label{sec:background}
+
+Chrome produces a frame in two places. The \emph{main thread} runs scripts and computes styles, layout and painting. The \emph{compositor} assembles the layers and can move, scale and fade them on its own, but only by animations given in full.
+
+A click that opens a large page keeps the main thread busy at the moment when something should start to move. In a page written in idiomatic React, a click that sent a disc across the window and mounted \MountCards{} cards occupied it for \MountMain\ms{} (\MountMainMin{} to \MountMainMax\ms{} in \MountReps{} repetitions, \autoref{tab:setup}): \MountScript\ms{} of script, \MountStyle\ms{} of style, \MountLayout\ms{} of layout, \MountPaint\ms{} of paint and \MountRest\ms{} of other work. The disc was seen to move after \MountVisible\ms{}, although its destination was a constant in the program.
+
+Movement that is to continue during such a task has to be written down in full when it starts, and so does every change of its destination. A value that a script changes in every frame stops with the main thread, and cost \LiveS\ms{} of it per frame when \LiveFew{} elements followed it; an animation handed over in full cost at most \LiveComposited\ms{}.

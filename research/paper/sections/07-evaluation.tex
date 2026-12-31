@@ -1,0 +1,41 @@
+\section{Evaluation}
+\label{sec:evaluation}
+
+We ask whether a correction is free of jumps when it comes from a busy main thread, how early an element sets out for each kind of lateness, whether a growing card can be corrected in the same way, and what this costs. The criteria were written into the evaluation scripts before the recordings and not changed afterwards (\autoref{tab:criteria}); in one experiment, two definitions used by the instrument were corrected after the first recordings (\autoref{app:instruments}). Not all criteria were met. A frame is called \emph{held} if it stays on the screen for two refreshes or more while the element should be moving.
+
+\begin{table}[t]
+\caption{Criteria fixed before the recordings, and their outcomes. Every take has to meet a criterion.}
+\label{tab:criteria}
+\footnotesize
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{6.3cm}@{}}
+\toprule
+ & Criterion & Outcome \\
+\midrule
+\multicolumn{3}{@{}l}{\emph{Destination corrected during mounting (\autoref{sec:eval-destination}; kernel version \LateVersion{}, \LateMachine{})}} \\
+A1 & No jump of more than \LimitJump\px{} & \LateJumpOutcome{} \\
+A2 & No frame held a refresh longer than when the seat is known at the click & \LateHeldOutcome{} \\
+A3 & Movement visible within \LimitVisible\ms{} (ordinary load only) & \LateVisibleOutcome{} \\
+\multicolumn{3}{@{}l}{\emph{Four kinds of lateness (\autoref{sec:eval-kinds}; kernel version \KindVersion{}, \KindMachine{})}} \\
+B1 & Any reaction visible within \LimitVisible\ms{} (ordinary load only) & \KindFirstOutcome{} \\
+B2 & Every frame within \LimitJump\px{} of the computed position & \KindOffOutcome{} \\
+B3 & Once in motion, no frame held for more than two refreshes & \KindHeldOutcome{} \\
+B4 & Same node, visible in every frame, at rest within \LimitEnd\px{} of the seat & \KindSameOutcome{} \\
+\multicolumn{3}{@{}l}{\emph{Card that grows into a page (\autoref{sec:eval-door}; kernel version \DoorVersion{}, \DoorMachine{})}} \\
+C1 & All edges of outline and cover within \LimitJump\px{} of the computed position & \DoorPlannedOutcome{} \\
+ & \quad in a sequence added later, version 5 & \DoorOldOutcome{} \\
+ & \quad in the same sequence, version \DoorNewVersion{} & \DoorNewOutcome{} \\
+ & \quad in a second added sequence, version 7 & \DoorBackOutcome{} \\
+ & \quad in the same sequence, version 8 & \DoorBackFixedOutcome{} \\
+C2 & Page mounted \DoorLateBy\ms{} late: the outline grows within \LimitVisible\ms{} & \DoorLateOutcome{} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+All recordings were made with Chrome~159 and React~19.3.0 at 60\,Hz between \RecordedBetween{}, on a MacBook Air (\emph{M4}) without a window or on a Mac mini (\emph{M2}) in a real window. The kernel changed between the experiments. We give machine and version with every result (\autoref{tab:setup} in the appendix) and do not compare results that differ in either. Two experiments (\autoref{sec:eval-destination} and~\ref{sec:eval-kinds}) were repeated under three loads: \emph{ordinary}, where nothing else runs in the browser; with the \emph{accessibility tree} that Chrome builds when another program reads the screen; and with a \emph{slowed main thread}, throttled by a nominal factor of 4 that lengthened the main-thread time of a large page \SlowMain{} times.
+
+\input{sections/07a-others}
+\input{sections/07b-instruments}
+\input{sections/07c-destination}
+\input{sections/07d-kinds}
+\input{sections/07e-door}
+\input{sections/07f-manual}

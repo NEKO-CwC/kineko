@@ -1,0 +1,102 @@
+\section{The Engine}
+\label{app:details}
+
+\subsection{Procedure}
+
+\autoref{alg:correct} states how the engine corrects one property. The position of an element at any time is computed from the engine's record, that is, from the terms of its motion and their start times. The curve $s$ is handed to the browser as a piecewise linear easing function with \CurvePoints{} points over one second, after which \CurveRest\,\% of the distance remains. Every other course is sampled at keyframes, which are placed more densely until linear interpolation between them deviates by less than \CurveError\px{} at the points checked.
+
+\begin{algorithm}[H]
+\footnotesize
+\caption{Correct one property of one element at time $t$}
+\label{alg:correct}
+\KwIn{old destination $g$, new destination $g'$, terms already added}
+withdraw every term added since the last frame, which cannot have been displayed, and return its share to $g'-g$\;
+\lIf{$|g'-g|$ is below the precision of the property}{\Return}
+\uIf{the property is a position with two boxes, and the conditions of \autoref{sec:conditions} hold}{
+  \If{both places for added terms are occupied}{
+    \leIf{the start time of a term is known}{merge the term into the original motion}{record $g'-g$, wait for the browser to report one, \Return}
+  }
+  add $(g'-g)\,s$ in a free place, without a start time, one refresh ahead\;
+  when the browser reports the start time $c$, enter $(g'-g)\,s(\cdot-c)$ into the record\;
+}
+\uElseIf{the property is a position with two boxes}{replace the animation at once by one that starts from the present position and velocity, with an explicit start time\;}
+\uElseIf{the property is at rest}{start $(g'-g)\,s$ in the same way, in its only place\;}
+\Else{
+  record $g'-g$\;
+  immediately before the frame is handed over: $T\leftarrow$ now $+$ \ConstGrace\ms{}; replace the animation by one that follows the old course until $T$ and the spring to $g'$ from there, with an explicit start time\;
+}
+\end{algorithm}
+
+\subsection{Constructions for a change of destination}
+
+\autoref{tab:retarget} compares constructions on a blank page, without the engine; its values are jumps as defined in \autoref{sec:adding}. \emph{Start when shown} reads the current position and leaves the start time open; it jumps back even without a block, because the element has moved on in the meantime. \emph{Explicit start time} is the replacement discussed in \autoref{sec:adding}. \emph{Future commit time} follows the old course for about three more frames and turns then; the engine uses this construction for sizes and opacity. The last row uses the browser's additive composition, which moves the animation to the main thread.
+
+\input{tables/retarget}
+
+\subsection{Pages, large changes and exceptions}
+\label{app:implementation}
+
+If a page has been laid out and contains no seat for an element, the element fades out at once, unless a seat was remembered for it; in this case the engine keeps to the remembered seat for \ConstPatience\ms{} after the click.
+
+A page is prepared, that is, mounted and laid out in the background and hidden with \texttt{content-visibility}, when the pointer has been over a link to it for \ConstHover\ms{} or presses it. If at most \ConstPrepare{} links are visible, their pages are also prepared once nothing has moved for \ConstRest\ms{}. At most \ConstPrepare{} prepared pages that have not been visited are kept, and \ConstKeep{} that have been.
+
+If one change affects more than \ConstMany{} separately animated properties or groups, only the elements that lead it, among them the clicked one, are handed to the browser. The others are computed on the main thread in every frame and stand still while it is blocked. An exception in one motion stops this motion only. If a page throws an exception while it is rendered, the engine returns to the page from which the user came, and a card that was growing shrinks back into its place. A page that was opened directly stays empty.
+
+\section{The Experiments}
+\label{app:experiments}
+
+\subsection{Machines, versions and loads}
+\label{app:setup}
+
+\autoref{tab:setup} gives the machine and the version of the kernel for every experiment. Without a window, Chrome generates the refreshes itself. The recordings in a real window were made while other programs occupied about three cores.
+
+\begin{table}[t]
+\caption{Where and with which version each result was obtained. \emph{M4} is a MacBook Air with 16\,GB, on mains power unless stated otherwise; \emph{M2} is a Mac mini with 8\,GB.}
+\label{tab:setup}
+\footnotesize
+\begin{tabular}{@{}lllllll@{}}
+\toprule
+Experiment & Section & Machine & Date & Chrome & Kernel & Takes per cell \\
+\midrule
+Animations handed over & \ref{sec:background} & M4, battery & \LiveDay{} & no window & none & \LiveReps{} \\
+Constructions in isolation & \ref{sec:adding} & M4, battery & \FixDay{} & no window & none & \FixReps{}; \FixRepsLong{} at \AddBlock\ms{} \\
+Kernel against a reference & \ref{sec:instruments} & M4 & \PropDay{} & no window & version 2 & \PropSeeds{} random sequences \\
+Mounting \MountCards{} cards & \ref{sec:background}, \ref{sec:eval-others} & M4 & \MountDay{} & no window & version 3, prototype & \MountReps{}; frames: \MountFilmReps{} \\
+Destination corrected & \ref{sec:eval-destination} & \LateMachine{} & \LateDay{} & no window & version \LateVersion{} & \LateReps{} \\
+Four kinds of lateness & \ref{sec:eval-kinds} & \KindMachine{} & \KindDay{} & no window & version \KindVersion{} & \KindReps{} \\
+Wrong memories & \ref{sec:eval-kinds} & \WrongMachine{} & \WrongDay{} & window & version \WrongVersion{} & \WrongReps{} \\
+Card grows into a page & \ref{sec:eval-door} & \DoorMachine{} & \DoorDay{} & window & version \DoorVersion{} & \DoorReps{}; slowed: \DoorRepsSlow{} \\
+Written from a manual & \ref{sec:eval-manual} & M2 & \ManualDay{} & window & version 8 & 1; first clicks: \ManualFirstReps{} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The accessibility tree is enforced with \texttt{-{}-force-renderer-accessibility}; it adds a long task after a large page has been mounted. The main thread is slowed through the DevTools protocol. The nominal factor of 4 lengthened the layout of a page with \MountCards{} cards \SlowLayout{} times and its script \SlowScript{} times.
+
+\subsection{A destination that is corrected while the page is mounted}
+\label{app:destination}
+
+The page is mounted either in one synchronous task, which begins when the first frame has been handed over, or in a React transition with \texttt{content-visibility}. In a second sequence, the disc is sent back to its start \LateBack\ms{} after the seat has become known. In a third, recorded for the two added motions only, it is redirected \LateBursts{} times within \LateBurstEnd\ms{}.
+
+Guess and seat have the same horizontal position. The horizontal motion is therefore not affected by the correction, and as its curve is known, it serves as the clock of each frame. If the vertical motion towards the guess is subtracted, what remains is the share of the correction that has been carried out. The jump is the part of its increase between two frames that no turn beginning at any moment between them can explain. The values for Motion~15 are approximate, because its horizontal course deviated from the clock by up to \LateClock\ms{}; that of the other methods deviated by at most \LateClockRest\ms{}. That Motion~15 jumped does not depend on this. In sequences in which it deviated by at most \LateSureClock\ms{}, which explains no more than \LateSureError\px{}, it jumped by up to \LateSureOrdinary\px{} under ordinary load and \LateSureSlow\px{} with a slowed main thread; with the accessibility tree, the ruler of \autoref{app:instruments}, which needs no clock, found steps of about \RulerMotion\px{} in \RulerMotionTakes{} takes. In the synchronous mounts, a frame was held before the seat was known in \LateGapEngine{} takes of the engine and in \LateGapRest{} takes of the other methods that do not wait.
+
+\subsection{Four kinds of lateness in one application}
+\label{app:kinds}
+
+A page counts as visited if it has been opened and then removed, so that only the recorded rectangles remain. The seven further cells are a change between two pages with the seat in the same place; a return \KindTurnBack\ms{} after the click, with the page unknown and prepared; three pages in succession at intervals of \KindHop\ms{}; and a card that is opened, with its page unknown and prepared, and closed again. The criterion for deviations from the computed position allows a frame to be one refresh late; without this allowance the largest deviation is \KindOffStrict\px{}. In all takes the disc remained the same node and the same mounted component. Separate checks, which do not measure time, confirm that a half-typed text, the focus, a running CSS animation and a timer inside the disc survive the change of page. \autoref{tab:kinds-loads} gives the times under the other two loads.
+
+\input{tables/kinds-loads}
+
+\subsection{A card that grows into a page}
+\label{app:door}
+
+The window measured \DoorWindow\px{}, or \DoorWindowTwo\px{} in the sequences with two cards. The target page was prepared, except in the third sequence, in which rendering it keeps the main thread busy for \DoorLateBy\ms{}. A notice appears on a page \DoorNotice\ms{} after it has been opened and pushes the seat of the cover down by \DoorPush\px{}. In the fourth sequence, the main thread is blocked for \DoorHold\ms{} during the growth, after which the seat has moved by another \DoorPush\px{}. The planned sequences gave \DoorCells{} cells and \DoorTakes{} takes. As it is not known outside of the engine from which state of the record a frame was produced, every state recorded from about two refreshes before the time of the frame to shortly after it was tried, always for all four edges together, and the closest one counted. A frame counts as standing still if the computed position has moved by more than \DoorStill\px{} since the image last changed.
+
+\subsection{Instruments}
+\label{app:instruments}
+
+\paragraph{The reference for the kernel.} The reference integrates the equations of motion numerically. Besides the frames reported in \autoref{sec:instruments}, which were evaluated at a twofold enlargement, version 2 of the kernel was compared with it in \PropNodeScenes{} random sequences without a browser. At \PropNodePoints{} points in time, the two differed by at most \PropNodeMax\px{}. The program with a deliberate error used the displayed position as the new base after an interruption.
+
+\paragraph{Main-thread time.} The times in \autoref{sec:background} come from a tool that assigns every instant of the main thread to a category. For known loads its result differed from the time measured in the page by at most \CalWorst\ms{}, and for \AgreeKinds{} categories it was identical to that of Chrome DevTools. This was checked without a window only.
+
+\paragraph{A ruler that knows nothing about the engine.} The applications of \autoref{sec:eval-manual} are recorded with a mouse on prescribed paths and evaluated without reading anything from them. The edges of an element are extrapolated from the frames before and after each moment, and the difference is the jump. It was validated twice on recordings whose answer is known. In \RulerStill{} recordings without a jump, among them abrupt starts and texts that fade into each other, it reported at most \RulerStillMax\px{}. A step of 48\px{} in a fast movement was reported as \RulerBigMin{} to \RulerBigMax\px{}, but one of 12\px{} as at most \RulerSmallMax\px{}, because it cannot be distinguished from a held frame. Every path is therefore also recorded five times slower, where a step of 6\px{} was reported as \RulerSlowMin{} to \RulerSlowMax\px{}. A jump between the limit of \LimitJump\px{} and about 6\px{} may still be missed. After the recordings of the first application, two definitions that do not concern jumps were corrected: a frame counts as held only while the element is more than 6\px{} away from its final place, as in the other experiments, and the time to settle, for which there is no criterion, ends within 2\px{} of it. Both applications were evaluated with the corrected version.

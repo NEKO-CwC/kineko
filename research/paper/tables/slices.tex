@@ -1,0 +1,19 @@
+\begin{table}[t]
+  \caption{Building and laying out 3{,}000 elements while animations run (four repetitions). \emph{Delay} is the time from a click at a random moment to its handler; \emph{missed} counts refreshes missed by an animation driven by the main thread. The compositor animation missed none.}
+  \label{tab:slices}
+  \footnotesize
+  \begin{tabular}{@{}lrrrrr@{}}
+    \toprule
+    Schedule & Delay, median & Delay, max & Longest slice & Missed & Finished after \\
+    \midrule
+    No background work & 0.4 & 0.9 & -- & 0 & -- \\
+    All at once & 40.9 & 79.9 & 82.2 & 3 & 82 \\
+    \texttt{requestIdleCallback} & 8.2 & 15.3 & 15.3 & 0 & 144 \\
+    Background tasks, slices of 4\ms{} & 2.7 & 4.8 & 4.2 & 0 & 140 \\
+    The same, layout left to the frame & 16.0 & 51.1 & 4.0 & 1 & 60 \\
+    Background tasks, slices of 1.5\ms{} & 1.6 & 2.4 & 1.7 & 0 & 155 \\
+    At most 30\,\% of each interval & 1.0 & 6.0 & 5.4 & 0 & 580 \\
+    \bottomrule
+  \end{tabular}
+  
+\end{table}

@@ -1,0 +1,100 @@
+\section{A Correction That Does Not Displace the Element}
+\label{sec:motion}
+
+\subsection{Adding the difference}
+\label{sec:adding}
+
+All motion follows one law, a critically damped spring with rate $K=\ConstK\,\mathrm{s}^{-1}$ that pulls a position $x$ to a destination $g$:
+\begin{equation}
+\ddot{x}+2K\dot{x}+K^{2}x=K^{2}g .
+\label{eq:spring}
+\end{equation}
+Starting from rest, the element covers in the time $q$ the following fraction of its distance, 99\,\% of it after \CalcNinetyNine\ms{}:
+\begin{equation}
+s(q)=1-(1+Kq)\,e^{-Kq}\quad(q\ge 0),\qquad s(q)=0\quad(q<0).
+\label{eq:curve}
+\end{equation}
+
+\begin{proposition}
+\label{prop:add}
+Let $x$ satisfy \autoref{eq:spring} with destination $g$ and any initial position and velocity, and let $c$ be any later time. The motion that continues from the position and velocity of $x$ at $c$ to a destination $g'$ is $x(t)+(g'-g)\,s(t-c)$.
+\end{proposition}
+\begin{proof}
+For $t\ge c$ the function $d(t)=(g'-g)\,s(t-c)$ satisfies $\ddot{d}+2K\dot{d}+K^{2}d=K^{2}(g'-g)$ with $d(c)=\dot{d}(c)=0$. \autoref{eq:spring} is linear, so $x+d$ satisfies it with destination $g'$ and agrees with $x$ in position and velocity at $c$. A solution with these properties is unique.
+\end{proof}
+
+A change of destination is therefore an added motion of a fixed shape, scaled by the difference of the two destinations. Neither the position nor the velocity of the element occurs in it, which is also known of animations that run additively from the old value minus the new one to zero~\cite{doughty2022relative}. More important here, the proposition holds for every $c$, so the time of the turn need not be known when the correction is computed. The engine creates the added motion without a start time, and the browser starts it with the first frame for which it is available. We do not claim this construction, which a pull request for the library Ani describes~\cite{ani2026compose}. If the main thread is blocked for a time $\delta$ after the change, the turn is late by $\delta$, and no frame contains a step. Further changes add further terms.
+
+The usual construction replaces the running animation by one that starts at the time $c$ of the change with the position and velocity of that time. Shown at once, both draw the same curve. That the element is displaced if the replacement is shown late has been reported for transitions in the browser engine Gecko~\cite{birtles2015compositor} and for springs in Astryx~\cite{astryx2026late}. If it is late by $\delta$, its distance from the old course, on which the element has stayed until then, is
+\begin{equation}
+(g'-g)\,s(\delta).
+\label{eq:jump}
+\end{equation}
+On a blank page without the engine (\autoref{tab:retarget}), a motion of \FixDistance\px{} was reversed and the main thread was then blocked for \FixBlock\ms{}. The first frame of the replacement was \FixOffset\px{} away from the old course in the median, in agreement with \autoref{eq:jump} to within \FixTheory\px{}. The part of such a step that no smooth turn between the two frames can explain is called a \emph{jump} in the following; here it was \FixJump\px{}. Added motions jumped by at most \AddJump\px{} in \AddRuns{} repetitions with blocks of up to \AddBlock\ms{}, within the error of measurement.
+
+The browser's own additive composition~\cite{birtles2023webanimations} cannot be used, because Chrome then animates the property on the main thread~\cite{chromiumcompositor}. The engine uses properties that the compositor adds anyway. It wraps an element in two boxes and writes the original motion to \texttt{translate} of the outer box, a first correction to its \texttt{transform}, and a second one to \texttt{translate} of the inner box. If a third comes while both are in use, a correction whose start time the browser has reported is merged into the original motion; as both are known functions of time, and the old animations are exchanged for the new one in a single task, the exchange may take effect in any frame (\autoref{alg:correct}). Ani uses two properties of a single box and replaces the whole motion when a further change finds both in use~\cite{ani2026compose}; the second box and the merging are what we add to it, besides the measurements. Added motions have a negative delay of one refresh. They run as if the turn had begun with the previous frame, so that their first frame already shows \CalcFirst\,\% of the distance and not a standstill.
+
+\subsection{Where this does not hold}
+\label{sec:conditions}
+
+\paragraph{Positions.} An author can attach rules to a property, for example one that lets it pulse in time with a song, and can compute one value from another. An added motion requires that the position has no rule that repeats and that nothing is computed from it, that the element has two boxes, that the motion follows \autoref{eq:spring}, and that the browser plays it. A motion that the browser does not play stands still while the main thread is blocked; this happens if very many elements change at once (\autoref{app:implementation}). If another condition fails, the whole motion is replaced with an explicit start time, and the element jumps if the main thread is late. A departure that is delayed on purpose (\autoref{sec:entry}) also has an explicit start time, but tolerates a lateness of up to this delay.
+
+\paragraph{Sizes, opacity, and elements with one box.} We have not decomposed scale and opacity into added terms; whether a factorisation on nested boxes, whose scales multiply, would serve has not been examined. Instead, the replacement follows the old course for another \ConstGrace\ms{} and turns only then, so that it does not jump if it reaches the screen within this time. It is written immediately before the frame is handed over, so that work in the event handler does not use up the time. If the main thread is blocked for \ConstGrace\ms{} or more after this moment, the element still jumps. The same applies to the positions of elements that have only one box, such as images and lines of text inside a growing card. A size that an author derives from a changing value has no such margin.
+
+Position and size of an element with two boxes therefore turn at different times. When a disc was sent back while its size was still changing (\autoref{sec:eval-kinds}), the two were up to \KindApartMin{} to \KindApartMax\,\% of their changes apart in the recorded frames, depending on the take (\KindApartTakes{} takes). This is more than the \CalcApart\,\% that follow from \ConstGrace\ms{} and \autoref{eq:curve}, because the position, in addition, starts up to a refresh ahead.
+
+\subsection{An outline that grows by translation only}
+\label{sec:growth}
+
+A card that becomes a page changes its width and height. Animating them requires a layout in every frame, and scaling the box distorts its border and content, unless an inverse scale inside~\cite{lewis2017expand} turns the motion into a product. Translations can clip as well: in an example of the library GSAP, two nested boxes that move in opposite directions uncover a screen from one side~\cite{gsapobserver}. We write the growth as translations of three nested boxes (\autoref{fig:edges}), so that the four edges can move independently. Let $l$, $t$, $r$ and $b$ be the positions of the four edges. The first box is anchored at its top left corner, translated by $(l,t)$, and clips what lies to the left of and above this point. The second is anchored at its bottom right corner, translated by $(r-l,\,b-t)$ relative to the first, and clips what lies to the right and below. On their open sides both extend beyond the window. The third takes back both translations, $(-r,-b)$, so that its interior is at rest relative to the window. Each translation is a position that is carried by two boxes and corrected as in \autoref{sec:adding}, so a card can be sent back while it is growing even if the main thread is blocked. The background with its border is composed of a horizontal and a vertical bar, which overlap and are clipped in the same way as the outline, and of four corner pieces; all of them are only translated.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[font=\footnotesize,>=Stealth]
+\begin{scope}
+\draw[gray] (0,0) rectangle (4.1,2.6);
+\fill[black!10] (0.9,0) rectangle (4.1,2.05);
+\draw[thick] (0.9,0) -- (0.9,2.05) -- (4.1,2.05);
+\draw[densely dotted] (0.9,0.6) rectangle (2.9,2.05);
+\draw[->,thick] (0,2.6) -- (0.9,2.05);
+\node[anchor=west] at (0.66,2.34) {$(l,t)$};
+\node at (2.05,-0.35) {1: clips left and top};
+\end{scope}
+\begin{scope}[xshift=4.7cm]
+\draw[gray] (0,0) rectangle (4.1,2.6);
+\fill[black!4] (0.9,0) rectangle (4.1,2.05);
+\fill[black!18] (0.9,0.6) rectangle (2.9,2.05);
+\draw[densely dotted] (0.9,0) -- (0.9,2.05) -- (4.1,2.05);
+\draw[thick] (2.9,2.05) -- (2.9,0.6) -- (0.9,0.6);
+\draw[->,thick] (0.9,2.05) -- (2.9,0.6);
+\node at (2.3,0.29) {$(r-l,\,b-t)$};
+\node at (2.05,-0.35) {2: clips right and bottom};
+\end{scope}
+\begin{scope}[xshift=9.4cm]
+\draw[gray] (0,0) rectangle (4.1,2.6);
+\begin{scope}
+\clip (0.9,0.6) rectangle (2.9,2.05);
+\fill[black!4] (0,0) rectangle (4.1,2.6);
+\foreach \y in {0.25,0.6,...,2.8} \draw[black!45,line width=1.6pt] (0.3,\y) -- (3.8,\y);
+\end{scope}
+\draw[thick] (0.9,0.6) rectangle (2.9,2.05);
+\draw[->,thick] (2.9,0.6) -- (0,2.6);
+\node[anchor=west] at (0.74,2.34) {$(-r,-b)$};
+\node at (2.05,-0.35) {3: puts the page back};
+\end{scope}
+\end{tikzpicture}
+\caption{The outline of a growing card consists of three nested boxes that are only translated. The gray frame is the window. In the third drawing, the interior is at rest while its visible part grows.}
+\Description{Three drawings of the same window. In the first, a region that is open to the right and to the bottom begins at the point l, t. In the second, this region is cut off at the point r, b, which leaves a rectangle. In the third, the lines of a page are visible inside the rectangle at the place where they are in the full window.}
+\label{fig:edges}
+\end{figure}
+
+What moves inside the outline is the content of the card itself, with the same nodes at both ends. Once its seat is known, the content of the page is translated together with it, so that both arrive as one. Authors write one component and its two layouts, one of them under a selector for the seat:
+
+\begin{lstlisting}
+<Door id="a" href="/songs/a"><Song id="a" /></Door>    // on the first page: the card
+<Spot of="a"><Song id="a" /></Spot>                    // on the page /songs/a: the seat
+.song             { grid-template-columns: 1fr }       /* layout in the card */
+[data-spot] .song { grid-template-columns: 320px 1fr } /* layout in the seat */
+\end{lstlisting}
+
+The code names the component twice. The instance in \texttt{Door} is the one that moves, with its nodes and its state; the one in \texttt{Spot} is displayed only if the page is opened directly. While the content is moving, an invisible copy of its nodes keeps its place in each of the two layouts, and the engine reads from these copies where each block lies at either end. Unless this is expected to be quick, it is done after the first frame has been handed over. A growing outline does not wait for it; an outline that shrinks from rest does, as it would otherwise clip the content. A block that looks the same at both ends is moved; an image whose proportions differ is clipped at its four edges like the outline, while its content is scaled; and text whose size or line breaks differ is shown in both forms, which are scaled and fade into each other on the same path, both half transparent for part of the way.

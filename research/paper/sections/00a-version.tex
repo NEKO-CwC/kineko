@@ -1,0 +1,9 @@
+\section*{Version of the Engine}
+This paper describes the engine at the tag \href{https://github.com/NEKO-CwC/kineko/tree/kernel-v8}{\texttt{kernel-v8}} of its public repository. The results obtained with the engine come from versions 2 to 8 of its kernel, as stated with each of them. Development has continued since; on 31~December 2026, the kernel was at version 10. None of the measurements reported here has been repeated with it. The main differences are:
+\begin{itemize}
+\item \emph{Growing cards.} Once a growing or shrinking outline has been displayed, a change of its destination now takes effect \ConstGrace\ms{} later, together with the content of the card, which the outline would otherwise clip. If the main thread is blocked for longer than this after the frame has been handed over, the outline may jump. The statements that an outline is corrected in the same way as a position (abstract, \autoref{sec:growth} and \autoref{sec:eval-door}) hold for the tagged version only.
+\item \emph{Kernel.} Versions 9 and 10 correct the replacement of a motion after a very long block and let values that do not change rest individually. The method of \autoref{sec:motion} is the same.
+\item \emph{Prepared pages.} If more than \ConstPrepare{} links are visible, the pages of the \ConstPrepare{} nearest to the pointer are prepared, instead of none (\autoref{app:implementation}). Authors can exclude pages from this.
+\item \emph{What authors write.} In addition to what \autoref{sec:authors} lists, authors declare all pages in one table, with the purpose of each page and its relation to the pages from which it is reached.
+\item \emph{Browser.} Movement requires Chrome~135 or later.
+\end{itemize}

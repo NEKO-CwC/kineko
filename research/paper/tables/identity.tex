@@ -1,0 +1,22 @@
+\begin{table}[t]
+  \caption{Eleven components that move among three pages, 20 trips per column in one page without a reload. \emph{Dev.} is the development build of React in strict mode, \emph{prod.} the production build. In the third column \texttt{moveBefore} is replaced by \texttt{insertBefore}. In the conventional version each page renders its own components. Text and counts were inspected 700 times per column, once for each component that held some at an inspection. Commits were counted with the timer of the anchor paused; while it ran, no component but the timer rendered.}
+  \label{tab:identity}
+  \footnotesize
+  \begin{tabular}{@{}lrrrrr@{}}
+    \toprule
+     & Kineko, dev. & Kineko, prod. & \texttt{insertBefore}, dev. & Conventional, dev. & Conventional, prod. \\
+    \midrule
+    Component instances replaced & 0 & 0 & 0 & 2{,}040 & 2{,}040 \\
+    Document nodes replaced & 0 & 0 & 0 & 2{,}040 & 2{,}040 \\
+    Component inspections with typed text missing & 0 & 0 & 0 & 658 & 658 \\
+    Component inspections with a wrong count & 0 & 0 & 0 & 658 & 658 \\
+    Restarts of the CSS animation in the anchor & 0 & 0 & 180 & 200 & 200 \\
+    Late content applied & 0 & 0 & 0 & 0 & 0 \\
+    React commits for 200 changes of values & 0 & 0 & 0 & 199 & 199 \\
+    Focus kept at a change of page & 60/60 & 60/60 & 0/60 & 0/60 & 0/60 \\
+    Selection kept at a change of page & 60/60 & 60/60 & 60/60 & 0/60 & 0/60 \\
+    Event listeners in the page & 1{,}753 & 1{,}753 & 1{,}753 & 180 & 180 \\
+    \bottomrule
+  \end{tabular}
+  
+\end{table}

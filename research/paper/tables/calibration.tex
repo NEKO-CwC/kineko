@@ -1,0 +1,16 @@
+\begin{table}[t]
+  \caption{Known loads as timed by the page and as attributed by the suite to the corresponding category, in milliseconds (four repetitions each).}
+  \label{tab:calibration}
+  \footnotesize
+  \begin{tabular}{@{}lrrr@{}}
+    \toprule
+    Load & Page & Suite & Largest difference \\
+    \midrule
+    Script, busy loop of 12\ms{} & 12.0 {\scriptsize(12.0--12.0)} & 12.0 {\scriptsize(12.0--12.1)} & 0.09 \\
+    Style, 8{,}000 elements & 17.1 {\scriptsize(14.8--17.7)} & 17.1 {\scriptsize(14.7--17.6)} & 0.12 \\
+    Style and layout, 8{,}000 elements & 33.5 {\scriptsize(28.1--34.0)} & 33.4 {\scriptsize(28.1--34.0)} & 0.06 \\
+    Repaint without layout & 4.8 {\scriptsize(2.6--6.4)} & 4.8 {\scriptsize(2.5--6.4)} & 0.06 \\
+    \bottomrule
+  \end{tabular}
+  
+\end{table}

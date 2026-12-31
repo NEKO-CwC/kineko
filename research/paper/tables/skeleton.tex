@@ -1,0 +1,15 @@
+\begin{table}[t]
+  \caption{A transition on a synthetic page with a target of 2{,}500 elements. The three conditions perform the same visible transition and differ only in when the work is done. Medians in milliseconds, with minimum and maximum. \emph{Script} is the engine's own code in the input handler; \emph{content} is the time from input until the new content starts to appear.}
+  \label{tab:skeleton}
+  \footnotesize
+  \begin{tabular}{@{}lrrrrr@{}}
+    \toprule
+    Opening & First frame & Longest task & Script & Content & Late frames \\
+    \midrule
+    All work on input & 42.1 {\scriptsize(16.7--43.6)} & 35.2 {\scriptsize(13.6--36.9)} & 32.8 {\scriptsize(12.5--34.4)} & 33 {\scriptsize(12--34)} & 2 {\scriptsize(0--2)} \\
+    Moves first, nothing prepared & 14.1 {\scriptsize(3.7--18.2)} & 6.2 {\scriptsize(5.4--7.9)} & 0.7 {\scriptsize(0.1--0.9)} & 40 {\scriptsize(19--43)} & 0 {\scriptsize(0--8)} \\
+    Moves first, content prepared & 7.9 {\scriptsize(7.6--19.9)} & 5.6 {\scriptsize(4.8--6.5)} & 0.8 {\scriptsize(0.3--1.0)} & 1 {\scriptsize(0--1)} & 0 {\scriptsize(0--0)} \\
+    \bottomrule
+  \end{tabular}
+  
+\end{table}

@@ -1,0 +1,22 @@
+\begin{table}[t]
+  \caption{Changes that move an element, the error of a cached rectangle, and whether a page is notified. \emph{RO} stands for a \texttt{ResizeObserver} on the element and its containers together with \texttt{scroll} and \texttt{resize} events; \emph{IO} for an \texttt{IntersectionObserver}. No notification arrives within the same task.}
+  \label{tab:cache}
+  \footnotesize
+  \begin{tabular}{@{}lrcc@{}}
+    \toprule
+    Change & Error (px) & RO & IO \\
+    \midrule
+    page scrolled & 700 & yes & yes \\
+    inner container scrolled & 200 & yes & yes \\
+    content above grew & 120 & yes & yes \\
+    content above grew, total height unchanged & 30 & no & yes \\
+    row inserted, container height unchanged & 21 & no & yes \\
+    two rows swapped & 444 & no & yes \\
+    transform added to an ancestor & 50 & no & yes \\
+    own position changed & 40 & no & yes \\
+    element itself grew & 30 & yes & yes \\
+    viewport resized & 588 & yes & yes \\
+    \bottomrule
+  \end{tabular}
+  
+\end{table}

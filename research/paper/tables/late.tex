@@ -1,0 +1,21 @@
+\begin{table}[t]
+  \caption{A destination that is corrected while \LateCards{} cards are mounted (engine: kernel version \LateVersion{}; \LateMachine{}, no window). \emph{Visible}: the disc is seen to have moved; \emph{settled}: it stays within 6\px{} of its seat. Both are milliseconds after the click for the synchronous mount and one correction, medians of five takes with the slowest take in brackets. \emph{Jump}: largest displacement in any take of any sequence that no smooth change of destination explains. \emph{Held}: takes of all sequences with a frame held for two refreshes or more during the motion; three sequences for the added motions, two for the other corrections, one for the references. Loads: ordinary (O), accessibility tree (A), slowed main thread (S); the medians omitted for A differ from those for O by at most \LateReaderApart\ms{}.}
+  \label{tab:late}
+  \footnotesize
+  \setlength{\tabcolsep}{3.5pt}
+  \begin{tabular}{@{}lrrrrrrrrrr@{}}
+    \toprule
+     & \multicolumn{2}{c}{Visible (ms)} & \multicolumn{2}{c}{Settled (ms)} & \multicolumn{3}{c}{Jump (px)} & \multicolumn{3}{c}{Held (takes)} \\
+    \cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-8}\cmidrule(l){9-11}
+    Method & O & S & O & S & O & A & S & O & A & S \\
+    \midrule
+    Waits for the seat & 108 {\scriptsize(111)} & 244 {\scriptsize(250)} & 575 {\scriptsize(578)} & 709 {\scriptsize(716)} & -- & -- & -- & 0/10 & 0/10 & 0/10 \\
+    Told the seat at the click & 33 {\scriptsize(41)} & 28 {\scriptsize(30)} & 500 {\scriptsize(507)} & 494 {\scriptsize(513)} & -- & -- & -- & 0/10 & 1/10 & 1/10 \\
+    Added motion by hand & 22 {\scriptsize(30)} & 34 {\scriptsize(35)} & 571 {\scriptsize(575)} & 734 {\scriptsize(735)} & 0.8 & 0.8 & 0.8 & 3/30 & 14/30 & 11/30 \\
+    This engine & 12 {\scriptsize(18)} & 16 {\scriptsize(32)} & 571 {\scriptsize(579)} & 716 {\scriptsize(798)} & 0.4 & 0.4 & 0.2 & 13/30 & 23/30 & 15/30 \\
+    Motion replaced & 39 {\scriptsize(46)} & 30 {\scriptsize(38)} & 577 {\scriptsize(583)} & 717 {\scriptsize(725)} & 0.6 & 0.6 & 33.2 & 5/20 & 8/20 & 10/20 \\
+    Motion 15, \texttt{animate} & 29 {\scriptsize(34)} & 34 {\scriptsize(46)} & 568 {\scriptsize(596)} & 726 {\scriptsize(784)} & 25.8 & 191.8 & 42.1 & 1/20 & 14/20 & 8/20 \\
+    \bottomrule
+  \end{tabular}
+  
+\end{table}

@@ -120,6 +120,7 @@ export default function App() {
 | [主张](docs/主张.md) | 为什么每一页要写明来历和去处，谁不该用它 |
 | [使用文档](docs/使用文档.md) | 写法和 API |
 | [舞台](research/stage/README.md)、[内核](research/kernel/README.md) | 引擎里面怎么运转，改引擎之前看 |
+| [论文](research/paper/README.md) | 为什么不等新页排好就能动，量到了什么。英文，写的是内核第 8 版 |
 | [研究](research/README.md) | 实验、数据和文献笔记 |
 | [文档目录](docs/README.md) | 其余的，和做到了哪一步 |
 

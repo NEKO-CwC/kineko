@@ -1,0 +1,27 @@
+\begin{table}[t]
+  \caption{Applications written from the same specification by two instances of a language model. Movement and jumps concern the clicked element and the disc. Times are medians of ten first clicks, with the slowest in parentheses. Bold: limit exceeded.}
+  \label{tab:manual}
+  \footnotesize
+  \begin{tabular}{@{}lrrr@{}}
+    \toprule
+     & Limit & With the engine & Without it \\
+    \midrule
+    Departures from the specification & 0 & 0 & \textbf{1} \\
+    Largest jump at a change of destination or an arrival (px) & 2 & 1.4 & \textbf{20.2} \\
+    The same with the movement slowed five times (px) & 2 & 0.8 & \textbf{52.5} \\
+    Frames that lack the element & 0 & 0 & \textbf{1} \\
+    Distance from its place at rest (px) & 1 & 0.0 & 0.0 \\
+    First click to visible movement, song (ms) & 50 & 36 (50) & \textbf{56 (89)} \\
+    First click to visible movement, product (ms) & 50 & 38 (44) & \textbf{68 (73)} \\
+    First click to visible movement, article (ms) & 50 & 35 (42) & 28 (38) \\
+    The same with the processor slowed 4 times, song / article (one take) & -- & 95 / 63 & 91 / 63 \\
+    Longest hold, beyond that with all content at once (ms) & 17 & 0 & 1 \\
+    Lines written for movement & -- & 48 & 335 \\
+    Lines written for waiting and placeholders & -- & 2 & 18 \\
+    Lines written for keeping state & -- & 27 & 26 \\
+    Lines written for routing & -- & 12 & 45 \\
+    Durations, delays and curves written for movement & -- & 0 & 4 \\
+    \bottomrule
+  \end{tabular}
+  
+\end{table}

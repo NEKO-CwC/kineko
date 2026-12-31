@@ -1,0 +1,19 @@
+\begin{table}[t]
+  \caption{The first interaction after a period of rest in a page in which the operation had been exercised: time to the first frame, main-thread time and time in the GPU process, in milliseconds, with minimum and maximum. \emph{Power} is the consumption of the chip during the rest period, in watts, recorded separately.}
+  \label{tab:rest}
+  \footnotesize
+  \begin{tabular}{@{}lrrrrr@{}}
+    \toprule
+    During rest & Clicks & First frame & Main thread & GPU process & Power \\
+    \midrule
+    Nothing, 0.05\,s & 4 & 12.5 {\scriptsize(10.6--20.0)} & 5.7 {\scriptsize(5.2--7.0)} & 8.5 {\scriptsize(6.2--16.2)} & -- \\
+    Nothing, 1\,s & 4 & 13.8 {\scriptsize(11.4--21.0)} & 6.7 {\scriptsize(5.5--7.4)} & 9.7 {\scriptsize(7.4--17.4)} & -- \\
+    Nothing, 4\,s & 8 & 18.6 {\scriptsize(12.2--21.9)} & 6.8 {\scriptsize(5.2--7.5)} & 15.1 {\scriptsize(9.7--18.1)} & 0.17 \\
+    Nothing, 10\,s & 4 & 19.5 {\scriptsize(16.6--24.1)} & 6.1 {\scriptsize(5.2--8.0)} & 16.3 {\scriptsize(14.2--18.9)} & -- \\
+    Minimal animation, 4\,s & 8 & 27.5 {\scriptsize(23.7--33.6)} & 6.2 {\scriptsize(5.0--7.2)} & 13.6 {\scriptsize(10.2--18.2)} & 0.19 \\
+    Computation of 1\ms{} every 200\ms{}, 4\,s & 4 & 18.9 {\scriptsize(15.4--22.1)} & 6.7 {\scriptsize(5.1--7.6)} & 15.3 {\scriptsize(12.7--17.1)} & 0.18 \\
+    Next page painted, animations paused, 4\,s & 8 & 4.1 {\scriptsize(3.3--5.3)} & 3.2 {\scriptsize(2.9--4.1)} & 4.2 {\scriptsize(3.4--4.7)} & 0.21 \\
+    \bottomrule
+  \end{tabular}
+  
+\end{table}

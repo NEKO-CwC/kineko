@@ -1,0 +1,17 @@
+\begin{table}[t]
+  \caption{First and second click in a new page: time from the event until its frame is presented, for every repetition, in milliseconds. The browser reports this time in steps of 8\ms{} and omits values below 16\ms{}.}
+  \label{tab:first}
+  \footnotesize
+  \begin{tabular}{@{}lrll@{}}
+    \toprule
+    Done at rest before the click & Pages & First click & Second click \\
+    \midrule
+    Nothing, new browser & 4 & 32, 32, 40, 336 & $<$16, 16, 16, 16 \\
+    Nothing, browser had shown such a page & 2 & 24, 24 & 16, 16 \\
+    Complete operation once & 4 & $<$16, $<$16, 16, 16 & $<$16, $<$16, $<$16, 16 \\
+    Complete operation ten times & 4 & $<$16, $<$16, 16, 16 & $<$16, 16, 16, 16 \\
+    Ten times, then 10\,s of rest & 4 & 16, 24, 24, 24 & $<$16, 16, 16, 16 \\
+    \bottomrule
+  \end{tabular}
+  
+\end{table}

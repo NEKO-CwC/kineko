@@ -1,0 +1,17 @@
+\begin{table}[t]
+  \caption{Contract of each layer. Budgets are design targets for a 160\,Hz display and have not been validated on the complete engine.}
+  \label{tab:contracts}
+  \footnotesize
+  \begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}Xl@{}}
+    \toprule
+    Layer & Invariant & Isolated test & Budget \\
+    \midrule
+    Ledger     & only layer that reads the document; never reads after a write; stored facts are versioned & random document mutations; stored facts are either correct or marked stale & 0.1\ms{} on input \\
+    Planner    & no access to the document; same input, same plan & random inputs in Node.js: end points, bounds, continuity; comparison with recorded plans & 2\ms{} \\
+    Preparer   & no slice exceeds $b$; no refresh at rest; no effect visible to the application & running animation and random input while it works; share of prepared work that is used & one slice of $b$ per interval \\
+    Committer  & one batch of writes; no forced layout; no application code & number of animations against task duration; count of synchronous layouts & 1.5\ms{} script, 3\ms{} in all \\
+    Retargeter & does not read the current position; bounded number of animations & main thread blocked for a known time; displacement per presented frame & 1\ms{} \\
+    Reclaimer  & no slice exceeds $b$; layers and memory return to their level after the first use & 100 repetitions; input in the middle of reclamation & same queue as the preparer \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
